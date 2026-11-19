@@ -4,11 +4,13 @@ import { currentVersion, eventSections, imageTypes, objectFor, reusableFor, sess
 import { documentVersion, eventFields, imageUrl, markdown, objectHref, smallAction, timestamp } from './workshop-view.js';
 import { publicationPanel } from './workshop-library-view.js';
 import { cardRoles, eventFormats, formatsFor, tagsFor, workshopLinks } from './workshop-library.js';
-import { activeFlow, areaFor, eventAreas, eventAttachmentReferences, eventResources } from './workshop-event-data.js';
+import { activeFlow, eventAttachmentReferences, eventResources } from './workshop-event-data.js';
 import { usageFields as eventUsageLabels, usageStatuses, usageTextLimit } from './workshop-resource-data.js';
+import { closingFields, eventLayout, moduleForSection, moduleLabels, originFields } from './workshop-event-layout.js';
 
-export const areaLabels = { overview: 'Overview', flow: 'Flow', resources: 'Resources', review: 'Records & Review' };
-export const initialSections = { overview: 'overview', flow: 'flow', resources: 'artifact', review: 'review' };
+export const areaLabels = moduleLabels;
+export const initialSections = { overview: 'overview', recruitment: 'recruitment', visual: 'visual', flow: 'flow',
+  resources: 'artifact', preparation: 'preparation', records: 'notes', review: 'review' };
 export const eventStatuses = { draft: '草稿', planned: '计划中', recruiting: '募集中', completed: '已结束', cancelled: '已取消' };
 export const eventStatus = event => Object.hasOwn(eventStatuses, event.status) ? eventStatuses[event.status] : event.status || '';
 
@@ -94,7 +96,8 @@ export function documentFields(state, event, area, session, afterId) {
     (flow ? 'required ' : '') + 'maxlength="200"') + (flow ? field('minutes', '时长（分钟）', version.workshopMinutes,
     'type="number" min="0" step="1"') : '') + '</div>' +
     (flow && !session && locations.length ? select('after', '插入位置', [['', '末尾'], ...locations.map(([id, title]) => [id, title + ' 之后'])], afterId) : '') +
-    (area === 'review' && !session ? select('section', '类型', eventAreas.review.map(key => [key, eventSections[key]]), 'review') : '') +
+    (area === 'records' && !session ? select('section', '类型', ['notes', 'session'].map(key => [key, eventSections[key]]), 'notes') : '') +
+    (['records', 'review'].includes(area) ? '<button type="button" class="text-button" data-event-writing-frame="' + area + '">插入可选填写框架</button>' : '') +
     textArea('body', flow ? '内容 / 指引' : '正文', version.body, 'placeholder="输入或粘贴内容"') +
     (flow ? '<details' + (version.workshopPrompts || version.workshopNotes ? ' open' : '') + '><summary>主持提示与备注</summary>' +
       textArea('prompts', '主持提示', version.workshopPrompts, '', 2) + textArea('notes', '备注', version.workshopNotes, '', 2) + '</details>' +
@@ -176,6 +179,7 @@ function resourceTitle(entry) {
 }
 
 function resourceRow(entry, state, preview = false, inherited = false) {
+  if (preview && !inherited) return '<li>' + resourceTitle(entry) + '</li>';
   const { row } = entry;
   const role = entry.kind === 'card' ? cardRoles[row.role] : row.role || row.workshopRole ||
     (['used_in_event', 'related'].includes(row.relationType) ? '' : row.relationType);
@@ -198,16 +202,15 @@ function resourceRow(entry, state, preview = false, inherited = false) {
 function docPreview(state, session, area, { flow, index = 0, resources, selected } = {}) {
   const version = currentVersion(session);
   const minutes = version.workshopMinutes;
-  const summary = flow ? version.body?.trim().split(/\r?\n/, 1)[0].slice(0, 125) : '';
   const history = session.versions.filter(item => item !== version).slice().reverse();
   const controls = session.workshopArchivedAt ? '' : '<div class="event-row-actions work-actions">' + editButton('编辑 ' + version.title, area, session.id) +
-    (flow ? addButton(area, session.id) + smallAction('copy', '复制环节', 'data-event-copy-flow="' + esc(session.id) + '"') +
+    (flow ? '<details class="workshop-menu"><summary class="header-icon" aria-label="' + esc(version.title) + '的操作">' + icon('more') +
+      '</summary><div>' + addButton(area, session.id) + smallAction('copy', '复制环节', 'data-event-copy-flow="' + esc(session.id) + '"') +
       smallAction('trash', '删除环节', 'data-event-remove-flow="' + esc(session.id) + '"') +
-      orderControls('flow', session, flow, index) : '') + '</div>';
-  const linked = flow ? resources.filter(entry => entry.row.workshopFlowIds?.includes(session.id)) : [];
-  const details = '<details class="event-document" data-event-document="' + esc(session.id) + '"' + (selected ? ' open' : '') + '><summary>' +
+      orderControls('flow', session, flow, index) + '</div></details>' : '') + '</div>';
+  const linked = (resources ?? []).filter(entry => entry.row.workshopFlowIds?.includes(session.id));
+  const details = '<details class="event-document" data-event-document="' + esc(session.id) + '"' + (!flow || selected ? ' open' : '') + '><summary>' +
     '<span>' + esc(version.title) + (minutes != null ? '<small> · ' + minutes + ' 分钟</small>' : '') + '</span>' +
-    (summary ? '<small class="event-flow-excerpt">' + esc(summary) + '</small>' : '') +
     '</summary><div class="event-document-body">' + documentVersion(version) +
     [...new Set([version.coverAssetId, ...(version.assetIds ?? [])].filter(Boolean))].map(id => imageAttachment(state, id)).join('') +
     (version.workshopPrompts ? '<h4>主持提示</h4>' + markdown(version.workshopPrompts) : '') +
@@ -228,10 +231,74 @@ function imageAttachment(state, id) {
   return '<img class="event-inline-image" alt="' + esc(asset.name) + '" src="data:' + asset.mime + ';base64,' + esc(asset.data) + '">';
 }
 
+export function intentionRow(kind, row, index) {
+  const awareness = kind === 'awareness';
+  return '<div class="event-intention-row"><input type="hidden" name="intention.' + kind + '.id" value="' + esc(row.id) + '">' +
+    textArea('intention.' + kind + '.' + index + '.' + (awareness ? 'possibility' : 'action'),
+      awareness ? '希望有机会觉察什么' : '想打开什么尝试的可能', row[awareness ? 'possibility' : 'action'], '', 2) +
+    textArea('intention.' + kind + '.' + index + '.' + (awareness ? 'questionToNotice' : 'whenOrWhere'),
+      awareness ? '可以留意的问题（可选）' : '何时、何地可以尝试（可选）', row[awareness ? 'questionToNotice' : 'whenOrWhere'], '', 2) + '</div>';
+}
+
+export function intentionFields(event) {
+  const intention = event.intention ?? {};
+  const fields = (path, labels) => Object.entries(labels).map(([key, label]) =>
+    textArea('intention.' + path + '.' + key, label, intention[path]?.[key], '', 2)).join('');
+  const invite = (kind, label) => '<fieldset><legend>' + label + '</legend><div data-intention-rows="' + kind + '">' +
+    (intention.invitation?.[kind]?.length ? intention.invitation[kind] : [{ id: crypto.randomUUID() }])
+      .map((row, i) => intentionRow(kind, row, i)).join('') + '</div><button type="button" class="text-button" data-intention-add="' + kind +
+    '">添加一项</button></fieldset>';
+  return '<div class="event-intention-fields"><p class="work-meta">内部设计依据，各项可留空；这些期待不是参与者必须达到的结果。</p>' +
+    '<fieldset><legend>主题原点 / Origin</legend>' + fields('origin', { observation: originFields.observation }) +
+    '<details><summary>展开原点思考</summary>' + fields('origin', Object.fromEntries(Object.entries(originFields).slice(1))) + '</details></fieldset>' +
+    invite('awareness', '期待的觉察 / Awareness') + invite('practice', '期待的实践 / Practice') +
+    '<fieldset><legend>结束时的回应 / Closing</legend>' + fields('closingEcho', { questionToReturnTo: closingFields.questionToReturnTo }) +
+    '<details><summary>更多结束回应</summary>' + fields('closingEcho', Object.fromEntries(Object.entries(closingFields).slice(1))) + '</details></fieldset>' +
+    '<details><summary>体验质地与边界</summary><div data-intention-qualities>' +
+    [...(intention.invitation?.experienceQualities ?? []), ''].map(value => field('intention.quality', '体验质地（可选）', value)).join('') +
+    '</div><button type="button" class="text-button" data-intention-quality>添加一项</button>' +
+    textArea('intention.notPrescribedOutcomes', '不预设的结果', intention.invitation?.notPrescribedOutcomes, '', 2) + '</details></div>';
+}
+
+function intentionPreview(event) {
+  const intention = event.intention ?? {};
+  const group = (label, content) => content ? '<section><h3>' + label + '</h3>' + content + '</section>' : '';
+  const fields = (row, labels) => Object.entries(labels).filter(([key]) => row?.[key]?.trim())
+    .map(([key, label]) => '<div><h4>' + label + '</h4>' + markdown(row[key]) + '</div>').join('');
+  const text = value => value?.trim() ? markdown(value) : '';
+  const invitation = intention.invitation ?? {};
+  return '<div class="event-intention-preview">' + group('主题原点', fields(intention.origin, originFields)) +
+    group('期待的觉察', (invitation.awareness ?? []).map(row => text(row.possibility) + text(row.questionToNotice)).join('')) +
+    group('期待的实践', (invitation.practice ?? []).map(row => text(row.action) + text(row.whenOrWhere)).join('')) +
+    group('结束时的回应', fields(intention.closingEcho, closingFields)) +
+    group('体验质地', (invitation.experienceQualities ?? []).length ? '<p>' + esc(invitation.experienceQualities.join(' · ')) + '</p>' : '') +
+    group('不预设的结果', invitation.notPrescribedOutcomes?.trim() ? markdown(invitation.notPrescribedOutcomes) : '') + '</div>';
+}
+
+function moduleView(id, content, event, { column, index, count, extra = '' }) {
+  const collapsed = eventLayout(event).collapsed[id] === true;
+  const special = ['intention', 'design-evolution'].includes(id);
+  const edit = editButton(special ? '编辑' + moduleLabels[id] : '添加' + moduleLabels[id], id, special ? id : '');
+  const move = (direction, label, disabled = false) => '<button type="button" class="text-button" data-module-move="' + direction +
+    '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
+  const tools = '<div class="event-module-tools work-actions">' + edit + extra +
+    '<button type="button" class="header-icon event-module-grip" data-module-grip aria-label="移动' + moduleLabels[id] +
+    '" title="拖动移动；按空格后用方向键调整，回车保存，Escape 取消">' + icon('grip') + '</button>' +
+    '<details class="workshop-menu event-module-menu"><summary class="header-icon" aria-label="' + moduleLabels[id] + '的位置">' + icon('more') +
+    '</summary><div>' + move('up', '向上移动', index === 0) + move('down', '向下移动', index === count - 1) +
+    move('across', column === 0 ? '移到右栏' : '移到左栏') + '</div></details></div>';
+  return '<section class="event-module" data-event-module="' + id + '" data-event-area="' + id + '" aria-labelledby="module-' + id +
+    '"><header class="event-module-header"><h2 id="module-' + id + '"><button type="button" data-module-toggle aria-expanded="' + !collapsed +
+    '" aria-controls="module-content-' + id + '">' + icon(collapsed ? 'arrow' : 'down', 14) + moduleLabels[id] + '</button></h2>' + tools +
+    '</header><div id="module-content-' + id + '" data-module-content' + (collapsed ? ' hidden' : '') + '>' + content +
+    '</div><div data-event-editor-slot="' + id + '"></div></section>';
+}
+
 export function eventDetail({ event, params }) {
   const state = studioStore.state;
   const sessions = sessionsFor(state, 'event', event.id).filter(row => !row.workshopArchivedAt);
   const flow = activeFlow(state, event.id);
+  const visibleFlow = flow.filter(row => moduleForSection(row.section) === 'flow');
   const resources = eventResources(state, event);
   const project = objectFor(state, 'project', event.projectId);
   const poster = imageUrl(event, 'posterUrl') || imageUrl(event);
@@ -239,28 +306,28 @@ export function eventDetail({ event, params }) {
   const fields = Object.entries(eventFields).filter(([key]) => key !== 'date' && event[key] != null && event[key] !== '')
     .map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + esc(event[key]) + '</dd></div>').join('');
   const requested = { materials: 'resources', publish: 'overview' }[params?.get('view')] || params?.get('view');
+  const designUrl = safeUrl(event.designRecordUrl);
+  const designLink = designUrl ? '<a class="event-design-link" href="' + esc(designUrl) + '" rel="noreferrer">设计演变 ↗</a>' : '';
   const more = '<details class="workshop-menu"' + (params?.get('view') === 'publish' ? ' open' : '') +
     '><summary class="header-icon" aria-label="Event 更多操作" title="Event 更多操作">' + icon('more') +
     '</summary><div><button type="button" class="text-button" data-event-duplicate>复制 Event</button>' +
     (reusableFor(state, event.projectId).length ? '<button type="button" class="text-button" data-work-adopt>采用 Project 共通内容</button>' : '') +
-    '<details' + (params?.get('view') === 'publish' ? ' open' : '') + '><summary>发布预览</summary>' +
-    publicationPanel('event', event) + '</details></div></details>';
+    '<details' + (params?.get('view') === 'publish' ? ' open' : '') + '><summary>发布预览</summary>' + publicationPanel('event', event) + '</details></div></details>';
   const header = '<div class="event-detail-meta" data-event-saved="metadata" tabindex="-1"><div><p>' +
     esc([event.date, eventStatus(event)].filter(Boolean).join(' · ')) +
-    (project ? ' <a href="' + objectHref('project', project) + '">' + esc(project.title) + '</a>' : ' <span>未分组</span>') +
+    (project ? ' <a href="' + objectHref('project', project) + '">' + esc(project.title) + '</a>' : '') +
     '</p>' + (tags.length ? '<p class="event-detail-tags">' + esc(tags.map(tag => '#' + tag).join(' ')) + '</p>' : '') +
-    '</div><div class="work-actions">' + editButton('编辑 Event 基础信息', 'overview', 'metadata') + more + '</div></div>';
+    '</div><div class="work-actions">' + designLink + editButton('编辑 Event 基础信息', 'overview', 'metadata') + more + '</div></div>';
   const formats = [...new Set([...formatsFor(event).map(key => eventFormats[key] || key),
     ...[event.format, event.form, event.activityFormat].flat().filter(value => typeof value === 'string' && value && !Object.hasOwn(eventFormats, value))])];
-  const overview = (poster ? '<img class="event-poster" src="' + esc(poster) + '" alt="活动海报" referrerpolicy="no-referrer">' : '') +
-    (fields ? '<dl class="event-fields">' + fields + '</dl>' : '') +
-    (formats.length ? '<p class="work-meta">' + esc(formats.join(' · ')) + '</p>' : '') +
-    ['description', 'body'].filter(key => event[key]).map(key => {
-      const label = key === 'description' ? '活动介绍' : '活动正文';
-      return '<div class="event-legacy-body" data-event-saved="legacy-' + key + '" tabindex="-1">' +
-        '<div class="section-heading"><h3>' + label + '</h3>' + editButton('编辑' + label, 'overview', 'legacy-' + key) +
-        '</div>' + markdown(event[key]) + '</div>';
-    }).join('');
+  const overview = (fields ? '<dl class="event-fields">' + fields + '</dl>' : '') +
+    (formats.length ? '<p class="work-meta">' + esc(formats.join(' · ')) + '</p>' : '');
+  const recruitment = ['description', 'body'].filter(key => event[key]).map(key => {
+    const label = key === 'description' ? '活动介绍' : '活动正文';
+    return '<div class="event-legacy-body" data-event-saved="legacy-' + key + '" tabindex="-1">' +
+      '<div class="section-heading"><h3>' + label + '</h3>' + editButton('编辑' + label, 'recruitment', 'legacy-' + key) +
+      '</div>' + markdown(event[key]) + '</div>';
+  }).join('');
   const groupedResources = [[false, 'Event 通用'], [true, 'Flow 关联']].map(([linked, title]) => {
     const entries = resources.filter(entry => Boolean(entry.row.workshopFlowIds?.length) === linked);
     return entries.length ? '<h3>' + title + '</h3><ul class="event-resource-list">' +
@@ -275,28 +342,40 @@ export function eventDetail({ event, params }) {
   const projectLinks = inherited.length ? '<details class="work-history"><summary>Project 继承资源</summary><ul class="event-resource-list">' +
     inherited.map(entry => resourceRow({ ...entry, row: entry.edge, kind: 'edge', title: entry.item.title || '未命名资源' }, state, true, true)).join('') +
     '</ul></details>' : '';
-  const content = { overview, flow: '', resources: groupedResources + fileList + projectLinks, review: '' };
+  const intention = intentionPreview(event);
+  const hasIntention = /<section>/.test(intention);
+  const content = { intention: hasIntention ? intention : '', overview, recruitment,
+    visual: poster ? '<img class="event-poster" src="' + esc(poster) + '" alt="活动海报" referrerpolicy="no-referrer">' : '',
+    resources: groupedResources + fileList + projectLinks,
+    'design-evolution': designLink || (event.designRecordId ? '<p class="work-meta">已关联记录 ' + esc(event.designRecordId) + '</p>' : '') };
+  const minutes = visibleFlow.map(row => currentVersion(row).workshopMinutes).filter(value => value != null);
   const archived = sessionsFor(state, 'event', event.id).filter(row => row.workshopArchivedAt);
-  const preview = Object.entries(areaLabels).map(([area, label]) => {
-    const rows = area === 'flow' ? flow : sessions.filter(row => areaFor(row.section) === area);
-    const documents = rows.map((session, index) => docPreview(state, session, area, {
-      flow: area === 'flow' ? flow : undefined, index, resources,
-      selected: requested === area && index === 0,
-    })).join('');
-    const history = area === 'flow' && archived.length ? '<details class="work-history"><summary>已删除环节 (' + archived.length + ')</summary>' +
-      archived.map(session => '<div class="event-archived-flow">' + docPreview(state, session, area) +
-        smallAction('undo', '恢复 ' + currentVersion(session).title, 'data-event-restore-flow="' + esc(session.id) + '"') + '</div>').join('') +
-      '</details>' : '';
-    return '<section class="event-preview-section" data-event-area="' + area + '"><div class="section-heading"><h2>' +
-      label + '</h2><div class="work-actions">' + (area === 'flow' ?
-        smallAction('develop', '从其他 Event 复用环节', 'data-event-reuse-flow') : '') + addButton(area) +
-      '</div></div>' + (content[area] || '') + documents + history + '</section>';
-  }).join('');
+  const layout = eventLayout(event);
+  const preview = layout.columns.map((ids, column) => '<div class="event-module-column" data-module-column="' + column + '">' +
+    ids.map((id, index) => {
+      const rows = id === 'flow' ? visibleFlow : sessions.filter(row => moduleForSection(row.section) === id);
+      const documents = rows.map((session, i) => docPreview(state, session, id, {
+        flow: id === 'flow' ? visibleFlow : undefined, index: i, resources,
+        selected: requested === id && i === 0,
+      })).join('');
+      const history = id === 'flow' && archived.length ? '<details class="work-history"><summary>已删除环节 (' + archived.length + ')</summary>' +
+        archived.map(session => '<div class="event-archived-flow">' + docPreview(state, session, id) +
+          smallAction('undo', '恢复 ' + currentVersion(session).title, 'data-event-restore-flow="' + esc(session.id) + '"') + '</div>').join('') + '</details>' : '';
+      const body = (id === 'flow' && minutes.length ? '<p class="event-flow-total">共 ' + minutes.reduce((a, b) => a + b, 0) +
+        ' 分钟' + (minutes.length < visibleFlow.length ? ' · 部分环节未填时长' : '') + '</p>' : '') + (content[id] || '') + documents + history;
+      const empty = '<button type="button" class="text-button event-module-empty" data-event-target="' + id + '"' +
+        (['intention', 'design-evolution'].includes(id) ? ' data-event-edit="' + id + '"' : '') + '>' +
+        (id === 'design-evolution' ? '关联设计记录' : '添加内容') + '</button>';
+      return moduleView(id, body || empty, event, { column, index, count: ids.length,
+        extra: id === 'flow' ? smallAction('develop', '从其他 Event 复用环节', 'data-event-reuse-flow') : '' });
+    }).join('') + '</div>').join('');
   return '<article class="event-workspace event-detail" data-event-detail="' + esc(event.id) + '">' + header +
-    '<div data-event-copy-slot></div><form class="event-inline-form event-editor" data-event-editor hidden>' +
-    '<div class="section-heading"><h2>编辑器</h2><span data-event-edit-label></span></div>' +
-    select('area', '目标区域', Object.entries(areaLabels), Object.hasOwn(areaLabels, requested) ? requested : 'overview') +
+    '<div data-event-copy-slot></div><div data-event-editor-home><form class="event-inline-form event-editor" data-event-editor hidden>' +
+    '<div class="section-heading"><h3 data-event-edit-label>编辑内容</h3></div><div hidden>' +
+    select('area', '目标区域', Object.entries(areaLabels), Object.hasOwn(areaLabels, requested) ? requested : 'overview') + '</div>' +
     '<div data-event-fields></div><div class="event-form-actions"><button type="submit" class="action-button">' +
     icon('check') + '保存</button>' + smallAction('remove', '取消当前编辑', 'data-event-editor-reset') + '</div>' +
-    saveStatus() + '</form><p class="event-save-status" data-order-status role="status"></p>' + preview + '</article>';
+    saveStatus() + '</form></div><p class="event-save-status" data-order-status role="status" aria-live="polite"></p>' +
+    '<span class="event-module-announcement" data-module-status role="status" aria-live="polite"></span>' +
+    '<div class="event-modules">' + preview + '</div></article>';
 }

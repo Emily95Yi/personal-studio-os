@@ -135,7 +135,9 @@ test('poster reader returns only eligible poster fields and bytes, retains auth 
   const privateBytes = Buffer.from('PRIVATE_ATTACHMENT'.repeat(10_000)).toString('base64');
   addAsset(state, { name: 'private.txt', mime: 'text/plain', data: privateBytes });
   saveEvent(state, { title: '公开海报', status: 'completed', coverAssetId: posterId,
-    body: 'PRIVATE_FACILITATOR_NOTES', description: 'PRIVATE_DESCRIPTION' });
+    body: 'PRIVATE_FACILITATOR_NOTES', description: 'PRIVATE_DESCRIPTION',
+    intention: { origin: { observation: 'PRIVATE_ORIGIN' } }, designRecordId: 'PRIVATE_DESIGN',
+    designRecordUrl: 'https://example.test/PRIVATE_RECORD' });
   saveEvent(state, { title: 'PRIVATE_DRAFT', status: 'draft', coverAssetId: posterId });
   const token = crypto.randomUUID();
   await lock(token);
@@ -494,6 +496,7 @@ test('cloud writes proceed without IndexedDB and a late local read cannot replac
 });
 
 test('Event-first edits, independent orders and shared resource assignments persist through the private Worker', async t => {
+  const { moveEventModule, collapseEventModule } = await import('../site/workshop-event-layout.js');
   const { activeFlow, addEventResource, archiveEventFlow, copyEventFlow, duplicateEvent, eventResources,
     groupEvents, moveWorkshopItem, orderedEvents, saveEventDocument } = await import('../site/workshop-event-data.js');
   const { adoptVersion, currentVersion, saveSession } = await import('../site/studio-data.js');
@@ -548,6 +551,13 @@ test('Event-first edits, independent orders and shared resource assignments pers
   assert.equal(currentVersion(reused).body, 'Updated');
   archiveEventFlow(next, draft, step.id);
   assert.deepEqual(draft.cardUses[0].workshopFlowIds, [other.id]);
+  const currentDraft = next.events.find(row => row.id === draft.id);
+  currentDraft.intention = { origin: { observation: 'PRIVATE_START' }, invitation: {
+    awareness: [{ id: 'a1', possibility: 'An open question' }], practice: [{ id: 'p1', action: 'Try' }],
+  }, closingEcho: { questionToReturnTo: 'Return' } };
+  currentDraft.designRecordId = 'future-record';
+  moveEventModule(currentDraft, { id: 'flow', column: 0, before: 'intention' });
+  collapseEventModule(currentDraft, 'review', true);
 
   assert.equal((await save(token, 1, studioDelta(old, next))).status, 200);
   assert.equal((await save(token, 1, studioDelta(old, next))).status, 409);
@@ -559,6 +569,9 @@ test('Event-first edits, independent orders and shared resource assignments pers
   assert.deepEqual(snapshot.sessions.find(row => row.id === review.id), review);
   assert.equal(currentVersion(snapshot.sessions.find(row => row.id === idea.id)).body, 'Free form');
   const saved = snapshot.events.find(row => row.id === draft.id);
+  assert.deepEqual(saved.workshopLayout, currentDraft.workshopLayout);
+  assert.deepEqual(saved.intention, currentDraft.intention);
+  assert.equal(saved.designRecordId, 'future-record');
   assert.equal(eventResources(snapshot, saved).find(entry => entry.kind === 'card').row.role, 'primary');
   assert.equal(snapshot.assets.length, 1);
 });

@@ -9,8 +9,10 @@ import { eventFields, objectHref } from './workshop-view.js';
 import { matchesResourceText, usageFields } from './workshop-resource-data.js';
 import { activeFlow, addEventResource, archiveEventFlow, copyEventFlow, duplicateEvent, editEventResource,
   eventResources, legacyProjectOrder, moveWorkshopItem, orderedProjects, removeEventResource, saveEventDocument, setFlowResources } from './workshop-event-data.js';
-import { areaLabels, creationForm, documentFields, flowAssignment, initialSections, metadataFields, option,
+import { areaLabels, creationForm, documentFields, field, flowAssignment, initialSections, intentionFields, intentionRow, metadataFields, option,
   resourceFields, resourceInputFields, resourcePicker, select, textArea, wikiOptions } from './workshop-event-view.js';
+import { moduleForSection, readIntention } from './workshop-event-layout.js';
+import { initEventModules } from './workshop-event-modules.js';
 
 const editor = '[data-event-editor]';
 const creation = '[data-event-create]';
@@ -179,8 +181,13 @@ export function initWorkshopEventActions(app, render) {
     control(form, 'area').value = area;
     control(form, 'area').disabled = Boolean(editId || mode);
     form.querySelector('[data-event-edit-label]').textContent = editId === 'metadata' ? '基础信息' :
-      currentVersion(session)?.title || resource?.title || legacy?.[1] || (mode === 'reuse' ? '复用环节' : '');
+      currentVersion(session)?.title || resource?.title || legacy?.[1] || (mode === 'reuse' ? '复用环节' : areaLabels[area]);
     if (editId === 'metadata') fields.innerHTML = metadataFields(state, event);
+    else if (area === 'intention') fields.innerHTML = intentionFields(event);
+    else if (area === 'design-evolution') fields.innerHTML =
+      field('designRecordId', '设计记录 ID（可选）', event.designRecordId) +
+      field('designRecordUrl', '已有设计记录页面链接（可选）', event.designRecordUrl, 'placeholder="https://"') +
+      '<p class="work-meta">仅填写已存在的页面；只保存 ID 时不会生成跳转链接。</p>';
     else if (legacy) fields.innerHTML = textArea('body', legacy[1], event[legacy[0]]);
     else if (mode === 'reuse') {
       const rows = state.events.filter(row => row.id !== event.id).flatMap(other =>
@@ -203,10 +210,20 @@ export function initWorkshopEventActions(app, render) {
     status(form, '');
   }
 
+  function placeEditor(form) {
+    const id = form.dataset.eventEditId;
+    const session = studioStore.state.sessions.find(row => row.id === id);
+    const area = session ? moduleForSection(session.section) : form.dataset.eventArea;
+    const host = id === 'metadata' ? app.querySelector('[data-event-editor-home]') :
+      [...app.querySelectorAll('[data-event-editor-slot]')].find(node => node.dataset.eventEditorSlot === area);
+    (host ?? app.querySelector('[data-event-editor-home]'))?.append(form);
+  }
+
   function revealEditor(form, area, id, after, mode, assetId) {
     if (!canReplace(form)) return;
     discard(form);
     setEditor(form, area, id, after, mode, assetId);
+    placeEditor(form);
     form.hidden = false;
     form.scrollIntoView({ block: 'nearest' });
     (form.querySelector('[data-event-fields] :is(input:not([type=checkbox]), select, textarea, button)') ??
@@ -237,6 +254,7 @@ export function initWorkshopEventActions(app, render) {
       const draft = drafts.get(keyFor(form));
       if (draft && draft !== form) {
         form.replaceWith(draft);
+        if (draft.matches(editor)) placeEditor(draft);
         if (draft.matches(creation)) app.querySelector('[data-event-new]')?.setAttribute('aria-expanded', 'true');
         if (!draft.inert && Number(draft.dataset.eventRevision) !== studioStore.state.revision) {
           status(draft, baselineError().message, true, true);
@@ -289,6 +307,15 @@ export function initWorkshopEventActions(app, render) {
           if (editId === 'metadata') {
             saveMetadata(state, event, data, cover);
             return 'metadata';
+          }
+          if (area === 'intention') {
+            saveEvent(state, { id: event.id, title: event.title, intention: readIntention(data, event.intention) });
+            return 'module:intention';
+          }
+          if (area === 'design-evolution') {
+            saveEvent(state, { id: event.id, title: event.title, designRecordId: value(data, 'designRecordId'),
+              designRecordUrl: value(data, 'designRecordUrl') });
+            return 'module:design-evolution';
           }
           if (Object.hasOwn(legacyFields, editId)) {
             saveEvent(state, { id: event.id, title: event.title, [legacyFields[editId][0]]: String(data.get('body') ?? '') });
@@ -354,22 +381,25 @@ export function initWorkshopEventActions(app, render) {
   }
 
   function finish(id, area) {
-    orderMessage = '';
+    orderMessage = savedMessage();
+    orderError = false;
     render();
     const form = app.querySelector(editor);
     if (!form) return;
     if (!form.hasAttribute('data-event-revision') && area) setEditor(form, area);
     if (!form.hasAttribute('data-event-revision')) status(form, savedMessage());
-    const target = [...app.querySelectorAll('[data-event-saved]')].find(node => node.dataset.eventSaved === id);
+    const target = id?.startsWith('module:') ? [...app.querySelectorAll('[data-event-module]')]
+      .find(node => node.dataset.eventModule === id.slice(7)) :
+      [...app.querySelectorAll('[data-event-saved]')].find(node => node.dataset.eventSaved === id);
     if (target) {
       const details = target.querySelector('[data-event-document]');
       if (details) details.open = true;
-      target.focus({ preventScroll: true });
+      (target.matches('[data-event-module]') ? target.querySelector('[data-module-toggle]') : target).focus({ preventScroll: true });
       target.scrollIntoView({ block: 'nearest' });
     }
   }
 
-  async function quickChange(update, focus) {
+  async function quickChange(update, focus, { uiOnly = false } = {}) {
     if (ordering) return;
     ordering = true;
     const address = location.hash;
@@ -387,6 +417,12 @@ export function initWorkshopEventActions(app, render) {
       try {
         if (revision !== studioStore.state.revision) throw baselineError();
         id = await studioStore.change(update);
+        if (uiOnly) for (const draft of drafts.values()) {
+          if (Number(draft.dataset.eventRevision) === revision) {
+            draft.dataset.eventRevision = String(studioStore.state.revision);
+            draft.dataset.eventEditorBaseline = String(studioStore.state.revision);
+          }
+        }
       } finally {
         release();
       }
@@ -528,6 +564,22 @@ export function initWorkshopEventActions(app, render) {
       revealEditor(form, 'resources', '', '', 'document');
     } else if (form && Object.hasOwn(data, 'eventReuseFlow')) {
       revealEditor(form, 'flow', '', '', 'reuse');
+    } else if (form && data.intentionAdd) {
+      const host = form.querySelector('[data-intention-rows="' + data.intentionAdd + '"]');
+      host.insertAdjacentHTML('beforeend', intentionRow(data.intentionAdd, { id: crypto.randomUUID() }, host.children.length));
+      remember(form);
+    } else if (form && Object.hasOwn(data, 'intentionQuality')) {
+      form.querySelector('[data-intention-qualities]').insertAdjacentHTML('beforeend', field('intention.quality', '体验质地（可选）'));
+      remember(form);
+    } else if (form && data.eventWritingFrame) {
+      const frames = {
+        records: ['实际情况与现场变化', '匿名表达与观察', '主持人笔记', '临时调整与意外回应'],
+        review: ['最初期待与实际发生', '有效的设计与需要调整的部分', '意外发现与尚未明确的部分', '仍然开放的问题', '下一次的尝试'],
+      };
+      const body = control(form, 'body');
+      body.value += (body.value ? '\n\n' : '') + frames[data.eventWritingFrame].map(title => '## ' + title + '\n\n').join('\n');
+      remember(form);
+      status(form, '草稿未提交');
     } else if (form && Object.hasOwn(data, 'eventDuplicate')) {
       const slot = app.querySelector('[data-event-copy-slot]');
       if (!slot.firstElementChild) {
@@ -635,5 +687,16 @@ export function initWorkshopEventActions(app, render) {
   });
 
   app.addEventListener('dragend', endDrag);
+  initEventModules(app, {
+    currentEvent: () => getEvent(app.querySelector('[data-event-detail]')?.dataset.eventDetail),
+    persist: (update, focus) => {
+      const id = app.querySelector('[data-event-detail]')?.dataset.eventDetail;
+      return quickChange(state => {
+        const event = objectFor(state, 'event', id);
+        if (!event) throw new Error('Event 已不可用。');
+        update(event);
+      }, focus, { uiOnly: true });
+    },
+  });
   return mount;
 }

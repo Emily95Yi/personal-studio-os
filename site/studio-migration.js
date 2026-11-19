@@ -7,6 +7,7 @@ import { cardRoles, eventFormats, publicationProjection, toolTypes, toolVisibili
 import { areaFor } from './workshop-event-data.js';
 import { reserveCardIdentity, resourceImageIds, resourceValidationContext, validateEventUsage, validateResource } from './workshop-resource-data.js';
 import { safeUrl } from './html.js';
+import { validateEventWorkspace } from './workshop-event-layout.js';
 
 export const transferFormat = 'yistudio-transfer-v1';
 export const rawFormat = 'yistudio-indexeddb-v1';
@@ -334,6 +335,7 @@ function validateRecords(state, verifiedAssets) {
         require(isWorkshopWiki(row) && has(wikiStatuses, row.wikiStatus), '共通资源状态无效：' + label);
       }
       if (key === 'events') {
+        validateEventWorkspace(row);
         require(validOrder(row.workshopOrder) && validOrder(row.workshopGroupOrder), 'Event 排序无效：' + label);
         optionalList(row, 'formats', label);
         require((row.formats ?? []).every(format => has(eventFormats, format)), '活动形式无效：' + label);

@@ -9,3 +9,5 @@ node_modules/
 /.backups/
 
 /migration-output/
+/.playwright-cli/
+/output/playwright/

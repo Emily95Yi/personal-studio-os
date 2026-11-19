@@ -1,4 +1,5 @@
 import { externalWorkshopTool, workshopTools } from './workshop-external-tools.js';
+import { validateEventWorkspace } from './workshop-event-layout.js';
 
 export const projectSections = {
   overview: 'Overview / 定位',
@@ -125,6 +126,7 @@ export function saveDiscover(state, input) {
 
 export function saveEvent(state, input, sourceIds = []) {
   const existing = input.id && objectFor(state, 'event', input.id);
+  validateEventWorkspace({ ...existing, ...input });
   const projectId = Object.hasOwn(input, 'projectId') ? input.projectId || '' : existing?.projectId || '';
   if (projectId && !objectFor(state, 'project', projectId)) fail('Project 已不可用。');
   const event = saveRecord(state.events, { ...(!existing && { status: 'draft' }), ...input, projectId,
