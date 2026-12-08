@@ -1,0 +1,343 @@
+import { eventConfig, seasons, dimensions, deck, steps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
+import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
+import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
+import { shell, welcome, stepView, collectionView, journalView, journalData, hostFrames, cardImage, privacyText, button } from './year-end-view.js';
+import { escapeHtml as esc } from './html.js';
+import { exportJournal, mainJournalCanvas, loadScript } from './year-end-export.js';
+
+const app = document.querySelector('#app');
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = './year-end.css'; document.head.append(css);
+let mode = experienceRoute(location.hash).mode, draft, photos = new Map(), displayUrls = new Map();
+let queue = Promise.resolve(), pending = 0, failed = false, busy = false, loadingError = null;
+const dirtyPhotos = new Map(), deletedPhotos = new Set();
+const state = { view: 'step', season: 'spring', dimension: 'body', wheelStage: 0, scene: 0, selectedComposition: 0, reveal: 0 };
+let editingPhoto, gallerySlot, gallerySelection, lastPdfUrl, toastTimer, drag;
+let offlineMessage = '可提前准备离线资源';
+const readableError = e => e?.message || '操作未能完成，请保留页面后重试。';
+async function initialize() {
+  loadingError = null;
+  try {
+    if (mode === 'host') {
+      draft = newDraft(mode);
+      try { const saved = JSON.parse(localStorage.getItem('yiqiyihui-host-position') || 'null'); if (saved) Object.assign(draft, saved); } catch {}
+    } else {
+      draft = await loadDraft(mode); try { await saveDraft(draft); } catch { failed=true; } photos = new Map((await loadPhotos(mode)).map(p=>[p.photoId,p]));
+      for (const photo of photos.values()) await updatePhotoUrl(photo);
+    }
+    const sub = String(draft.currentSubStepId).split(':');
+    if (sub[0] === 'season' && seasons.some(s=>s.id === sub[1])) state.season = sub[1];
+    if (sub[0] === 'wheel' && dimensions.some(d=>d.id === sub[1])) { state.dimension = sub[1]; state.wheelStage = Number(sub[2]) || 0; }
+    if (sub[0] === 'scene') state.scene = Math.min(2, Math.max(0, Number(sub[1]) || 0));
+    render();
+  } catch (e) {
+    loadingError = e;
+    app.innerHTML = `<main class="ye-load-error"><h1>暂时无法读取本机记录</h1><p>${esc(readableError(e))}</p><p>已保存的记录不会被覆盖。请确认浏览器允许本地存储。</p>${button('重新读取','reload')}</main>`;
+  }
+}
+async function updatePhotoUrl(photo) {
+  const blob = await photoDisplayBlob(photo);
+  displayUrls.set(photo.photoId, await new Promise((resolve,reject)=>{ const r = new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(blob); }));
+}
+function render() {
+  document.title = eventConfig.title + ' · ' + (mode === 'host' ? '主持人投屏' : '我的年度梳理');
+  app.dataset.space = 'experience'; app.dataset.page = 'year-end';
+  const content = !draft.started ? welcome(mode) : state.view === 'journal' ? journalView(draft) : state.view === 'collection' && mode === 'participant' ? collectionView(draft) : stepView(draft, mode, state);
+  app.innerHTML = shell(draft, mode, content, state);
+  for (const img of app.querySelectorAll('[data-ye-photo-image]')) img.src = displayUrls.get(img.dataset.yePhotoImage) ?? '';
+  app.querySelectorAll('[data-ye-tint]').forEach(el=>el.style.setProperty('--ye-tint',el.dataset.yeTint));
+  syncCompositionStyles();
+  updateSaveStatus();
+}
+function updateSaveStatus() {
+  const el = app.querySelector('[data-ye-save]');
+  if (el) { el.textContent = pending ? '保存中…' : failed ? '保存失败，请重试' : '已保存在本机'; el.dataset.state = failed ? 'error' : pending ? 'saving' : 'saved'; }
+}
+function persist() {
+  if (mode === 'host') {
+    try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId })); } catch {}
+    return Promise.resolve();
+  }
+  const snapshot = structuredClone(draft); pending++; updateSaveStatus();
+  const job = queue.then(async () => {
+    const dirty = [...dirtyPhotos.values()], deleted = [...deletedPhotos];
+    await saveDraft(snapshot, { photos: dirty, deletePhotoIds: deleted });
+    for (const p of dirty) if (dirtyPhotos.get(p.photoId) === p) dirtyPhotos.delete(p.photoId);
+    for (const id of deleted) deletedPhotos.delete(id);
+    failed = false;
+  });
+  queue = job.catch(e => { failed = true; toast(storageMessage(e), true); }).finally(() => { pending--; updateSaveStatus(); });
+  return queue;
+}
+function toast(message, sticky = false) {
+  clearTimeout(toastTimer); const el = app.querySelector('[data-ye-toast]');
+  if (!el) return; el.textContent = message; el.hidden = false;
+  if (!sticky) toastTimer = setTimeout(()=>{ el.hidden = true; }, 4200);
+}
+function dialog(html) {
+  const el = app.querySelector('[data-ye-dialog]');
+  el.innerHTML = `<div class="ye-dialog-top">${button('关闭 ×','close-dialog','class="ye-text-button"')}</div>` + html;
+  if (!el.open) el.showModal(); return el;
+}
+function navigate(id, sub = '0') {
+  if (busy) { toast('照片正在本机处理中，请稍等。'); return; }
+  draft.started = true; draft.currentStepId = id; draft.currentSubStepId = sub; state.view = 'step'; state.reveal = 0;
+  if (id === '04') state.scene = 0;
+  void persist(); render(); window.scrollTo(0,0); app.querySelector('main')?.focus({preventScroll:true});
+}
+function move(delta) {
+  const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
+  if (mode === 'host') {
+    const frame = Number(draft.currentSubStepId) || 0, count = hostFrames(all[index]).length;
+    if (frame + delta >= 0 && frame + delta < count) { draft.currentSubStepId = String(frame+delta); state.reveal=0; void persist(); render(); return; }
+    if (index + delta < 0 || index + delta >= all.length) return;
+    const next = all[index+delta]; navigate(next.id, delta < 0 ? String(hostFrames(next).length-1) : '0'); return;
+  }
+  if (index+delta >= 0 && index+delta < all.length) navigate(all[index+delta].id);
+}
+function changeSub(kind, value) {
+  state[kind] = value;
+  draft.currentSubStepId = kind === 'season' ? 'season:' + state.season : kind === 'scene' ? 'scene:' + state.scene : 'wheel:' + state.dimension + ':' + state.wheelStage;
+  void persist(); render();
+}
+function syncCompositionStyles() {
+  app.querySelectorAll('[data-ye-composed]').forEach(el=>{
+    const item = draft.composition[Number(el.dataset.yeComposed)]; if (!item) return;
+    Object.assign(el.style, { left: item.x*100+'%', top: item.y*100+'%', width: item.scale*100+'%', transform: `translate(-50%,-50%) rotate(${item.rotation}deg)`, zIndex: String(item.zIndex) });
+    el.classList.toggle('is-selected', Number(el.dataset.yeComposed) === state.selectedComposition);
+  });
+}
+const defaultPosition = (id,i) => ({ cardId:id, x:.26+i*.24, y:.39+i*.1, scale:.3, rotation:[-9,3,-5][i], zIndex:i+1 });
+function compositionChanged() { draft.savedComposition = null; void persist(); }
+function setWheelStart(dimension) {
+  const cardId = draft.drawnCards['wheel-' + dimension] ?? null;
+  if (mode === 'public' && !cardId) { toast('这里还没有图卡，可以先抽一张，或直接继续下一环节。'); return; }
+  if (mode === 'public' && draft.composition.length && draft.composition[0].cardId !== cardId) {
+    if (!confirm('更换起点图卡会替换构图中的第一张卡；位置、其他图卡、Memo 与照片均会保留。要替换吗？')) return;
+  }
+  draft.selectedWheelDimension = dimension; draft.selectedWheelCard = cardId;
+  if (mode === 'public' && cardId) {
+    if (draft.composition.length) { const duplicate = draft.composition.findIndex(c=>c.cardId === cardId); if(duplicate > 0) draft.composition[duplicate].cardId = draft.composition[0].cardId; draft.composition[0].cardId = cardId; }
+    else draft.composition.push(defaultPosition(cardId,0));
+    draft.savedComposition = null;
+  }
+  void persist(); render(); toast('已留作下一环节的起点。');
+}
+function openGallery(slot) {
+  gallerySlot = slot; gallerySelection = draft.selectedCards[slot] ?? null;
+  dialog(`<h2>让一张图像，回应这一季</h2><p>点开图卡放大，再确认选择。也可以不选。</p>${!eventConfig.deckReady ? '<p class="ye-dev-note">开发预览 · 以下 36 张为占位素材，待替换正式图卡。</p>' : ''}<div class="ye-gallery">${deck.cards.map(c=>`<button type="button" data-ye-gallery-card="${c.cardId}" aria-label="放大图卡 ${c.cardId}" aria-pressed="${c.cardId === gallerySelection}">${cardImage(c.cardId,'',true)}</button>`).join('')}</div><div data-ye-gallery-preview></div><div class="ye-inline-actions">${button('确认选择','confirm-card','class="ye-primary"')}${button('取消选卡','cancel-card')}</div>`);
+}
+async function openPhoto(id, edit = false) {
+  const photo = photos.get(id); if (!photo) return;
+  if (!edit) { dialog(`<img class="ye-full-photo" src="${displayUrls.get(id)}" alt="本机记录照片">${button('裁剪、旋转或替换','edit-photo',`data-photo="${id}"`)}`); return; }
+  editingPhoto = structuredClone(photo);
+  const el = dialog(`<h2>整理这张照片</h2><canvas class="ye-photo-editor" data-ye-photo-editor></canvas><div class="ye-crop-controls">${[['left','左侧'],['right','右侧'],['top','上侧'],['bottom','下侧']].map(([key,label])=>`<label>${label}裁去<input type="range" min="0" max="45" step="1" value="${photo.crop[key]}" data-ye-crop="${key}"></label>`).join('')}</div><div class="ye-inline-actions">${button('旋转 90°','rotate-photo')}${button('还原原图','reset-photo')}<label class="ye-photo-add">替换照片<input type="file" accept="image/*,.heic,.heif" data-ye-replace="${id}"></label>${button('保存照片','save-photo','class="ye-primary"')}</div>`);
+  await paintPhotoEditor(el);
+}
+let paintId = 0;
+async function paintPhotoEditor(el = app.querySelector('[data-ye-dialog]')) {
+  const id = ++paintId, canvas = await photoCanvas(editingPhoto); if (id !== paintId) return;
+  const target = el.querySelector('[data-ye-photo-editor]'); if (!target) return;
+  const ratio = Math.min(1, 850 / Math.max(canvas.width,canvas.height));
+  target.width = canvas.width * ratio; target.height = canvas.height * ratio;
+  target.getContext('2d').drawImage(canvas,0,0,target.width,target.height);
+}
+async function importFiles(files, slot) {
+  const errors = [];
+  busy = true; toast('正在本机处理照片…', true);
+  try {
+    for (const file of files) {
+      try {
+        const photo = await importPhoto(file); photos.set(photo.photoId,photo); dirtyPhotos.set(photo.photoId,photo);
+        record(draft,slot).photoIds.push(photo.photoId); await updatePhotoUrl(photo); await persist();
+      } catch(e) { errors.push(file.name + '：' + readableError(e)); }
+    }
+  } finally { busy = false; render(); if (errors.length) toast(errors.join('；'),true); else if (failed) toast('照片保存失败，请在设置中重试。',true); }
+}
+async function showQr() {
+  await loadScript('./year-end-qrcode.js', 'qrcode');
+  const url = new URL(experienceHref('participant'), location.href).href;
+  const code = globalThis.qrcode(0,'M'); code.addData(url); code.make();
+  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr">${code.createSvgTag({ cellSize:5, margin:4, scalable:true })}</div><p class="ye-wrap-url">${esc(url)}</p><p class="ye-soft-note">手机页面与投屏独立，主持人无法查看个人记录。</p>${/^(localhost|127\.)/.test(location.hostname) ? '<p>当前是本机预览地址。现场请从参加者能够访问的部署地址打开。</p>' : ''}${button('复制参加者链接','copy-link')}`);
+  el.classList.add('ye-qr-dialog');
+}
+function settings() {
+  dialog(`<h2>只留在你这里</h2><p>${esc(privacyText)}</p><hr><h3>本机保存</h3><p data-ye-retry-result>${failed ? '保存失败，请重试。' : '同一设备、浏览器与网站来源可以恢复记录。'}</p>${button('重试保存','retry')}${button('请求持久化存储','persist-storage')}<h3>离线体验</h3><p data-ye-offline>${esc(offlineMessage)}</p>${button('准备离线资源','offline')}<p class="ye-soft-note">仅缓存网站代码与图卡。个人记录和照片仍独立保存在 IndexedDB。浏览器清理站点数据时，两者都可能被删除。</p>${mode !== 'host' ? `<hr>${button('清除本次体验全部记录','clear-all','class="ye-danger"')}` : ''}`);
+}
+async function prepareOffline() {
+  const el = app.querySelector('[data-ye-offline]');
+  if (!('serviceWorker' in navigator)) { if(el) el.textContent='当前浏览器不支持离线缓存，仍可在线记录和导出。'; return; }
+  if(el) el.textContent='正在准备静态资源…';
+  try {
+    await navigator.serviceWorker.register('./year-end-sw.js', { scope:'./' });
+    const registration = await navigator.serviceWorker.ready;
+    const channel = new MessageChannel();
+    await new Promise((resolve,reject)=>{
+      const timer = setTimeout(()=>reject(new Error('准备超时，请联网后重试。')),45000);
+      channel.port1.onmessage=e=>{ clearTimeout(timer); e.data.ok ? resolve() : reject(new Error(e.data.error)); };
+      registration.active.postMessage({ type:'CACHE_EXPERIENCE', cards:deck.cards.flatMap(c=>[c.src,c.thumbnailSrc].filter(Boolean)) },[channel.port2]);
+    });
+    offlineMessage='体验资源已加载完成，可以离线使用';
+    if(el) el.textContent=offlineMessage;
+  } catch(e) { offlineMessage='资源尚未全部缓存：' + readableError(e); if(el) el.textContent=offlineMessage; }
+}
+async function action(name, el) {
+  if (name === 'reload') return initialize();
+  if (loadingError) return;
+  if (name === 'close-dialog') { app.querySelector('dialog').close(); editingPhoto=null; return; }
+  if (name === 'settings') return settings();
+  if (name === 'home') { draft.started=false; state.view='step'; await persist(); render(); return; }
+  if (name === 'start') { draft.started=true; await persist(); render(); return; }
+  if (name === 'next' || name === 'previous') return move(name === 'next' ? 1 : -1);
+  if (name === 'return-step') { state.view='step'; render(); return; }
+  if (name === 'journal' || name === 'collection') {
+    if (mode === 'host') return;
+    if (busy) { toast('照片正在本机处理中，请稍等。'); return; }
+    draft.started=true; await persist(); state.view=name; render(); window.scrollTo(0,0); return;
+  }
+  if (name === 'fullscreen') { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { toast('当前浏览器不支持全屏，可使用浏览器全屏功能。'); } return; }
+  if (name === 'qr') return showQr();
+  if (name === 'copy-link') { try { await navigator.clipboard.writeText(new URL(experienceHref('participant'),location.href).href); toast('参加者链接已复制。'); } catch { toast('可长按或选中上方链接复制。'); } return; }
+  if (name === 'reveal') { state.reveal++; render(); return; }
+  if (name === 'offline') return prepareOffline();
+  if (name === 'persist-storage') { const granted=await navigator.storage?.persist?.(); toast(granted ? '浏览器已允许持久化存储，仍建议及时导出。' : '浏览器尚未允许持久化存储，建议完成后及时导出。'); return; }
+  if (mode === 'host') return;
+  if (name === 'retry') { await persist(); const result=app.querySelector('[data-ye-retry-result]'); if(result)result.textContent=failed?'保存失败，请重试。':'已保存在本机'; return; }
+  if (name === 'clear-all') {
+    if (busy || pending) { toast('正在保存或处理照片，请稍后再清除。'); return; }
+    if (!confirm('清除当前活动、当前模式的全部本机记录？Memo、照片、图卡和构图都将被删除。其他模式和已导出的 PDF 不受影响。')) return;
+    await clearDraft(mode); photos.clear(); displayUrls.clear(); dirtyPhotos.clear(); deletedPhotos.clear();
+    if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl); lastPdfUrl=null; delete globalThis.__yearEndPdf; editingPhoto=null;
+    draft=newDraft(mode); failed=false; state.view='step'; render(); toast('本次体验记录已清除。'); return;
+  }
+  if (name === 'clear-memo') { record(draft,el.dataset.slot).memo=''; await persist(); const textarea=app.querySelector(`[data-ye-memo="${el.dataset.slot}"]`); if(textarea)textarea.value=''; return; }
+  if (name === 'wheel-stage') return changeSub('wheelStage',Number(el.dataset.index));
+  if (name === 'scene') return changeSub('scene',Number(el.dataset.index));
+  if (name === 'wheel-start') return setWheelStart(el.dataset.dimension);
+  if (name === 'gallery') return openGallery(el.dataset.slot);
+  if (name === 'confirm-card' || name === 'cancel-card') {
+    if (name === 'confirm-card' && !gallerySelection) { toast('可以先点开一张图卡，或选择取消选卡。'); return; }
+    if (name === 'cancel-card') delete draft.selectedCards[gallerySlot]; else draft.selectedCards[gallerySlot]=gallerySelection;
+    await persist(); render(); return;
+  }
+  if (name === 'draw') {
+    const slot=el.dataset.slot, previous=draft.drawnCards[slot];
+    if (previous && !eventConfig.deckRules.allowRedraw) return;
+    if (draft.selectedWheelCard===previous && draft.composition.length && !confirm('这张起点卡已在构图中。重新抽卡会更新生命之轮，已有构图与记录会保留；要继续吗？')) return;
+    const excluded=Object.entries(draft.drawnCards).filter(([key])=>key!==slot).map(([,id])=>id);
+    draft.drawnCards[slot]=drawCard(excluded);
+    if(draft.selectedWheelDimension===slot.slice(6)) { draft.selectedWheelCard=null; draft.selectedWheelDimension=null; }
+    await persist(); render(); return;
+  }
+  if (name === 'remove-card') {
+    const key=el.dataset.kind==='choose'?'selectedCards':'drawnCards';
+    if(draft.selectedWheelDimension===el.dataset.slot.slice(6)) { draft.selectedWheelDimension=null; draft.selectedWheelCard=null; }
+    delete draft[key][el.dataset.slot]; await persist(); render(); return;
+  }
+  if (name === 'scene-draw') {
+    const idx=Number(el.dataset.index); if(idx!==draft.composition.length || idx>2)return;
+    const id=idx===0 && draft.selectedWheelCard ? draft.selectedWheelCard : drawCard(draft.composition.map(c=>c.cardId));
+    draft.composition.push(defaultPosition(id,idx)); state.selectedComposition=idx; compositionChanged(); render(); return;
+  }
+  if (name === 'bring-front') { const c=draft.composition[state.selectedComposition]; if(c)c.zIndex=Math.max(0,...draft.composition.map(c=>c.zIndex))+1; compositionChanged(); syncCompositionStyles(); return; }
+  if (name === 'remove-scene-card') { draft.composition.splice(state.selectedComposition,1); state.selectedComposition=Math.max(0,state.selectedComposition-1); compositionChanged(); render(); return; }
+  if (name === 'reset-composition') { draft.composition=draft.composition.map((c,i)=>defaultPosition(c.cardId,i)); compositionChanged(); render(); return; }
+  if (name === 'save-composition') { draft.savedComposition=structuredClone(draft.composition); await persist(); toast(failed?'保存失败，请重试。':'最终构图已保存在本机。'); return; }
+  if (name === 'edit-photo') return openPhoto(el.dataset.photo,true);
+  if (name === 'rotate-photo') { editingPhoto.rotation=(editingPhoto.rotation+90)%360; return paintPhotoEditor(); }
+  if (name === 'reset-photo') { editingPhoto.rotation=0; editingPhoto.crop={left:0,right:0,top:0,bottom:0}; app.querySelectorAll('[data-ye-crop]').forEach(el=>el.value='0'); await paintPhotoEditor(); return; }
+  if (name === 'save-photo') {
+    const saved=editingPhoto; photos.set(saved.photoId,saved); dirtyPhotos.set(saved.photoId,saved); await updatePhotoUrl(saved); await persist(); editingPhoto=null; render(); return;
+  }
+  if (name === 'delete-photo') {
+    if(!confirm('删除这张本机照片？'))return;
+    const rec=record(draft,el.dataset.slot); rec.photoIds=rec.photoIds.filter(id=>id!==el.dataset.photo);
+    photos.delete(el.dataset.photo); displayUrls.delete(el.dataset.photo); dirtyPhotos.delete(el.dataset.photo); deletedPhotos.add(el.dataset.photo); await persist(); render(); return;
+  }
+  if (name === 'move-photo') { const ids=record(draft,el.dataset.slot).photoIds, i=ids.indexOf(el.dataset.photo), next=i+Number(el.dataset.direction); if(next<0||next>=ids.length)return; [ids[i],ids[next]]=[ids[next],ids[i]]; await persist(); render(); return; }
+  if (name === 'print-preview') {
+    const canvas=await mainJournalCanvas(journalData(draft),photos);
+    dialog(`<h2>A3 横向主手帐</h2><p>420 × 297 mm · 完整文字与照片在详细记录附页中保留。</p><img class="ye-print-preview" src="${canvas.toDataURL('image/png')}" alt="A3 主手帐打印排版预览">`); return;
+  }
+  if (name === 'export') {
+    if (busy) { toast('请等待照片处理完成。'); return; }
+    el.disabled=true; el.textContent='正在本机生成…'; await queue;
+    try {
+      const blob=await exportJournal(journalData(draft),photos);
+      if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl); lastPdfUrl=URL.createObjectURL(blob);
+      const filename='2026_留一点时间给自己_'+(mode==='participant'?'线下手帐':'线上手帐')+'.pdf';
+      dialog(`<h2>手帐已经整理好了</h2><p>请保存文件，并确认它已出现在设备中。本机体验记录仍会保留。</p><div class="ye-inline-actions"><a class="ye-primary" href="${lastPdfUrl}" download="${filename}">保存 PDF ↗</a>${button('分享 / 保存到文件','share-pdf')}</div><p>如果浏览器限制直接下载，可以使用分享菜单保存。</p>`);
+      globalThis.__yearEndPdf=blob; // In-memory only; released on clear or page exit.
+    } finally { el.disabled=false; el.textContent='导出我的 PDF ↗'; }
+    return;
+  }
+  if (name === 'share-pdf') {
+    const blob=globalThis.__yearEndPdf; if(!blob)return;
+    const file=new File([blob],'2026_我的年度梳理.pdf',{type:'application/pdf'});
+    if(navigator.canShare?.({files:[file]})) { try {await navigator.share({files:[file],title:'我的年度梳理'});}catch(e){if(e.name!=='AbortError')throw e;} }
+    else { const a=document.createElement('a');a.href=lastPdfUrl;a.download=file.name;a.click(); } return;
+  }
+}
+app.addEventListener('click', e => {
+  const actionEl=e.target.closest('[data-ye-action]');
+  if(actionEl) { e.preventDefault(); void action(actionEl.dataset.yeAction,actionEl).catch(error=>toast(readableError(error),true)); return; }
+  const step=e.target.closest('[data-ye-step]'); if(step) { navigate(step.dataset.yeStep); return; }
+  if(mode==='host')return;
+  const season=e.target.closest('[data-ye-season]'); if(season)return changeSub('season',season.dataset.yeSeason);
+  const dimension=e.target.closest('[data-ye-dimension]'); if(dimension)return changeSub('dimension',dimension.dataset.yeDimension);
+  const photo=e.target.closest('[data-ye-photo]'); if(photo) { void openPhoto(photo.dataset.yePhoto); return; }
+  const preview=e.target.closest('[data-ye-card-preview]'); if(preview) { dialog(cardImage(preview.dataset.yeCardPreview,'ye-card-large')); return; }
+  const gallery=e.target.closest('[data-ye-gallery-card]');
+  if(gallery) { gallerySelection=gallery.dataset.yeGalleryCard; app.querySelector('[data-ye-gallery-preview]').innerHTML=cardImage(gallerySelection,'ye-card-large'); app.querySelectorAll('[data-ye-gallery-card]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.yeGalleryCard===gallerySelection)); }
+  const composed=e.target.closest('[data-ye-composed]'); if(composed && state.selectedComposition!==Number(composed.dataset.yeComposed)) { state.selectedComposition=Number(composed.dataset.yeComposed); render(); }
+});
+app.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.matches('[data-ye-memo]')) { record(draft,el.dataset.yeMemo).memo=el.value; void persist(); }
+  if(el.matches('[data-ye-transform]')) { const c=draft.composition[state.selectedComposition]; if(c){c[el.dataset.yeTransform]=Number(el.value); draft.savedComposition=null; syncCompositionStyles();} }
+  if(el.matches('[data-ye-crop]') && editingPhoto) { editingPhoto.crop[el.dataset.yeCrop]=Number(el.value); void paintPhotoEditor().catch(e=>toast(readableError(e))); }
+});
+app.addEventListener('change',async e=>{
+  const el=e.target;
+  if(el.matches('[data-ye-transform]')) void persist();
+  if(el.matches('[data-ye-import]')) await importFiles([...el.files],el.dataset.yeImport);
+  if(el.matches('[data-ye-replace]') && el.files[0]) {
+    try { const p=await importPhoto(el.files[0]); p.photoId=el.dataset.yeReplace; editingPhoto=p; await paintPhotoEditor(); } catch(e){toast(readableError(e),true);}
+  }
+});
+app.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-ye-composed]'); if(!el || mode!=='public' || !el.closest('.is-editable'))return;
+  const idx=Number(el.dataset.yeComposed), canvas=el.closest('[data-ye-canvas]');
+  state.selectedComposition=idx;
+  const c=draft.composition[idx], rect=canvas.getBoundingClientRect();
+  drag={id:e.pointerId,el,startX:e.clientX,startY:e.clientY,x:c.x,y:c.y,rect,idx,moved:false};
+  el.setPointerCapture(e.pointerId); syncCompositionStyles();
+});
+app.addEventListener('pointermove',e=>{
+  if(!drag || e.pointerId!==drag.id)return;
+  const c=draft.composition[drag.idx]; if(!c)return;
+  c.x=Math.min(.9,Math.max(.1,drag.x+(e.clientX-drag.startX)/drag.rect.width));
+  c.y=Math.min(.85,Math.max(.15,drag.y+(e.clientY-drag.startY)/drag.rect.height));
+  drag.moved ||= Math.abs(e.clientX-drag.startX)+Math.abs(e.clientY-drag.startY)>3;
+  syncCompositionStyles();
+});
+function endDrag(e) { if(!drag||e.pointerId!==drag.id)return; const {el,id}=drag; drag=null;if(el.hasPointerCapture(id))el.releasePointerCapture(id); compositionChanged(); render(); }
+app.addEventListener('pointerup',endDrag); app.addEventListener('pointercancel',endDrag);
+window.addEventListener('keydown',e=>{
+  if(e.target.closest('dialog[open], textarea, input, select'))return;
+  const composed=e.target.closest('[data-ye-composed]');
+  if(composed && mode==='public' && e.key.startsWith('Arrow')) {
+    e.preventDefault();const c=draft.composition[Number(composed.dataset.yeComposed)], d=e.shiftKey ? .05 : .01;
+    if(e.key==='ArrowLeft')c.x=Math.max(.1,c.x-d); if(e.key==='ArrowRight')c.x=Math.min(.9,c.x+d);
+    if(e.key==='ArrowUp')c.y=Math.max(.15,c.y-d); if(e.key==='ArrowDown')c.y=Math.min(.85,c.y+d);
+    compositionChanged();syncCompositionStyles();return;
+  }
+  const dim=e.target.closest('[data-ye-dimension]'); if(dim && ['Enter',' '].includes(e.key)) {e.preventDefault();changeSub('dimension',dim.dataset.yeDimension);return;}
+  if(mode!=='host'||!draft.started)return;
+  if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)) {e.preventDefault();move(['ArrowRight','ArrowDown'].includes(e.key)?1:-1);}
+  if(e.key.toLowerCase()==='f')void action('fullscreen'); if(e.key.toLowerCase()==='q')void showQr();
+});
+window.addEventListener('beforeunload',e=>{if(pending||failed||busy){e.preventDefault();e.returnValue='';}});
+window.addEventListener('hashchange',()=>{
+  const next=experienceRoute(location.hash); if(next && next.mode!==mode)location.reload();
+});
+await initialize();

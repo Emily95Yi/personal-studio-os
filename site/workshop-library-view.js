@@ -1,3 +1,4 @@
+import { experienceHref } from './year-end-config.js';
 import { externalWorkshopTool, workshopTools } from './workshop-external-tools.js';
 import { escapeHtml as esc, safeUrl } from './html.js';
 import { icon } from './icons.js';
@@ -272,7 +273,7 @@ export function interactiveToolsView() {
   const rows = workshopTools(studio());
   return '<div class="section-heading work-heading workshop-actions"><h2>Interactive Tools</h2>' +
     workshopAction('登记工具', 'data-work-tool-edit') + '</div>' +
-    '<nav class="workspace-entries tool-entries" aria-label="互动工具">' + rows.map(item => {
+    '<nav class="workspace-entries tool-entries" aria-label="互动工具"><a class="workspace-entry" href="' + experienceHref('host') + '"><span class="entry-icon">' + icon('workshop') + '</span><span class="entry-label">留一点时间给自己</span><span class="work-meta">2026 年度梳理 · 主持人投屏、参加者记录与个人手帐</span></a>' + rows.map(item => {
       const external = externalWorkshopTool(item.id);
       const address = external?.appLocation ?? objectHref('tool', item);
       const caption = external ? item.description : [toolTypes[item.type], toolVisibility[item.visibility], item.version].filter(Boolean).join(' · ');

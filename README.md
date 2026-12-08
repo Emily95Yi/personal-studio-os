@@ -18,6 +18,7 @@ npm run dev
 - [信息架构、旧链接兼容与数据边界](docs/architecture.md)
 - [Workshop 数据迁移](docs/workshop-migration.md)
 - [Event 工作空间、字段映射与验收](docs/workshop-event-workspace.md)
+- [年度梳理互动体验、图卡、隐私与导出](docs/year-end-experience.md)
 - [后续 Roadmap](docs/roadmap.md)
 
 Apple Calendar 的使用、私有部署和设备验收见 [集成指南](docs/apple-calendar-integration.md)。使用 Node.js 22.13 或更新版本执行 `npm ci` 和 `npm test`。

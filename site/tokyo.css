@@ -365,3 +365,7 @@
 .tk-featured.tk-poster-only { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
 .tk-poster-title { font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
 .tk-poster-info .tk-event-description { margin-top: 20px; font-size: max(16px, 1rem); }
+
+.tk-about .ye-public-card { display:block; text-align:left; border:1px solid #dcd8e8; padding:35px; margin:45px auto; max-width:650px; border-radius:14px; background:linear-gradient(120deg,#edf4e9,#f1edf8); }
+.tk-about .ye-public-card h2 { font-size:28px; font-weight:450; margin:20px 0; }
+.tk-about .ye-public-card>span { font-size:12px; }

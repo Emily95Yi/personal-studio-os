@@ -1,3 +1,4 @@
+import { experienceRoute } from './year-end-config.js';
 import { boardContent, discoverCategory, isWorkshopWiki, isWorkshopWikiCategory } from './self-board-data.js';
 import { contentTitle, objectFor, studioStore } from './studio-data.js';
 import { plannerRepository, selfBoardIncludes, studioRepository, workshopRepository } from './repository.js';
@@ -230,6 +231,8 @@ function workshopWikiRoute(workspace, record, params) {
 }
 
 export function readRoute(hash) {
+  const experience = experienceRoute(hash);
+  if (experience) return { type: 'year-end', ...experience };
   const [path, query] = hash.replace(/^#/, '').split('?');
   let segments;
   try {

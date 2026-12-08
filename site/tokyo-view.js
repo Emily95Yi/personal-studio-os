@@ -1,3 +1,4 @@
+import { publicExperienceList } from './year-end-view.js';
 import { escapeHtml as esc } from './html.js';
 import { publicHref } from './pages.js';
 import { publicRepository } from './repository.js';
@@ -118,7 +119,7 @@ export function tokyoView({ pageId = 'home', page, showDemo = false } = {}) {
   return '<div class="tk-shell' + (pageId !== 'home' ? ' tk-inner-page' : '') + '" data-tk-root>' +
     tokyoNavigation(pageId) + '<div class="tk-scene">' +
     (pageId === 'home' ? hero() : '') +
-    (exhibitionPage ? exhibition(events, { home: pageId === 'home' }) : '<section class="tk-about"><p class="tk-eyebrow">' + (pageId === 'stories' ? 'JOURNAL' : pageId === 'interactions' ? 'PLAY & EXPLORE' : '') + '</p><h1>' +
+    (pageId === 'interactions' ? publicExperienceList() : exhibitionPage ? exhibition(events, { home: pageId === 'home' }) : '<section class="tk-about"><p class="tk-eyebrow">' + (pageId === 'stories' ? 'JOURNAL' : pageId === 'interactions' ? 'PLAY & EXPLORE' : '') + '</p><h1>' +
       (pageId === 'about' ? '一期一会。<br>每一次，只有一次。' : esc(page?.label ?? '一期一会')) + '</h1><p>' +
       esc(pageId === 'about' ? '东京线下活动与公开内容。' : page?.description ?? page?.empty ?? '') + '</p>' +
       '<span class="tk-empty-note">' + esc(pageId === 'about' ? '品牌介绍待发布。' : page?.empty ?? '') + '</span><a class="tk-text-link" href="' +

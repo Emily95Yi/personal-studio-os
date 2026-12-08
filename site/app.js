@@ -1,3 +1,4 @@
+import { experienceRoute } from './year-end-config.js';
 import { captureActions, captureView, mountCaptureBoard, updateCapturePlanAction } from './capture-board.js';
 import { api as captureApi } from './capture-client.js';
 import { boardContentHref, boardHref, boardSections, boardSettingsAddress, href, inboxAddress, publicHref, readRoute } from './pages.js';
@@ -220,6 +221,7 @@ const views = {
 
 let renderedDay;
 function render({ focus = false } = {}) {
+  if (experienceRoute(location.hash)) return;
   unmountTokyo?.();
   renderedDay = dateKey();
   let route = readRoute(location.hash);
@@ -694,6 +696,7 @@ app.addEventListener('click', async event => {
   }
 });
 window.addEventListener('hashchange', async () => {
+  if (experienceRoute(location.hash)) return;
   if (readRoute(location.hash).type === 'public') await loadPublicPosters();
   else await ensureStudioStarted();
   await prepareTopicEdit();
