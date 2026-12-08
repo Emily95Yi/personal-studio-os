@@ -10,7 +10,7 @@ async page => {
   try {
     await page.reload();await page.locator('[data-ye-host-page="05"]').waitFor();
     check(await page.locator('.ye-screen-writing-topic li').count()===17,'Updated host module and all writing questions restore offline');
-    await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="03"]').click();
+    await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="03-wheel"]').click();
     check(await page.locator('[data-ye-host-dimension="0"]').inputValue()==='自己的节奏','Custom host dimension restores offline');
   } finally { await page.context().setOffline(false); }
   const context=await page.context().browser().newContext({viewport:{width:390,height:844}}),other=await context.newPage();

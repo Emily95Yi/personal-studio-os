@@ -349,3 +349,68 @@
  .ye-screen-menu>nav { width:250px; }
  .ye-screen-menu[open] { width:275px; }
 }
+
+/* A shared card treatment keeps the projection pages aligned with free writing. */
+.ye-screen-note { padding:13px 19px; border-radius:5px; background:#f3edf6; color:#8b759b; font-size:clamp(14px,1.1vw,19px); line-height:1.6; margin:0 0 12px!important; max-width:none; }
+.ye-screen-panel-grid { display:grid; align-items:stretch; gap:15px; }
+.ye-screen-panel { min-width:0; padding:18px 17px 17px; border-radius:5px; border-top:4px solid var(--ye-panel-line,#becdad); background:var(--ye-panel-paper,#f0f4eb); }
+.ye-screen-panel h2 { display:flex; flex-direction:column; align-items:flex-start; gap:9px; font-size:clamp(18px,1.43vw,25px); line-height:1.4; margin-bottom:17px; text-align:left; }
+.ye-screen-panel h2>span { font-size:12px; letter-spacing:.1em; opacity:.55; }
+.ye-screen-topic-1 { --ye-panel-paper:#faf4e6; --ye-panel-line:#dbc897; }
+.ye-screen-topic-2 { --ye-panel-paper:#f9eee8; --ye-panel-line:#d9b5a4; }
+.ye-screen-topic-3 { --ye-panel-paper:#f0eaf6; --ye-panel-line:#c0abd3; }
+.ye-screen-topic-4 { --ye-panel-paper:#ebf2f5; --ye-panel-line:#b1cbd5; }
+.ye-screen-questions,.ye-screen-instructions { padding-left:1.2em; }
+.ye-screen-questions>li,.ye-screen-instructions>li { padding-left:.1em; }
+.ye-screen-season-questions { grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:24px; }
+.ye-screen-question-card { min-height:230px; }
+.ye-screen-question-card>p { font-size:clamp(18px,1.38vw,24px); line-height:1.65; }
+.ye-screen-wheel-panels { grid-template-columns:1fr 1fr 1.3fr; margin-top:24px; }
+.ye-screen-wheel-panels .ye-screen-wheel { max-width:300px; margin:20px auto 0; }
+.ye-screen-wheel-panels .ye-screen-prompt { margin-top:0!important; font-size:1em; }
+.ye-screen-wheel-panels .ye-screen-questions { font-size:.95em; }
+.ye-screen-share.ye-screen-panel { padding:18px 17px 17px; margin-top:20px; }
+.ye-screen-arrival { margin:24px 0 0; max-width:none; gap:15px; grid-template-columns:minmax(0,1fr) 300px; align-items:stretch; }
+.ye-screen-arrival .ye-screen-instructions { font-size:1.15em; }
+.ye-screen-arrival .ye-screen-instructions>li { margin-bottom:.9em; }
+.ye-screen-arrival .ye-screen-instructions>li:last-child { margin-bottom:0; }
+.ye-screen-leaf-panel { display:grid; place-items:center; }
+.ye-screen-leaf-panel .ye-screen-leaves { max-width:250px; }
+.ye-screen-relax { grid-template-columns:1fr 1fr; gap:15px; margin:24px 0 0; max-width:none; font-size:1.15em; }
+.ye-screen-relax>p { border-left:0; padding:18px 17px 17px; }
+.ye-screen-relax + .ye-screen-share { max-width:none; margin-top:20px; }
+.ye-screen-imagine { gap:15px; margin-top:24px; }
+.ye-screen-imagine>section { padding:18px 17px 17px; border-radius:5px; background:var(--ye-panel-paper,#f0f4eb); }
+.ye-screen-imagine>section:nth-child(2) { background:var(--ye-panel-paper); }
+.ye-screen-imagine h2>span { font-size:12px; }
+.ye-screen-final { max-width:none; margin:24px 0 0; }
+.ye-screen-final .ye-screen-prompt { margin-top:0!important; }
+.ye-screen-menu { top:68%; transform:translateY(-50%); }
+.ye-screen-menu>nav { top:auto; bottom:0; max-height:min(70svh,540px); overflow-y:auto; }
+@media(min-width:1000px) and (max-height:760px) {
+ .ye-screen-panel { padding:14px 13px 9px; }
+ .ye-screen-panel h2 { font-size:18px; margin-bottom:12px; gap:6px; }
+ .ye-screen-note { font-size:14px; line-height:1.5; padding:10px 15px; margin-bottom:8px!important; }
+ .ye-screen-question-card>p { font-size:18px; }
+}
+@media(max-width:1100px) {
+ .ye-screen-panel-grid { gap:10px; }
+ .ye-screen-wheel-panels { grid-template-columns:1fr 1fr; }
+ .ye-screen-wheel-panels>section:last-child { grid-column:1/-1; }
+ .ye-screen-arrival { grid-template-columns:1fr 210px; }
+}
+@media(max-width:900px) {
+ .ye-screen-season-questions { grid-template-columns:1fr 1fr; }
+ .ye-screen-relax { grid-template-columns:1fr 1fr; }
+ .ye-screen-panel h2 { font-size:21px; }
+ .ye-screen-panel h2>span { font-size:12px; }
+}
+@media(max-width:560px) {
+ .ye-screen-season-questions,.ye-screen-wheel-panels,.ye-screen-relax { grid-template-columns:1fr; }
+ .ye-screen-wheel-panels>section:last-child { grid-column:auto; }
+ .ye-screen-question-card { min-height:0; }
+ .ye-screen-arrival { display:grid; grid-template-columns:1fr; }
+ .ye-screen-panel { padding:18px 20px; }
+ .ye-screen-relax>p { padding:18px 20px; }
+ .ye-screen-leaf-panel .ye-screen-leaves { max-width:160px; }
+}

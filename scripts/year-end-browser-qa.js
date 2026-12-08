@@ -85,7 +85,7 @@ async page => {
   await page.locator('[data-ye-action="collection"]').click();await page.locator('[data-ye-record="paper"]').waitFor();check(await page.locator('[data-ye-import="paper"]').count()===2,'Workshop collection accepts full paper-journal photos');
   await page.goto('http://127.0.0.1:4181/#/workshop/year-end-2026/host');await page.locator('[data-ye-root]').waitFor();
   if(await page.locator('[data-ye-action="start"]').count())await page.locator('[data-ye-action="start"]').click();
-  await page.setViewportSize({width:1440,height:1000});await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="03"]').click();
+  await page.setViewportSize({width:1440,height:1000});await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="03-wheel"]').click();
   check(await page.locator('textarea,input[type=file]').count()===0,'Host never renders personal memo or photo inputs');
   await page.keyboard.press('ArrowRight');check((await page.locator('h1').innerText()).includes('图像里的新可能'),'Host keyboard switches sections without hiding questions');
   await page.screenshot({path:'output/playwright/year-end-host-desktop.png',fullPage:true});

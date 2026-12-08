@@ -36,7 +36,7 @@ test('public sensing is introduction only; workshop pages never expose digital c
 });
 test('host sequence merges arrival, adds relaxation, and renders complete sections without slides',()=>{
   const d={...newDraft('host'),...restoreHostState()};
-  assert.deepEqual(availableSteps('host').map(s=>s.id),['01','02','03','04','05','06','07']);
+  assert.deepEqual(availableSteps('host').map(s=>s.id),['01','02','03','03-wheel','04','05','06','07']);
   for(const step of hostSteps){
     d.currentStepId=step.id;
     const html=shell(d,'host',stepView(d,'host',{}),{});
@@ -47,14 +47,18 @@ test('host sequence merges arrival, adds relaxation, and renders complete sectio
   d.currentStepId='03';const review=stepView(d,'host',{});
   assert.ok(review.indexOf('为四个季节各选一张')<review.indexOf(steps.find(s=>s.id==='02').prompt));
   for(const q of steps.find(s=>s.id==='02').optional)assert.ok(review.includes(q));
-  assert.match(review,/随机抽取2–4张/);assert.match(review,/每人3分钟/);assert.doesNotMatch(review,/ye-season-art|身体与休息|工作与学习|关系与连接|兴趣与探索/);
+  assert.doesNotMatch(review,/data-ye-host-dimension|随机抽取2–4张|ye-season-art/);
+  d.currentStepId='03-wheel';const wheel=stepView(d,'host',{});
+  assert.match(wheel,/随机抽取2–4张/);assert.match(wheel,/每人3分钟/);assert.doesNotMatch(wheel,/回想2026年的这一季|身体与休息|工作与学习|关系与连接|兴趣与探索/);
 });
 test('host wheel names are blank by default, escaped, optional and independent of personal records',()=>{
-  const d={...newDraft('host'),...restoreHostState(),currentStepId:'03'};
+  const d={...newDraft('host'),...restoreHostState(),currentStepId:'03-wheel'};
   let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.equal((html.match(/value=""/g)||[]).length,6);
   d.hostDimensionNames[0]='我自己的<维度>';html=stepView(d,'host',{});assert.match(html,/我自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
   assert.equal(restoreHostState({currentStepId:'02',currentSubStepId:'3'}).currentStepId,'03');
   assert.equal(restoreHostState({hostLayoutVersion:2,currentStepId:'02'}).currentStepId,'02');
+  assert.equal(restoreHostState({hostLayoutVersion:3,currentStepId:'03-wheel',hostDimensionNames:['自己的维度']}).currentStepId,'03-wheel');
+  assert.equal(restoreHostState({hostLayoutVersion:2,currentStepId:'03',hostDimensionNames:['自己的维度']}).hostDimensionNames[0],'自己的维度');
 });
 test('host writing shows every topic and question together with instructions first',()=>{
   const d={...newDraft('host'),...restoreHostState(),currentStepId:'05'};const html=stepView(d,'host',{});
