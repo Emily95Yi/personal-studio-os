@@ -1,7 +1,7 @@
 import { escapeHtml as esc } from './html.js';
 import { hostSteps, steps, writingGroups, dimensions } from './year-end-config.js';
 
-export const HOST_LAYOUT_VERSION = 3;
+export const HOST_LAYOUT_VERSION = 4;
 export function restoreHostState(saved = {}) {
   const legacy = { '00':'01', '01':'02', '02':'03', '03':'03', '04':'04', '05':'05', '06':'06', '07':'07' };
   const id = saved?.hostLayoutVersion >= 2 ? saved.currentStepId : legacy[saved?.currentStepId ?? '00'];
@@ -10,7 +10,7 @@ export function restoreHostState(saved = {}) {
     hostDimensionNames:Array.from({length:6},(_,i)=>typeof saved?.hostDimensionNames?.[i] === 'string' ? saved.hostDimensionNames[i].slice(0,32) : ''),
   };
 }
-const questions = (rows, extra = '') => `<ul class="ye-screen-questions ${extra}">${rows.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`;
+const questions = (rows, extra = '', colored = false) => `<ul class="ye-screen-questions ${extra}">${rows.map((q,i)=>`<li${colored ? ` class="ye-screen-question-card ye-screen-question-tone-${i}"` : ''}>${esc(q)}</li>`).join('')}</ul>`;
 const instructions = rows => `<ul class="ye-screen-instructions">${rows.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`;
 const prompt = value => `<p class="ye-screen-prompt">${esc(value)}</p>`;
 const share = (value, time = '') => `<div class="ye-screen-share">${time ? `<strong>${esc(time)}</strong>` : ''}<p>${esc(value)}</p></div>`;
@@ -30,7 +30,7 @@ export function hostWheel(names = []) {
   return `<div class="ye-screen-wheel"><svg viewBox="0 0 400 400" aria-hidden="true">${sectors}</svg>${Array.from({length:6},(_,i)=>`<input type="text" data-ye-host-dimension="${i}" value="${esc(names[i] ?? '')}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false">`).join('')}</div>`;
 }
 export function hostShell(draft, content) {
-  return `<div class="ye-shell ye-host ye-screen" data-ye-root><header class="ye-screen-header"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="一期一会 inTokyo" width="76" height="40"></a><div><button type="button" data-ye-action="qr">参加者入口</button><button type="button" data-ye-action="fullscreen">全屏</button><button type="button" data-ye-action="settings" aria-label="更多设置">···</button></div></header><details class="ye-screen-menu" data-ye-host-menu><summary aria-label="打开活动环节">环节</summary><nav aria-label="活动环节">${hostSteps.map(s=>`<button type="button" data-ye-step="${s.id}" ${draft.currentStepId===s.id ? 'aria-current="step"' : ''}><span>${esc(s.number ?? s.id)}</span>${esc(s.id==='01' ? '欢迎与入场' : s.title)}</button>`).join('')}</nav></details><main id="main" class="ye-screen-main" tabindex="-1">${content}</main><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
+  return `<div class="ye-shell ye-host ye-screen" data-ye-root><header class="ye-screen-header"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="一期一会 inTokyo" width="76" height="40"></a><div><button type="button" data-ye-action="qr">参加者入口</button><button type="button" data-ye-action="fullscreen">全屏</button><button type="button" data-ye-action="settings" aria-label="更多设置">···</button></div></header><details class="ye-screen-menu" data-ye-host-menu><summary aria-label="打开活动环节">环节</summary><nav aria-label="活动环节">${hostSteps.map(s=>`<button type="button" data-ye-step="${s.id}" ${draft.currentStepId===s.id ? 'aria-current="step"' : ''}><span>${esc(s.number ?? s.id)}</span>${esc(s.id==='01' ? '欢迎与入场' : s.menuTitle ?? s.title)}</button>`).join('')}</nav></details><main id="main" class="ye-screen-main" tabindex="-1">${content}</main><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
 }
 export function hostPage(draft) {
   const step=hostSteps.find(s=>s.id===draft.currentStepId) ?? hostSteps[0];
@@ -40,13 +40,16 @@ export function hostPage(draft) {
   if(step.kind==='relax') body=`<section class="ye-screen-section">${instructions(step.guidance)}</section><section class="ye-screen-section">${share(step.sharing)}</section>`;
   if(step.kind==='seasons') {
     const season=steps.find(s=>s.id==='02');
-    body=`<div class="ye-screen-illustrated ye-screen-seasons-layout"><div class="ye-screen-section"><p class="ye-screen-operation">${esc(step.instructions)}</p><div class="ye-screen-rule"></div>${prompt(season.prompt)}${questions(season.optional,'ye-screen-season-questions')}</div><aside class="ye-screen-side-art">${hostIllustration('seasons')}</aside></div>`;
+    body=`<div class="ye-screen-illustrated ye-screen-seasons-layout"><div class="ye-screen-section"><p class="ye-screen-operation">${esc(step.instructions)}</p><div class="ye-screen-rule"></div>${prompt(season.prompt)}${questions(season.optional,'ye-screen-season-questions',true)}</div><aside class="ye-screen-side-art">${hostIllustration('seasons')}</aside></div>`;
   }
   if(step.kind==='wheel') {
     const wheel=steps.find(s=>s.id==='03');
-    body=`<div class="ye-screen-wheel-top"><section class="ye-screen-section"><h2>摆放图卡</h2>${instructions(step.instructions)}</section><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames)}</div></div><section class="ye-screen-section ye-screen-wheel-reflection"><h2>停下来看看</h2>${prompt(wheel.prompt)}${questions(wheel.optional,'ye-screen-wheel-questions')}${share(step.sharing,step.shareTime)}</section>`;
+    body=`<div class="ye-screen-wheel-top"><section class="ye-screen-section"><h2>摆放图卡</h2>${instructions(step.instructions)}</section><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames)}</div></div><section class="ye-screen-section ye-screen-wheel-reflection"><h2>停下来看看</h2>${prompt(wheel.prompt)}${questions(wheel.optional,'ye-screen-wheel-questions',true)}${share(step.sharing,step.shareTime)}</section>`;
   }
-  if(step.kind==='imagine') body=`<div class="ye-screen-illustrated ye-screen-imagine-layout"><div class="ye-screen-imagine">${step.parts.map(part=>`<section class="ye-screen-section"><h2>${esc(part.title)}</h2><p class="ye-screen-operation">${esc(part.instructions)} <span class="ye-screen-purpose">${esc(part.purpose)}</span></p>${prompt(part.prompt)}${questions(part.optional)}</section>`).join('')}</div><aside class="ye-screen-side-art">${hostIllustration('cards')}</aside></div>`;
+  if(step.kind==='imagine') {
+    const part=step.part;
+    body=`<div class="ye-screen-illustrated ye-screen-imagine-layout"><div class="ye-screen-imagine"><section class="ye-screen-section"><p class="ye-screen-operation">${esc(part.instructions)} <span class="ye-screen-purpose">${esc(part.purpose)}</span></p>${prompt(part.prompt)}${questions(part.optional)}</section></div><aside class="ye-screen-side-art">${hostIllustration('cards')}</aside></div>`;
+  }
   if(step.kind==='writing') body=`<div class="ye-screen-writing-layout"><div class="ye-screen-writing-area"><p class="ye-screen-writing-start">${esc(step.prompt)}</p><div class="ye-screen-writing-groups">${writingGroups.map(group=>`<section class="ye-screen-writing-topic"><h2>${esc(group.title)}</h2>${questions(group.optional)}</section>`).join('')}</div></div><aside class="ye-screen-side-art">${hostIllustration('envelope')}</aside></div>`;
   if(step.kind==='future' || step.kind==='closing') body=`<section class="ye-screen-section ye-screen-final">${prompt(step.prompt)}${step.optional ? questions(step.optional) : ''}</section>`;
   return `<article class="ye-screen-page ye-screen-page-${step.kind}" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1><p class="ye-screen-subtitle">${esc(subtitle)}</p></header><div class="ye-screen-body">${body}</div></article>`;

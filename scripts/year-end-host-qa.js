@@ -12,7 +12,7 @@ async page => {
   await page.reload();await page.locator('[data-ye-host-page]').waitFor();await page.setViewportSize({width:1440,height:900});
   await select('01');
   check((await body()).includes('树叶便签')&&(await body()).includes('诗歌卡')&&(await body()).includes('白板'),'Merged welcome and arrival instructions are preserved');
-  check(await page.locator('main ol,main .ye-screen-panel').count()===0,'Host guidance uses bullets and open sections instead of numbered color cards');
+  check(await page.locator('main ol,main .ye-screen-panel').count()===0,'Arrival uses bullets and open sections');
   check(await page.locator('[data-ye-action="next"],[data-ye-action="previous"],[data-ye-action="reveal"]').count()===0,'No paging buttons or hidden prompt controls');
   check((await page.locator('[data-ye-host-menu] summary').innerText())==='环节','Floating label says 环节');
   await page.locator('[data-ye-host-menu]').hover();check(await page.locator('[data-ye-host-menu]').evaluate(el=>el.open),'Hover opens floating sections');
@@ -21,19 +21,20 @@ async page => {
   await page.mouse.move(700,70);check(!await page.locator('[data-ye-host-menu]').evaluate(el=>el.open),'Moving away hides the menu');
   check(await page.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=44,'Main heading is larger');
   check(await page.locator('.ye-screen-subtitle').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=22,'Subtitle is larger');
-  await page.screenshot({path:'output/playwright/year-end-host-v4-welcome.png',fullPage:true});
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v5-welcome.png',fullPage:true});
   await select('02');
   const calm=await page.locator('.ye-screen-page-relax .ye-screen-instructions li').evaluateAll(nodes=>nodes.map(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y})));
   check(calm.length===4&&calm.every((r,i)=>r.x===calm[0].x&&(!i||r.y>calm[i-1].y)),'Relaxation is a single vertical sequence');
   check((await body()).includes('轮流说出一件'),'Object-sharing instruction is preserved');
-  await page.screenshot({path:'output/playwright/year-end-host-v4-relax.png',fullPage:true});
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v5-relax.png',fullPage:true});
   await select('03');
   const review=await body();check(review.indexOf('为四个季节各选一张')<review.indexOf('回想2026年的这一季'),'Season instructions precede questions');
   const rows=await page.locator('.ye-screen-season-questions>li').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
   check(rows.length===5&&rows[0]===rows[1]&&rows[1]===rows[2]&&rows[3]===rows[4]&&rows[3]>rows[2],'Season questions use a three-plus-two arrangement');
   const seasonText=await page.locator('.ye-screen-seasons-layout>div').boundingBox(),seasonArt=await page.locator('[data-ye-illustration="seasons"]').boundingBox();
   check(seasonArt.x>seasonText.x+seasonText.width,'Four-season illustration sits on the right');
-  await page.screenshot({path:'output/playwright/year-end-host-v4-seasons.png',fullPage:true});
+  check(await page.locator('.ye-screen-season-questions>li').evaluateAll(nodes=>nodes.length===5&&nodes.every(el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)')),'Five long season questions have colored backgrounds');
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v5-seasons.png',fullPage:true});
   await select('03-wheel');
   const top=await page.locator('.ye-screen-wheel-top').boundingBox(),reflection=await page.locator('.ye-screen-wheel-reflection').boundingBox();
   check(reflection.y>=top.y+top.height&&reflection.width>top.width*.95,'Wheel reflection occupies the full second row');
@@ -41,15 +42,20 @@ async page => {
   check(await page.locator('[data-ye-host-dimension]').evaluateAll(nodes=>nodes.length===6&&nodes.every(n=>!n.value&&!n.required&&getComputedStyle(n).borderBottomWidth==='0px')),'Six optional blank dimensions have no horizontal input lines');
   check(await page.locator('.ye-screen-wheel-visual').evaluate(el=>getComputedStyle(el).backgroundColor)==='rgba(0, 0, 0, 0)','Wheel visual has no colored panel background');
   check((await body()).includes('随机抽取2–4张')&&(await body()).includes('每人3分钟'),'Wheel action and sharing requirements remain intact');
-  await page.screenshot({path:'output/playwright/year-end-host-v4-wheel.png',fullPage:true});
+  check(await page.locator('.ye-screen-wheel-questions>li').evaluateAll(nodes=>nodes.length===3&&nodes.every(el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)')),'Three lower wheel questions have colored backgrounds');
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v5-wheel.png',fullPage:true});
   await page.locator('[data-ye-host-dimension="0"]').fill('自己的节奏');await page.reload();await page.locator('[data-ye-host-dimension="0"]').waitFor();
   check(await page.locator('[data-ye-host-dimension="0"]').inputValue()==='自己的节奏','Custom dimension survives reload');
-  await select('04');
-  const parts=await page.locator('.ye-screen-imagine>section').evaluateAll(nodes=>nodes.map(n=>({top:n.getBoundingClientRect().top,bottom:n.getBoundingClientRect().bottom,right:n.getBoundingClientRect().right})));
-  check(parts.length===2&&parts[1].top>parts[0].bottom,'Two image-exploration parts are stacked vertically');
-  check((await page.locator('[data-ye-illustration="cards"]').boundingBox()).x>parts[0].right,'Three-card illustration is on the right');
-  check((await body()).includes('不代表答案')&&(await body()).includes('没有固定牌义'),'Purpose of random drawing remains visible');
-  await page.screenshot({path:'output/playwright/year-end-host-v4-imagine.png',fullPage:true});
+  for(const [id,subtitle,other] of [['04','先在熟悉的图像里停留','再从桌上随机抽取一张'],['04-new','让一个新的元素进入','选择刚才让你印象深刻的1–2张']]) {
+    await select(id);
+    check(await page.locator('.ye-screen-imagine>section').count()===1&&(await page.locator('.ye-screen-subtitle').innerText())===subtitle&&!(await body()).includes(other),`${id} shows only its own image exploration part`);
+    const alignment=await page.locator('.ye-screen-imagine .ye-screen-prompt,.ye-screen-imagine .ye-screen-questions').evaluateAll(nodes=>nodes.map(el=>({left:el.getBoundingClientRect().left+parseFloat(getComputedStyle(el).paddingLeft),align:getComputedStyle(el).textAlign})));
+    check(alignment.every(r=>r.align==='left')&&Math.abs(alignment[0].left-alignment[1].left)<2,`${id} main and optional question text align left`);
+    const part=await page.locator('.ye-screen-imagine').boundingBox();
+    check((await page.locator('[data-ye-illustration="cards"]').boundingBox()).x>part.x+part.width,`${id} has the three-card illustration on the right`);
+    if(id==='04-new')check((await body()).includes('不代表答案')&&(await body()).includes('没有固定牌义'),'Purpose of random drawing remains visible');
+    await page.waitForTimeout(250);await page.screenshot({path:`output/playwright/year-end-host-v5-imagine-${id}.png`,fullPage:true});
+  }
   await select('05');
   check(await page.locator('.ye-screen-writing-topic').count()===5&&await page.locator('.ye-screen-writing-topic li').count()===17,'All five topics and seventeen questions remain visible');
   check(await page.locator('[data-ye-illustration="envelope"]').count()===1,'Writing has a right-side envelope illustration');
@@ -60,13 +66,23 @@ async page => {
       centerDifference:Math.abs((()=>{const a=document.querySelector('.ye-screen-writing-area').getBoundingClientRect(),l=document.querySelector('.ye-screen-writing-layout').getBoundingClientRect();return a.y+a.height/2-l.y-l.height/2;})()),
       fontSize:getComputedStyle(document.querySelector('.ye-screen-writing-topic ul')).fontSize}));
     metrics.push(result);await page.evaluate(value=>document.documentElement.dataset.hostQAMetrics=JSON.stringify(value),metrics);
-    await page.screenshot({path:`output/playwright/year-end-host-v4-writing-${size.width}.png`,fullPage:true});
+    await page.waitForTimeout(250);await page.screenshot({path:`output/playwright/year-end-host-v5-writing-${size.width}.png`,fullPage:true});
     check(result.scrollHeight<=size.height&&result.scrollWidth<=size.width&&result.questions,`All writing questions fit ${size.width}×${size.height}`);
     check(result.centerDifference<2,`Writing question area is vertically centered at ${size.width}px`);
   }
   await page.setViewportSize({width:1440,height:900});await select('07');
   check(await page.locator('.ye-screen-body>section').count()===1&&await page.locator('.ye-screen-final').evaluate(el=>getComputedStyle(el).backgroundColor)==='rgba(0, 0, 0, 0)','Single closing question has one open section without a color block');
-  await page.screenshot({path:'output/playwright/year-end-host-v4-closing.png',fullPage:true});
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v5-closing.png',fullPage:true});
+  for(const size of [{width:1440,height:900},{width:1280,height:720},{width:1920,height:1080}]) {
+   await page.setViewportSize(size);
+   for(const id of ['01','02','03','03-wheel','04','04-new','05','06','07']) {
+    await select(id);
+    const position=await page.evaluate(()=>{const main=document.querySelector('.ye-screen-main').getBoundingClientRect(),page=document.querySelector('.ye-screen-page').getBoundingClientRect();return {difference:Math.abs(page.top+page.height/2-main.top-main.height/2),scrollHeight:document.documentElement.scrollHeight,height:innerHeight};});
+    check(position.difference<2&&position.scrollHeight<=position.height,`${id} complete content is vertically centered at ${size.width}×${size.height} without overflow`);
+   }
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await select('04');await page.mouse.move(650,350);await page.waitForTimeout(280);await page.mouse.wheel(0,120);await page.locator('[data-ye-host-page="04-new"]').waitFor();await idle();check(true,'Wheel moves between the two image exploration pages');
   await select('01');await page.mouse.move(650,350);await page.waitForTimeout(280);
   await page.mouse.wheel(0,120);await page.locator('.ye-screen-main[aria-busy]').waitFor();await page.waitForTimeout(80);
   check(await page.locator('.ye-screen-main').evaluate(el=>parseFloat(getComputedStyle(el).opacity))<1,'Wheel navigation visibly fades out');
@@ -76,9 +92,9 @@ async page => {
   await page.waitForTimeout(280);await page.mouse.wheel(0,-120);await page.locator('[data-ye-host-page="02"]').waitFor();await idle();check(true,'Upward wheel can return to the preceding section');
   await page.emulateMedia({reducedMotion:'reduce'});await select('01');await page.mouse.move(650,350);await page.waitForTimeout(280);await page.mouse.wheel(0,120);await page.locator('[data-ye-host-page="02"]').waitFor();
   check(await page.locator('.ye-screen-main').evaluate(el=>el.getAnimations().length)===0,'Reduced-motion preference skips the fade animation');await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.setViewportSize({width:1280,height:600});await select('04');await page.mouse.move(650,380);
+  await page.setViewportSize({width:1280,height:400});await select('04-new');await page.mouse.move(650,380);
   check(await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight),'Small-height view exposes long content for scrolling');
-  await page.mouse.wheel(0,160);await page.waitForTimeout(100);check(await page.locator('[data-ye-host-page="04"]').count()===1&&await page.evaluate(()=>scrollY>0),'Long content scrolls before switching sections');
+  await page.mouse.wheel(0,160);await page.waitForTimeout(100);check(await page.locator('[data-ye-host-page="04-new"]').count()===1&&await page.evaluate(()=>scrollY>0),'Long content scrolls before switching sections');
   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await page.waitForTimeout(280);await page.mouse.wheel(0,120);await page.locator('[data-ye-host-page="05"]').waitFor();await idle();check(true,'Fresh wheel gesture at the bottom enters the next section');
   await page.setViewportSize({width:1440,height:900});await select('07');await page.mouse.move(650,350);await page.waitForTimeout(280);await page.mouse.wheel(0,120);await page.waitForTimeout(300);
   check(await page.locator('[data-ye-host-page="07"]').count()===1,'Wheel does not wrap past the last section');

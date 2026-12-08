@@ -47,6 +47,17 @@ export const steps = [
   { id: '07', title: '诗歌分享', publicTitle: '留一点时间给此刻的自己', subtitle: '结束时的回声', prompt: '再打开入场时抽到的诗歌卡，此刻的你有什么感受？', publicPrompt: '回看刚才留下的图卡、文字和片段，此刻的你，有什么想为自己留下的感受？', slot: 'closing' },
 ];
 // Screen copy has its own sequence; participant/public records and their slot IDs stay unchanged.
+const hostImageExploration = { title: '图像里的新可能', parts: [
+    { title: '先在熟悉的图像里停留', instructions: '选择刚才让你印象深刻的1–2张图卡，放在面前，展开描述你看见的场景。', purpose: '先让已有的经历、感受与联想，有被看见和说出来的空间。', prompt: '如果走进这张图卡，它会是一个怎样的场景？你在哪里？正在发生什么？', optional: compositionStages[0].optional },
+    { title: '让一个新的元素进入', instructions: '再从桌上随机抽取一张图卡。先观察画面，再尝试把它放进刚才的场景；如果还想继续探索，可以再抽一张。', purpose: '随机图像邀请我们暂时离开惯常的思路，留意新的联系、不同的感受与可能性。它不代表答案，也没有固定牌义。', prompt: compositionStages[1].prompt, optional: [
+      '两张卡之间产生了怎样的联系？',
+      '你想靠近它、远离它，还是与它保持现在的距离？',
+      '此刻的感受与刚才有什么不同？',
+      '有没有什么原本没有注意到的东西，现在被你看见了？',
+      '现在，你想怎样调整这些卡之间的位置与关系？',
+      '此刻，你注意到了自己怎样的感受、需要或愿望？',
+    ] },
+  ] };
 export const hostSteps = [
   { id: '01', title: '留一点时间给自己', kind: 'arrival', intro: '欢迎来到「留一点时间给自己」。今天，让我们借助图卡、书写和分享，慢慢回望2026，也为新的一年留一点空间。', instructions: [
     '抽取一张诗歌卡，先留在身边，最后再重新打开。',
@@ -67,17 +78,10 @@ export const hostSteps = [
       '把上一轮选择的图卡，放到你认为合适的位置。',
       '再从桌上的图卡中随机抽取2–4张，放入对应的维度。',
     ], sharing: '轮流说出你命名的维度，并描述你选择的图卡。此轮只描述卡牌和维度名称，先不展开故事。', shareTime: '每人3分钟' },
-  { id: '04', title: '图像里的新可能', kind: 'imagine', intro: '从已有图像中的感受出发，再让一个新的元素进入，看看联想会怎样展开。不必得出结论，也不必让场景变得积极。', parts: [
-    { title: '先在熟悉的图像里停留', instructions: '选择刚才让你印象深刻的1–2张图卡，放在面前，展开描述你看见的场景。', purpose: '先让已有的经历、感受与联想，有被看见和说出来的空间。', prompt: '如果走进这张图卡，它会是一个怎样的场景？你在哪里？正在发生什么？', optional: compositionStages[0].optional },
-    { title: '让一个新的元素进入', instructions: '再从桌上随机抽取一张图卡。先观察画面，再尝试把它放进刚才的场景；如果还想继续探索，可以再抽一张。', purpose: '随机图像邀请我们暂时离开惯常的思路，留意新的联系、不同的感受与可能性。它不代表答案，也没有固定牌义。', prompt: compositionStages[1].prompt, optional: [
-      '两张卡之间产生了怎样的联系？',
-      '你想靠近它、远离它，还是与它保持现在的距离？',
-      '此刻的感受与刚才有什么不同？',
-      '有没有什么原本没有注意到的东西，现在被你看见了？',
-      '现在，你想怎样调整这些卡之间的位置与关系？',
-      '此刻，你注意到了自己怎样的感受、需要或愿望？',
-    ] },
-  ] },
+  ...hostImageExploration.parts.map((part,index)=>({
+    id:index ? '04-new' : '04', number:index ? '04.2' : '04.1',
+    title:hostImageExploration.title, menuTitle:part.title, kind:'imagine', intro:part.title, part,
+  })),
   { id: '05', title: '自由书写与自我对话', kind: 'writing', instructions: '以下五组问题是可选的书写方向，不是五道必答题，也不是五段必须完成的文字。可以一直写下去，不必为了跟上节奏而切换。', prompt: '回看刚才的图卡、文字与经历，有什么仍然停留在你的心里？从那里开始写吧。' },
   { id: '06', title: '新年期待', kind: 'future', intro: '将此刻的期待写下来，留给新一年中的自己。它可以是一份愿望、一种生活方式、一件具体的小事，也可以是一个尚不清晰的方向。', prompt: steps.find(s => s.id === '06').prompt, optional: steps.find(s => s.id === '06').optional },
   { id: '07', title: '结束时的回声', kind: 'closing', intro: '重新打开入场时的诗歌卡，给这段共同度过的时间留下一点回声。愿意的话，和大家分享此刻的感受。', prompt: steps.find(s => s.id === '07').prompt },
