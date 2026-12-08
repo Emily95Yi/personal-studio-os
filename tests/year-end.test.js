@@ -40,7 +40,7 @@ test('host sequence merges arrival, adds relaxation, and renders complete sectio
   for(const step of hostSteps){
     d.currentStepId=step.id;
     const html=shell(d,'host',stepView(d,'host',{}),{});
-    assert.doesNotMatch(html,/<textarea|type="file"|data-ye-action="(export|draw|next|previous|reveal)"|主持人投屏|主持人备用追问|ye-bottom-nav/);
+    assert.doesNotMatch(html,/<ol|ye-screen-panel|<textarea|type="file"|data-ye-action="(export|draw|next|previous|reveal)"|主持人投屏|主持人备用追问|ye-bottom-nav/);
   }
   d.currentStepId='01';const arrival=stepView(d,'host',{});assert.match(arrival,/树叶便签/);assert.match(arrival,/诗歌卡/);assert.match(arrival,/白板/);
   d.currentStepId='02';const calm=stepView(d,'host',{});assert.match(calm,/深呼吸/);assert.match(calm,/轮流说出一件/);
@@ -48,6 +48,7 @@ test('host sequence merges arrival, adds relaxation, and renders complete sectio
   assert.ok(review.indexOf('为四个季节各选一张')<review.indexOf(steps.find(s=>s.id==='02').prompt));
   for(const q of steps.find(s=>s.id==='02').optional)assert.ok(review.includes(q));
   assert.doesNotMatch(review,/data-ye-host-dimension|随机抽取2–4张|ye-season-art/);
+  assert.match(review,/data-ye-illustration="seasons"/);
   d.currentStepId='03-wheel';const wheel=stepView(d,'host',{});
   assert.match(wheel,/随机抽取2–4张/);assert.match(wheel,/每人3分钟/);assert.doesNotMatch(wheel,/回想2026年的这一季|身体与休息|工作与学习|关系与连接|兴趣与探索/);
 });
@@ -62,11 +63,13 @@ test('host wheel names are blank by default, escaped, optional and independent o
 });
 test('host writing shows every topic and question together with instructions first',()=>{
   const d={...newDraft('host'),...restoreHostState(),currentStepId:'05'};const html=stepView(d,'host',{});
-  assert.equal((html.match(/class="ye-screen-writing-topic /g)||[]).length,5);assert.doesNotMatch(html,/<details|<summary/);
+  assert.equal((html.match(/class="ye-screen-writing-topic"/g)||[]).length,5);assert.doesNotMatch(html,/<details|<summary/);
   assert.ok(html.indexOf('以下五组问题')<html.indexOf('ye-screen-writing-groups'));
+  assert.match(shell(d,'host',html,{}),/打开活动环节">环节/);
   for(const group of writingGroups)for(const q of group.optional)assert.ok(html.includes(q));
   d.currentStepId='04';const image=stepView(d,'host',{});assert.ok(image.indexOf('选择刚才让你印象深刻的1–2张')<image.indexOf('再从桌上随机抽取一张'));
-  assert.match(image,/没有固定牌义/);assert.match(image,/不代表答案/);
+  assert.match(image,/没有固定牌义/);assert.match(image,/不代表答案/);assert.match(image,/data-ye-illustration="cards"/);
+  d.currentStepId='05';assert.match(stepView(d,'host',{}),/data-ye-illustration="envelope"/);
 });
 test('journals retain all raw content and transform values, accept blank drafts and escape user HTML',()=>{
   const d=newDraft('public');record(d,'writing').memo='<img onerror=alert(1)>\n日本語';record(d,'season-spring').memo='only memo';

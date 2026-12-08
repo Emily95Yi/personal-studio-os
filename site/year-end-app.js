@@ -13,6 +13,7 @@ let queue = Promise.resolve(), pending = 0, failed = false, busy = false, loadin
 const dirtyPhotos = new Map(), deletedPhotos = new Set();
 const state = { view: 'step', season: 'spring', dimension: 'body', wheelStage: 0, scene: 0, selectedComposition: 0 };
 let editingPhoto, gallerySlot, gallerySelection, lastPdfUrl, toastTimer, drag;
+let navigationRevision = 0, hostTransitioning = false, hostWheelTotal = 0, lastHostWheelAt = 0, hostWheelNeedsRest = false;
 let offlineMessage = '可提前准备离线资源';
 const readableError = e => e?.message || '操作未能完成，请保留页面后重试。';
 async function initialize() {
@@ -83,6 +84,7 @@ function dialog(html) {
 }
 function navigate(id, sub = '0') {
   if (busy) { toast('照片正在本机处理中，请稍等。'); return; }
+  navigationRevision++;
   draft.started = true; draft.currentStepId = id; draft.currentSubStepId = sub; state.view = 'step';
   if (id === '04') state.scene = 0;
   void persist(); render(); window.scrollTo(0,0); app.querySelector('main')?.focus({preventScroll:true});
@@ -91,6 +93,56 @@ function move(delta) {
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
   if (index+delta >= 0 && index+delta < all.length) navigate(all[index+delta].id);
 }
+async function moveHostWithFade(delta) {
+  const all = availableSteps('host'), index = all.findIndex(step=>step.id===draft.currentStepId), next = all[index+delta];
+  if (!next || hostTransitioning) return;
+  hostTransitioning = true;
+  const revision = navigationRevision, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let outgoing, incoming;
+  try {
+    const main = app.querySelector('.ye-screen-main');
+    main?.setAttribute('aria-busy','true');
+    if (!reduced && main?.animate) {
+      outgoing = main.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:`translateY(${-delta*12}px)`}], {duration:180,easing:'ease-in',fill:'forwards'});
+      await outgoing.finished.catch(()=>{});
+    }
+    // A menu or keyboard selection takes precedence over an unfinished wheel gesture.
+    if (revision !== navigationRevision) return;
+    navigate(next.id);
+    const nextMain = app.querySelector('.ye-screen-main');
+    nextMain?.setAttribute('aria-busy','true');
+    if (!reduced && nextMain?.animate) {
+      incoming = nextMain.animate([{opacity:0,transform:`translateY(${delta*12}px)`},{opacity:1,transform:'translateY(0)'}], {duration:240,easing:'ease-out',fill:'both'});
+      await incoming.finished.catch(()=>{});
+    }
+  } finally {
+    outgoing?.cancel(); incoming?.cancel();
+    app.querySelector('.ye-screen-main')?.removeAttribute('aria-busy');
+    hostTransitioning = false;
+  }
+}
+window.addEventListener('wheel', event=>{
+  if (mode!=='host' || !draft?.started || event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY) || !event.deltaY) return;
+  if (event.target.closest?.('[data-ye-host-menu], input, textarea, select') || app.querySelector('dialog[open]')) return;
+  const amount = event.deltaY * (event.deltaMode===1 ? 18 : event.deltaMode===2 ? innerHeight : 1), direction = Math.sign(amount);
+  const now = performance.now(), rest = now-lastHostWheelAt;
+  const scroller = document.scrollingElement ?? document.documentElement;
+  const canScroll = direction>0 ? scroller.scrollTop+innerHeight<scroller.scrollHeight-3 : scroller.scrollTop>3;
+  if (canScroll && !hostTransitioning) {
+    lastHostWheelAt=now; hostWheelTotal=0; hostWheelNeedsRest=true;
+    return;
+  }
+  event.preventDefault();
+  lastHostWheelAt=now;
+  if (hostTransitioning) return;
+  // One trackpad/mouse-wheel gesture advances once, including its inertial tail.
+  if (hostWheelNeedsRest) { if (rest<220) return; hostWheelNeedsRest=false; }
+  if (rest>220 || Math.sign(hostWheelTotal)!==direction) hostWheelTotal=0;
+  hostWheelTotal+=amount;
+  if (Math.abs(hostWheelTotal)<72) return;
+  hostWheelTotal=0; hostWheelNeedsRest=true;
+  void moveHostWithFade(direction).catch(error=>toast(readableError(error),true));
+}, {passive:false});
 function changeSub(kind, value) {
   state[kind] = value;
   draft.currentSubStepId = kind === 'season' ? 'season:' + state.season : kind === 'scene' ? 'scene:' + state.scene : 'wheel:' + state.dimension + ':' + state.wheelStage;
