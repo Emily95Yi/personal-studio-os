@@ -219,3 +219,133 @@
 @media(prefers-reduced-motion:reduce) { .ye-shell * { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 
 .ye-host-stage-label { font-size:24px; color:#9582a8; margin:0 0 12px!important; letter-spacing:.05em; }
+
+/* The shared screen has its own reading layout and a menu that stays out of the projection. */
+.ye-screen { min-height:100svh; }
+.ye-screen-header { height:64px; padding:14px 44px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.ye-screen-header>a { display:flex; }
+.ye-screen-header img { width:62px; height:auto; }
+.ye-screen-header>div { display:flex; gap:9px; }
+.ye-screen-header button { min-height:34px; padding:3px 11px; font-size:12px; border-color:transparent; background:transparent; color:#96909f; }
+.ye-screen-main { padding:9px clamp(32px,3.4vw,72px) 32px; max-width:1900px; margin:auto; outline:none; }
+.ye-screen-page { font-size:clamp(17px,1.3vw,23px); line-height:1.6; }
+.ye-screen-page>h1 { font-size:clamp(29px,2.5vw,43px); font-weight:500; letter-spacing:.04em; line-height:1.4; margin:0 0 17px; }
+.ye-screen-intro { max-width:1440px; color:#817489; margin:0 0 27px!important; font-size:1em; line-height:1.7; }
+.ye-screen-page h2 { font-size:1.17em; font-weight:550; line-height:1.5; margin:0 0 17px; color:#6f617d; }
+.ye-screen-prompt { font-size:1.08em; line-height:1.6; margin:20px 0 14px!important; }
+.ye-screen-questions { margin:0; padding-left:1.5em; line-height:1.6; }
+.ye-screen-questions>li { padding-left:.2em; margin:0 0 .5em; }
+.ye-screen-questions>li::marker { color:#a796b3; font-size:.82em; }
+.ye-screen-instructions { margin:0; padding-left:1.4em; color:#716779; line-height:1.65; }
+.ye-screen-instructions>li { padding-left:.3em; margin:0 0 .65em; }
+.ye-screen-instructions>li::marker { color:#b6a6be; }
+.ye-screen-operation { border-left:3px solid #c6b7cf; padding:12px 16px; background:#f4eff7; color:#75617f; line-height:1.65; margin:0 0 20px!important; }
+.ye-screen-share { display:flex; align-items:center; gap:25px; border-top:1px solid #e4dce9; padding:19px 0 0; margin:25px 0 0; color:#7c698a; font-size:.95em; line-height:1.6; }
+.ye-screen-share>strong { white-space:nowrap; font-weight:500; color:#9a7ead; }
+.ye-screen-arrival { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:80px; align-items:center; max-width:1350px; margin:55px auto 0; }
+.ye-screen-arrival .ye-screen-instructions { font-size:1.27em; line-height:1.8; }
+.ye-screen-arrival .ye-screen-instructions>li { margin-bottom:1.25em; }
+.ye-screen-leaves { display:block; width:100%; }
+.ye-screen-relax { display:grid; gap:26px; max-width:1250px; margin:45px auto 42px; font-size:1.29em; line-height:1.8; }
+.ye-screen-relax>p { padding-left:27px; border-left:3px solid #e6e0ee; }
+.ye-screen-relax + .ye-screen-share { max-width:1250px; margin:auto; }
+.ye-screen-review { display:grid; grid-template-columns:1fr 1.13fr; gap:44px; align-items:start; }
+.ye-screen-review>section { min-width:0; }
+.ye-screen-review .ye-screen-questions { font-size:.94em; }
+.ye-screen-wheel-setup { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,220px); gap:18px; align-items:center; }
+.ye-screen-wheel-setup .ye-screen-instructions { font-size:.93em; }
+.ye-screen-wheel { position:relative; width:100%; aspect-ratio:1; }
+.ye-screen-wheel>svg { display:block; width:100%; height:auto; }
+.ye-screen-wheel>input { position:absolute; transform:translate(-50%,-50%); width:30%; min-width:0; height:27px; border:0; border-bottom:1px solid #a99aaf38; border-radius:0; outline:none; text-align:center; color:#796886; background:transparent; padding:0 2px; font-size:13px; }
+.ye-screen-wheel>input:hover { border-color:#b4a1c2; }
+.ye-screen-wheel>input:focus { border-color:#9d7bb3; box-shadow:0 2px 0 #cdbadb55; }
+.ye-screen-wheel>input[data-ye-host-dimension="0"] { left:64.25%; top:25.3%; }
+.ye-screen-wheel>input[data-ye-host-dimension="1"] { left:78.5%; top:50%; }
+.ye-screen-wheel>input[data-ye-host-dimension="2"] { left:64.25%; top:74.7%; }
+.ye-screen-wheel>input[data-ye-host-dimension="3"] { left:35.75%; top:74.7%; }
+.ye-screen-wheel>input[data-ye-host-dimension="4"] { left:21.5%; top:50%; }
+.ye-screen-wheel>input[data-ye-host-dimension="5"] { left:35.75%; top:25.3%; }
+.ye-screen-imagine { display:grid; grid-template-columns:1fr 1fr; gap:38px; }
+.ye-screen-imagine>section { padding:24px 28px; background:#f4f1f7; border-radius:9px; min-width:0; }
+.ye-screen-imagine>section:nth-child(2) { background:#f1f4ed; }
+.ye-screen-imagine h2 { display:flex; align-items:center; gap:17px; }
+.ye-screen-imagine h2>span { color:#b2a0be; font-size:.8em; }
+.ye-screen-imagine .ye-screen-operation { background:transparent; border:0; padding:0; color:#65556f; }
+.ye-screen-purpose { color:#99849f; font-size:.9em; line-height:1.65; margin:14px 0 22px!important; }
+.ye-screen-imagine .ye-screen-questions { font-size:.94em; }
+.ye-screen-imagine .ye-screen-prompt { font-size:1.02em; }
+.ye-screen-writing-note { font-size:clamp(14px,1.1vw,19px); color:#8b759b; background:#f3edf6; padding:13px 19px; line-height:1.6; border-radius:5px; margin:0 0 12px!important; }
+.ye-screen-writing-start { font-size:clamp(17px,1.32vw,23px); color:#766380; line-height:1.6; margin:0 0 24px!important; }
+.ye-screen-writing-groups { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:15px; align-items:stretch; }
+.ye-screen-writing-topic { min-width:0; padding:18px 17px 17px; background:#f0f4eb; border-top:4px solid #becdad; border-radius:5px; }
+.ye-screen-writing-topic h2 { display:flex; flex-direction:column; gap:9px; font-size:clamp(18px,1.43vw,25px); line-height:1.4; margin-bottom:17px; }
+.ye-screen-writing-topic h2>span { font-size:12px; letter-spacing:.1em; opacity:.55; }
+.ye-screen-writing-topic .ye-screen-questions { font-size:clamp(14px,1.16vw,20px); line-height:1.5; padding-left:1.2em; }
+.ye-screen-writing-topic .ye-screen-questions>li { margin-bottom:.8em; padding-left:.1em; }
+.ye-screen-topic-1 { background:#faf4e6; border-color:#dbc897; }
+.ye-screen-topic-2 { background:#f9eee8; border-color:#d9b5a4; }
+.ye-screen-topic-3 { background:#f0eaf6; border-color:#c0abd3; }
+.ye-screen-topic-4 { background:#ebf2f5; border-color:#b1cbd5; }
+.ye-screen-final { max-width:1300px; margin:48px auto; }
+.ye-screen-final .ye-screen-prompt { font-size:1.6em; margin-bottom:35px!important; }
+.ye-screen-final .ye-screen-questions { font-size:1.13em; line-height:1.8; }
+.ye-screen-menu { position:fixed; z-index:30; top:104px; left:0; width:24px; min-height:96px; }
+.ye-screen-menu>summary { list-style:none; cursor:pointer; writing-mode:vertical-rl; letter-spacing:.22em; display:flex; justify-content:center; width:24px; height:96px; font-size:11px; color:#ad9bb8; background:#efe8f487; border-radius:0 5px 5px 0; }
+.ye-screen-menu>summary::-webkit-details-marker { display:none; }
+.ye-screen-menu[open] { width:300px; }
+.ye-screen-menu[open]>summary { width:25px; height:96px; }
+.ye-screen-menu>nav { position:absolute; top:0; left:23px; width:275px; display:flex; flex-direction:column; gap:5px; padding:18px 14px; border:1px solid #e8e0ed; border-radius:0 10px 10px 10px; background:#fffdf9f7; box-shadow:10px 15px 40px #69516e18; backdrop-filter:blur(14px); }
+.ye-screen-menu:not([open])>nav { display:none; }
+.ye-screen-menu nav button { display:flex; gap:15px; text-align:left; font-size:14px; padding:10px 13px; border:0; background:transparent; }
+.ye-screen-menu nav button>span { font-size:10px; color:#b2a1bc; line-height:2.5; }
+.ye-screen-menu nav button[aria-current] { background:#f0e8f6; color:#87689c; }
+@media(min-width:1000px) and (max-height:760px) {
+ .ye-screen-header { height:51px; padding-top:8px; padding-bottom:8px; }
+ .ye-screen-page-writing>h1 { font-size:28px; margin-bottom:12px; }
+ .ye-screen-writing-note { font-size:14px; line-height:1.5; padding:10px 15px; margin-bottom:8px!important; }
+ .ye-screen-writing-start { font-size:17px; margin-bottom:14px!important; }
+ .ye-screen-writing-topic { padding:14px 13px 9px; }
+ .ye-screen-writing-topic h2 { font-size:18px; margin-bottom:12px; gap:6px; }
+ .ye-screen-writing-topic .ye-screen-questions { font-size:14px; line-height:1.45; }
+ .ye-screen-writing-topic .ye-screen-questions>li { margin-bottom:.65em; }
+}
+@media(max-width:1100px) {
+ .ye-screen-main { padding-left:32px; padding-right:32px; }
+ .ye-screen-wheel-setup { grid-template-columns:1fr; }
+ .ye-screen-wheel { width:190px; margin:auto; }
+ .ye-screen-review { gap:30px; }
+ .ye-screen-imagine>section { padding:19px 20px; }
+ .ye-screen-writing-groups { gap:10px; }
+}
+@media(max-width:900px) {
+ .ye-screen-main { padding:10px 30px 30px; }
+ .ye-screen-arrival { grid-template-columns:1fr 160px; gap:25px; margin-top:30px; }
+ .ye-screen-writing-groups { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .ye-screen-writing-topic .ye-screen-questions { font-size:16px; }
+ .ye-screen-review,.ye-screen-imagine { grid-template-columns:1fr; gap:30px; }
+ .ye-screen-wheel-setup { grid-template-columns:1fr 200px; }
+ .ye-screen-page { font-size:18px; }
+ .ye-screen-share { align-items:flex-start; }
+}
+@media(max-width:560px) {
+ .ye-screen-header { padding:12px 22px; height:58px; }
+ .ye-screen-header button { font-size:10px; padding:3px 8px; }
+ .ye-screen-main { padding:10px 25px 30px 32px; }
+ .ye-screen-page>h1 { font-size:27px; }
+ .ye-screen-page { font-size:16px; }
+ .ye-screen-intro { margin-bottom:22px!important; }
+ .ye-screen-arrival { display:flex; flex-direction:column; margin-top:28px; }
+ .ye-screen-arrival .ye-screen-instructions { font-size:19px; }
+ .ye-screen-leaves { max-width:170px; }
+ .ye-screen-relax { font-size:19px; margin:25px auto 30px; gap:25px; }
+ .ye-screen-relax>p { padding-left:17px; }
+ .ye-screen-wheel-setup { grid-template-columns:1fr; }
+ .ye-screen-wheel { width:235px; }
+ .ye-screen-share { flex-direction:column; gap:8px; }
+ .ye-screen-writing-groups { grid-template-columns:1fr; gap:17px; }
+ .ye-screen-writing-topic { padding:18px 20px; }
+ .ye-screen-writing-topic h2 { font-size:21px; }
+ .ye-screen-writing-topic .ye-screen-questions { font-size:16px; line-height:1.65; }
+ .ye-screen-menu>nav { width:250px; }
+ .ye-screen-menu[open] { width:275px; }
+}

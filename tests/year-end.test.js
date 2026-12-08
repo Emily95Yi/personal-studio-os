@@ -1,8 +1,9 @@
+import { restoreHostState } from '../site/year-end-host.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { eventConfig, deck, steps, writingGroups, availableSteps, drawCard, experienceHref, experienceRoute, recordSlots } from '../site/year-end-config.js';
+import { eventConfig, deck, steps, hostSteps, writingGroups, availableSteps, drawCard, experienceHref, experienceRoute, recordSlots } from '../site/year-end-config.js';
 import { newDraft, migrateDraft, record, draftKey } from '../site/year-end-store.js';
-import { publicExperienceList, hostFrames, stepView, journalData, journalView } from '../site/year-end-view.js';
+import { publicExperienceList, shell, stepView, journalData, journalView } from '../site/year-end-view.js';
 import { wrapText } from '../site/year-end-export.js';
 
 test('shared deck has 36 stable cards, group uniqueness is configurable, and no draw is implicit',()=>{
@@ -33,11 +34,35 @@ test('public sensing is introduction only; workshop pages never expose digital c
   const participant=newDraft('participant');
   for(const step of steps){participant.currentStepId=step.id;const html=stepView(participant,'participant',state);assert.doesNotMatch(html,/data-ye-action="(gallery|draw|scene-draw)"|is-editable/);}
 });
-test('host has every stage and prompts, no personal input, photos, cards or export',()=>{
-  const d=newDraft('host');
-  assert.equal(hostFrames(steps.find(s=>s.id==='03')).length,8);assert.equal(hostFrames(steps.find(s=>s.id==='04')).length,3);
-  for(const step of steps){d.currentStepId=step.id;for(let i=0;i<hostFrames(step).length;i++){d.currentSubStepId=String(i);assert.doesNotMatch(stepView(d,'host',{reveal:99}),/<textarea|type="file"|data-ye-action="export"|data-ye-action="draw"/);}}
-  assert.equal(writingGroups.length,5);
+test('host sequence merges arrival, adds relaxation, and renders complete sections without slides',()=>{
+  const d={...newDraft('host'),...restoreHostState()};
+  assert.deepEqual(availableSteps('host').map(s=>s.id),['01','02','03','04','05','06','07']);
+  for(const step of hostSteps){
+    d.currentStepId=step.id;
+    const html=shell(d,'host',stepView(d,'host',{}),{});
+    assert.doesNotMatch(html,/<textarea|type="file"|data-ye-action="(export|draw|next|previous|reveal)"|主持人投屏|主持人备用追问|ye-bottom-nav/);
+  }
+  d.currentStepId='01';const arrival=stepView(d,'host',{});assert.match(arrival,/树叶便签/);assert.match(arrival,/诗歌卡/);assert.match(arrival,/白板/);
+  d.currentStepId='02';const calm=stepView(d,'host',{});assert.match(calm,/深呼吸/);assert.match(calm,/轮流说出一件/);
+  d.currentStepId='03';const review=stepView(d,'host',{});
+  assert.ok(review.indexOf('为四个季节各选一张')<review.indexOf(steps.find(s=>s.id==='02').prompt));
+  for(const q of steps.find(s=>s.id==='02').optional)assert.ok(review.includes(q));
+  assert.match(review,/随机抽取2–4张/);assert.match(review,/每人3分钟/);assert.doesNotMatch(review,/ye-season-art|身体与休息|工作与学习|关系与连接|兴趣与探索/);
+});
+test('host wheel names are blank by default, escaped, optional and independent of personal records',()=>{
+  const d={...newDraft('host'),...restoreHostState(),currentStepId:'03'};
+  let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.equal((html.match(/value=""/g)||[]).length,6);
+  d.hostDimensionNames[0]='我自己的<维度>';html=stepView(d,'host',{});assert.match(html,/我自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
+  assert.equal(restoreHostState({currentStepId:'02',currentSubStepId:'3'}).currentStepId,'03');
+  assert.equal(restoreHostState({hostLayoutVersion:2,currentStepId:'02'}).currentStepId,'02');
+});
+test('host writing shows every topic and question together with instructions first',()=>{
+  const d={...newDraft('host'),...restoreHostState(),currentStepId:'05'};const html=stepView(d,'host',{});
+  assert.equal((html.match(/class="ye-screen-writing-topic /g)||[]).length,5);assert.doesNotMatch(html,/<details|<summary/);
+  assert.ok(html.indexOf('以下五组问题')<html.indexOf('ye-screen-writing-groups'));
+  for(const group of writingGroups)for(const q of group.optional)assert.ok(html.includes(q));
+  d.currentStepId='04';const image=stepView(d,'host',{});assert.ok(image.indexOf('选择刚才让你印象深刻的1–2张')<image.indexOf('再从桌上随机抽取一张'));
+  assert.match(image,/没有固定牌义/);assert.match(image,/不代表答案/);
 });
 test('journals retain all raw content and transform values, accept blank drafts and escape user HTML',()=>{
   const d=newDraft('public');record(d,'writing').memo='<img onerror=alert(1)>\n日本語';record(d,'season-spring').memo='only memo';

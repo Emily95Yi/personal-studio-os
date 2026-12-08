@@ -1,6 +1,6 @@
 /* Only allowlisted static resources. Never cache APIs, photos, Memo, or exports. */
-const CACHE='yiqiyihui-year-end-static-v2';
-const CORE=['./','./index.html','./entry.js','./html.js','./style.css','./tokyo.css','./year-end.css','./year-end-config.js','./year-end-app.js','./year-end-view.js','./year-end-store.js','./year-end-photos.js','./year-end-export.js','./year-end-pdf-lib.js','./year-end-qrcode.js','./yiqiyihui-web-logo-dark.svg'];
+const CACHE='yiqiyihui-year-end-static-v3';
+const CORE=['./','./index.html','./entry.js','./html.js','./style.css','./tokyo.css','./year-end.css','./year-end-config.js','./year-end-host.js','./year-end-app.js','./year-end-view.js','./year-end-store.js','./year-end-photos.js','./year-end-export.js','./year-end-pdf-lib.js','./year-end-qrcode.js','./yiqiyihui-web-logo-dark.svg'];
 const allowed=new Set(CORE.map(p=>new URL(p,self.registration.scope).pathname));
 for(let i=1;i<=36;i++)for(const prefix of ['card','thumb'])allowed.add(new URL('./year-end-'+prefix+'-'+String(i).padStart(2,'0')+'.jpg',self.registration.scope).pathname);
 self.addEventListener('install',()=>self.skipWaiting());

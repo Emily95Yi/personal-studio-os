@@ -1,7 +1,8 @@
+import { restoreHostState, HOST_LAYOUT_VERSION } from './year-end-host.js';
 import { eventConfig, seasons, dimensions, deck, steps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
 import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
 import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
-import { shell, welcome, stepView, collectionView, journalView, journalData, hostFrames, cardImage, privacyText, button } from './year-end-view.js';
+import { shell, welcome, stepView, collectionView, journalView, journalData, cardImage, privacyText, button } from './year-end-view.js';
 import { escapeHtml as esc } from './html.js';
 import { exportJournal, mainJournalCanvas, loadScript } from './year-end-export.js';
 
@@ -10,7 +11,7 @@ const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '
 let mode = experienceRoute(location.hash).mode, draft, photos = new Map(), displayUrls = new Map();
 let queue = Promise.resolve(), pending = 0, failed = false, busy = false, loadingError = null;
 const dirtyPhotos = new Map(), deletedPhotos = new Set();
-const state = { view: 'step', season: 'spring', dimension: 'body', wheelStage: 0, scene: 0, selectedComposition: 0, reveal: 0 };
+const state = { view: 'step', season: 'spring', dimension: 'body', wheelStage: 0, scene: 0, selectedComposition: 0 };
 let editingPhoto, gallerySlot, gallerySelection, lastPdfUrl, toastTimer, drag;
 let offlineMessage = '可提前准备离线资源';
 const readableError = e => e?.message || '操作未能完成，请保留页面后重试。';
@@ -19,7 +20,9 @@ async function initialize() {
   try {
     if (mode === 'host') {
       draft = newDraft(mode);
-      try { const saved = JSON.parse(localStorage.getItem('yiqiyihui-host-position') || 'null'); if (saved) Object.assign(draft, saved); } catch {}
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem('yiqiyihui-host-position') || 'null'); } catch {}
+      Object.assign(draft, restoreHostState(saved));
     } else {
       draft = await loadDraft(mode); try { await saveDraft(draft); } catch { failed=true; } photos = new Map((await loadPhotos(mode)).map(p=>[p.photoId,p]));
       for (const photo of photos.values()) await updatePhotoUrl(photo);
@@ -39,9 +42,9 @@ async function updatePhotoUrl(photo) {
   displayUrls.set(photo.photoId, await new Promise((resolve,reject)=>{ const r = new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(blob); }));
 }
 function render() {
-  document.title = eventConfig.title + ' · ' + (mode === 'host' ? '主持人投屏' : '我的年度梳理');
+  document.title = mode === 'host' ? eventConfig.title : eventConfig.title + ' · 我的年度梳理';
   app.dataset.space = 'experience'; app.dataset.page = 'year-end';
-  const content = !draft.started ? welcome(mode) : state.view === 'journal' ? journalView(draft) : state.view === 'collection' && mode === 'participant' ? collectionView(draft) : stepView(draft, mode, state);
+  const content = mode === 'host' ? stepView(draft, mode, state) : !draft.started ? welcome(mode) : state.view === 'journal' ? journalView(draft) : state.view === 'collection' && mode === 'participant' ? collectionView(draft) : stepView(draft, mode, state);
   app.innerHTML = shell(draft, mode, content, state);
   for (const img of app.querySelectorAll('[data-ye-photo-image]')) img.src = displayUrls.get(img.dataset.yePhotoImage) ?? '';
   app.querySelectorAll('[data-ye-tint]').forEach(el=>el.style.setProperty('--ye-tint',el.dataset.yeTint));
@@ -54,7 +57,7 @@ function updateSaveStatus() {
 }
 function persist() {
   if (mode === 'host') {
-    try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId })); } catch {}
+    try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId, hostLayoutVersion: HOST_LAYOUT_VERSION, hostDimensionNames: draft.hostDimensionNames })); } catch {}
     return Promise.resolve();
   }
   const snapshot = structuredClone(draft); pending++; updateSaveStatus();
@@ -80,18 +83,12 @@ function dialog(html) {
 }
 function navigate(id, sub = '0') {
   if (busy) { toast('照片正在本机处理中，请稍等。'); return; }
-  draft.started = true; draft.currentStepId = id; draft.currentSubStepId = sub; state.view = 'step'; state.reveal = 0;
+  draft.started = true; draft.currentStepId = id; draft.currentSubStepId = sub; state.view = 'step';
   if (id === '04') state.scene = 0;
   void persist(); render(); window.scrollTo(0,0); app.querySelector('main')?.focus({preventScroll:true});
 }
 function move(delta) {
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
-  if (mode === 'host') {
-    const frame = Number(draft.currentSubStepId) || 0, count = hostFrames(all[index]).length;
-    if (frame + delta >= 0 && frame + delta < count) { draft.currentSubStepId = String(frame+delta); state.reveal=0; void persist(); render(); return; }
-    if (index + delta < 0 || index + delta >= all.length) return;
-    const next = all[index+delta]; navigate(next.id, delta < 0 ? String(hostFrames(next).length-1) : '0'); return;
-  }
   if (index+delta >= 0 && index+delta < all.length) navigate(all[index+delta].id);
 }
 function changeSub(kind, value) {
@@ -185,6 +182,7 @@ async function action(name, el) {
   if (loadingError) return;
   if (name === 'close-dialog') { app.querySelector('dialog').close(); editingPhoto=null; return; }
   if (name === 'settings') return settings();
+  if (name === 'home' && mode === 'host') return navigate('01');
   if (name === 'home') { draft.started=false; state.view='step'; await persist(); render(); return; }
   if (name === 'start') { draft.started=true; await persist(); render(); return; }
   if (name === 'next' || name === 'previous') return move(name === 'next' ? 1 : -1);
@@ -197,7 +195,6 @@ async function action(name, el) {
   if (name === 'fullscreen') { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { toast('当前浏览器不支持全屏，可使用浏览器全屏功能。'); } return; }
   if (name === 'qr') return showQr();
   if (name === 'copy-link') { try { await navigator.clipboard.writeText(new URL(experienceHref('participant'),location.href).href); toast('参加者链接已复制。'); } catch { toast('可长按或选中上方链接复制。'); } return; }
-  if (name === 'reveal') { state.reveal++; render(); return; }
   if (name === 'offline') return prepareOffline();
   if (name === 'persist-storage') { const granted=await navigator.storage?.persist?.(); toast(granted ? '浏览器已允许持久化存储，仍建议及时导出。' : '浏览器尚未允许持久化存储，建议完成后及时导出。'); return; }
   if (mode === 'host') return;
@@ -290,8 +287,12 @@ app.addEventListener('click', e => {
   if(gallery) { gallerySelection=gallery.dataset.yeGalleryCard; app.querySelector('[data-ye-gallery-preview]').innerHTML=cardImage(gallerySelection,'ye-card-large'); app.querySelectorAll('[data-ye-gallery-card]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.yeGalleryCard===gallerySelection)); }
   const composed=e.target.closest('[data-ye-composed]'); if(composed && state.selectedComposition!==Number(composed.dataset.yeComposed)) { state.selectedComposition=Number(composed.dataset.yeComposed); render(); }
 });
+app.addEventListener('pointerover',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && e.pointerType==='mouse')menu.open=true; });
+app.addEventListener('pointerout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && e.pointerType==='mouse' && !menu.contains(e.relatedTarget))menu.open=false; });
+app.addEventListener('focusout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && !menu.contains(e.relatedTarget))menu.open=false; });
 app.addEventListener('input',e=>{
   const el=e.target;
+  if(mode==='host' && el.matches('[data-ye-host-dimension]')) { draft.hostDimensionNames[Number(el.dataset.yeHostDimension)]=el.value; void persist(); return; }
   if(el.matches('[data-ye-memo]')) { record(draft,el.dataset.yeMemo).memo=el.value; void persist(); }
   if(el.matches('[data-ye-transform]')) { const c=draft.composition[state.selectedComposition]; if(c){c[el.dataset.yeTransform]=Number(el.value); draft.savedComposition=null; syncCompositionStyles();} }
   if(el.matches('[data-ye-crop]') && editingPhoto) { editingPhoto.crop[el.dataset.yeCrop]=Number(el.value); void paintPhotoEditor().catch(e=>toast(readableError(e))); }
@@ -333,7 +334,8 @@ window.addEventListener('keydown',e=>{
   }
   const dim=e.target.closest('[data-ye-dimension]'); if(dim && ['Enter',' '].includes(e.key)) {e.preventDefault();changeSub('dimension',dim.dataset.yeDimension);return;}
   if(mode!=='host'||!draft.started)return;
-  if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)) {e.preventDefault();move(['ArrowRight','ArrowDown'].includes(e.key)?1:-1);}
+  if(e.key==='Escape') { const menu=app.querySelector('[data-ye-host-menu]'); if(menu?.open){menu.open=false;menu.querySelector('summary').focus();} return; }
+  if(['ArrowRight','ArrowLeft'].includes(e.key)) {e.preventDefault();move(e.key==='ArrowRight'?1:-1);}
   if(e.key.toLowerCase()==='f')void action('fullscreen'); if(e.key.toLowerCase()==='q')void showQr();
 });
 window.addEventListener('beforeunload',e=>{if(pending||failed||busy){e.preventDefault();e.returnValue='';}});

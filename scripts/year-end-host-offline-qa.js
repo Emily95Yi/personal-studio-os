@@ -1,0 +1,30 @@
+async page => {
+  if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Run only in an isolated localhost preview.');
+  const requests=[],checks=[],report=await page.evaluate(()=>JSON.parse(document.documentElement.dataset.hostQAReport||'null'));
+  page.on('request',r=>{if(r.url().startsWith('http'))requests.push({url:r.url(),method:r.method()});});
+  const check=(ok,message)=>{if(!ok)throw new Error(message);checks.push(message);};
+  await page.locator('[data-ye-action="settings"]').click();await page.locator('[data-ye-action="offline"]').click();
+  await page.locator('[data-ye-offline]').filter({hasText:'体验资源已加载完成，可以离线使用'}).waitFor({timeout:50000});
+  await page.locator('[data-ye-action="close-dialog"]').click();await page.unrouteAll({behavior:'wait'});
+  await page.context().setOffline(true);
+  try {
+    await page.reload();await page.locator('[data-ye-host-page="05"]').waitFor();
+    check(await page.locator('.ye-screen-writing-topic li').count()===17,'Updated host module and all writing questions restore offline');
+    await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="03"]').click();
+    check(await page.locator('[data-ye-host-dimension="0"]').inputValue()==='自己的节奏','Custom host dimension restores offline');
+  } finally { await page.context().setOffline(false); }
+  const context=await page.context().browser().newContext({viewport:{width:390,height:844}}),other=await context.newPage();
+  try {
+    for(const mode of ['public','participant']) {
+      const address=mode==='public'?'#/experience/year-end-2026':'#/workshop/year-end-2026/participant';
+      await other.goto('http://127.0.0.1:4181/'+address);await other.locator('[data-ye-action="start"]').click();
+      if(mode==='public')check(await other.locator('textarea,input[type="file"]').count()===0,'Public sensing remains introduction only');
+      await other.locator('[data-ye-step="03"]').click();
+      check(await other.locator('[data-ye-dimension]').count()===6&&await other.locator('[data-ye-host-dimension]').count()===0,mode+' keeps its existing personal wheel and record slots');
+    }
+  } finally { await context.close(); }
+  check(requests.every(r=>r.method==='GET'&&!r.url.includes('/api/')),'Host revision uses static resources without private API requests');
+  await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="05"]').click();
+  await page.evaluate(value=>document.documentElement.dataset.hostQAReport=JSON.stringify(value),{...report,additionalChecks:checks});
+  return {checks,requests:requests.length};
+}

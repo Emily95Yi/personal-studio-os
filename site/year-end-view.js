@@ -1,3 +1,4 @@
+import { hostShell, hostPage } from './year-end-host.js';
 import { escapeHtml as esc } from './html.js';
 import { eventConfig, availableSteps, experienceHref, seasons, dimensions, compositionStages, writingGroups, deck, recordSlots } from './year-end-config.js';
 export const button = (label, action, extra = '') => `<button type="button" data-ye-action="${action}" ${extra}>${label}</button>`;
@@ -29,12 +30,12 @@ export function compositionView(items, editable = false, selected = 0) {
 export function optionalPrompts(rows, label = '任选提问', open = false) {
   return rows?.length ? `<details class="ye-disclosure"${open ? ' open' : ''}><summary>${label}<span>＋</span></summary>${list(rows)}</details>` : '';
 }
-function backup(value, note) { return value ? `<details class="ye-disclosure ye-backup"><summary>主持人备用追问<span>＋</span></summary><p>${esc(value)}</p>${note ? '<p>' + esc(note) + '</p>' : ''}</details>` : ''; }
 export function memoEditor(draft, slot, title = '随手记', options = {}) {
   const rec = draft.records[slot] ?? { memo: '', photoIds: [] };
   return `<section class="ye-memo" data-ye-record="${slot}"><div class="ye-memo-heading"><label for="ye-memo-${slot}">${esc(title)}</label>${button('清空文字', 'clear-memo', `data-slot="${slot}" class="ye-text-button"`)}</div><textarea id="ye-memo-${slot}" data-ye-memo="${slot}" rows="${slot === 'writing' ? 12 : 5}" placeholder="${options.placeholder ?? '留下一些片段、关键词或感受……'}">${esc(rec.memo)}</textarea><div class="ye-photo-list">${rec.photoIds.map((id, i) => `<div class="ye-photo-tile"><button type="button" data-ye-photo="${id}" aria-label="放大照片 ${i + 1}"><img data-ye-photo-image="${id}" alt="本机照片 ${i + 1}"></button><div>${button('编辑', 'edit-photo', `data-photo="${id}"`)}${button('←', 'move-photo', `data-photo="${id}" data-slot="${slot}" data-direction="-1" aria-label="照片前移" ${i === 0 ? 'disabled' : ''}`)}${button('→', 'move-photo', `data-photo="${id}" data-slot="${slot}" data-direction="1" aria-label="照片后移" ${i === rec.photoIds.length - 1 ? 'disabled' : ''}`)}${button('删除', 'delete-photo', `data-photo="${id}" data-slot="${slot}"`)}</div></div>`).join('')}</div><div class="ye-memo-foot"><label class="ye-photo-add">＋ 添加照片<input type="file" accept="image/*,.heic,.heif" multiple data-ye-import="${slot}"></label><label class="ye-text-button">拍照<input type="file" accept="image/*" capture="environment" data-ye-import="${slot}"></label><span>文字与照片均可留白</span></div></section>`;
 }
 export function shell(draft, mode, content, state) {
+  if (mode === 'host') return hostShell(draft, content);
   const host = mode === 'host', title = mode === 'public' ? '线上自助体验' : host ? '主持人投屏' : '现场随手记';
   return `<div class="ye-shell${host ? ' ye-host' : ''}" data-ye-root><header class="ye-header"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="一期一会 inTokyo" width="90" height="47"></a><span class="ye-mode">${title}</span><div class="ye-header-actions">${host ? button('参加者入口 ↗', 'qr') + button('全屏', 'fullscreen') : button('我的手帐', 'journal')}${button('···', 'settings', 'aria-label="隐私、离线与清除记录"')}</div></header><div class="ye-layout">${draft.started ? `<aside class="ye-sidebar"><p class="ye-eyebrow">A LITTLE TIME FOR YOURSELF</p><a href="${experienceHref(mode)}" data-ye-action="home" class="ye-sidebar-title">留一点时间<br>给自己</a><nav aria-label="活动环节">${availableSteps(mode).map(s => `<button type="button" data-ye-step="${s.id}" ${draft.currentStepId === s.id && state.view === 'step' ? 'aria-current="step"' : ''}><span>${s.id}</span>${esc(mode === 'public' ? s.publicTitle ?? s.title : s.title)}</button>`).join('')}${!host ? `<hr>${mode === 'participant' ? button('整理我的手帐', 'collection') : ''}${button('查看我的手帐 ↗', 'journal')}` : ''}</nav><p class="ye-sidebar-note">感知 → 回望<br>想象与倾听 → 期待</p></aside>` : ''}<main id="main" class="ye-main" tabindex="-1">${content}</main></div><footer class="ye-footer"><span>此时，此地。留一点时间给自己。</span>${!host ? '<span role="status" data-ye-save>本机记录</span>' : '<span>方向键切换 · F 全屏 · Q 参加者入口</span>'}</footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
 }
@@ -47,8 +48,8 @@ export function stepHeading(step, mode, sub = '') {
 }
 export function question(prompt, intro) { return (prompt ? `<p class="ye-main-question">${esc(prompt)}</p>` : '') + (intro ? `<p class="ye-intro">${text(intro)}</p>` : ''); }
 export function stepView(draft, mode, state) {
+  if (mode === 'host') return hostPage(draft);
   const step = availableSteps(mode).find(s => s.id === draft.currentStepId) ?? availableSteps(mode)[0];
-  if (mode === 'host') return hostView(draft, step, state);
   const pub = mode === 'public';
   let inner = '';
   if (step.id === '01' && pub) inner = `<div class="ye-sensing"><div class="ye-breath" aria-hidden="true"><span></span><span></span><span></span></div><p>${text(step.publicIntro)}</p>${button('开始回望 →', 'next', 'class="ye-primary"')}</div>`;
@@ -75,16 +76,6 @@ function cardControl(draft, slot, kind) {
 function compositionEditor(draft, state) {
   const selected = draft.composition[state.selectedComposition];
   return `<div class="ye-draw-row">${compositionStages.map((s,i)=>button(draft.composition[i] ? '图卡 ' + (i+1) + ' ✓' : '抽取第' + (i+1) + '张卡', 'scene-draw', `data-index="${i}" ${draft.composition[i] || i > draft.composition.length ? 'disabled' : ''}`)).join('')}</div>${compositionView(draft.composition, true, state.selectedComposition)}<p class="ye-soft-note">拖动图卡，也可以选中后用方向键移动。缩放、旋转与叠放都由你决定。</p>${selected ? `<div class="ye-compose-tools"><label>大小<input type="range" min="0.15" max="0.6" step="0.01" value="${selected.scale}" data-ye-transform="scale"></label><label>旋转<input type="range" min="-180" max="180" value="${selected.rotation}" data-ye-transform="rotation"></label>${button('移到最前','bring-front')}${button('移除这张','remove-scene-card')}</div>` : ''}<div class="ye-inline-actions">${button('重置位置','reset-composition')}${button('保存最终构图','save-composition','class="ye-primary"')}</div>`;
-}
-export function hostFrames(step) {
-  if (step.id === '02') return seasons.map(s => ({ label: s.title, prompt: step.prompt, optional: step.optional, art: seasonArt(s.id, false) }));
-  if (step.id === '03') return [...dimensions.map(d => ({ label: d.title, prompt: step.prompt, intro: step.intro, backup: d.backup, art: wheelArt(d.id, false) })), { label: '回看这一年', optional: step.optional }, { label: '多停留一会儿', prompt: step.linger, intro: '选出的卡作为下一环节的第一张图卡。' }];
-  if (step.id === '04') return compositionStages.map((s,i) => ({ label: '第' + (i+1) + '张卡 · ' + s.title, ...s, art: collageArt() }));
-  return [{ label: step.subtitle, prompt: step.prompt, intro: step.intro, optional: step.optional, backup: step.backup, art: step.id === '06' ? envelope() : '' }];
-}
-function hostView(draft, step, state) {
-  const frames = hostFrames(step), index = Math.min(Number(draft.currentSubStepId) || 0, frames.length - 1), frame = frames[index];
-  return stepHeading(step, 'host', frame.label) + `<p class="ye-host-stage-label">${esc(frame.label)}</p><div class="ye-host-frame"><div class="ye-host-copy">${question(frame.prompt, frame.intro)}${frame.optional ? `<div class="ye-host-optional"><p class="ye-eyebrow">任选提问</p>${list(frame.optional.slice(0, state.reveal))}${state.reveal < frame.optional.length ? button('展开下一条任选提问','reveal','class="ye-text-button"') : ''}</div>` : ''}${step.id === '05' ? writingGroups.map((g,i)=>optionalPrompts(g.optional, '0' + (i+1) + ' ' + g.title + ' · ' + g.intro)).join('') : ''}${step.instructions ? `<p class="ye-soft-note">${text(step.instructions)}</p>` : ''}${backup(frame.backup, step.backupNote)}</div>${frame.art ? `<div class="ye-host-art">${frame.art}</div>` : ''}</div><nav class="ye-bottom-nav">${button('← 上一页','previous',step.id === '00' && !index ? 'disabled' : '')}<span>${frame.label}${frames.length > 1 ? ' · ' + (index+1) + ' / ' + frames.length : ''}</span>${button('下一页 →','next','class="ye-primary"')}</nav>`;
 }
 export function collectionView(draft) {
   return `<header class="ye-step-heading"><p class="ye-eyebrow">在离开之前，慢慢收好</p><h1>整理我的手帐</h1><p>已有记录都在这里。可以补充整张纸质手帐、实体图卡或手写照片，也可以保留空白。</p></header><div class="ye-collection">${recordSlots('participant').map(s=>`<details class="ye-disclosure" ${s.id === 'paper' ? 'open' : ''}><summary>${esc(s.title)}<span>＋</span></summary>${memoEditor(draft,s.id,s.title)}</details>`).join('')}</div><div class="ye-bottom-nav">${button('返回活动','return-step')}${button('预览我的手帐 →','journal','class="ye-primary"')}</div>`;

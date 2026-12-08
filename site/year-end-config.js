@@ -46,11 +46,46 @@ export const steps = [
   { id: '06', title: '感受心之所向 · 新年期待', subtitle: '写给未来的自己', prompt: '你希望自己的2027年是怎样度过的？', optional: ['新的一年，有什么是你想继续体验、重新尝试或第一次尝试的？', '比起完成什么，你更希望自己以怎样的状态、怎样的方式生活？', '为了让这些期待有发生的可能，你想在生活中为它们留出怎样的空间？'], instructions: '将此刻的期待写下来，留给新一年中的自己。\n\n它可以是一份愿望、一种生活方式、一件具体的小事，也可以是一个尚不清晰的方向。', slot: 'future' },
   { id: '07', title: '诗歌分享', publicTitle: '留一点时间给此刻的自己', subtitle: '结束时的回声', prompt: '再打开入场时抽到的诗歌卡，此刻的你有什么感受？', publicPrompt: '回看刚才留下的图卡、文字和片段，此刻的你，有什么想为自己留下的感受？', slot: 'closing' },
 ];
+// Screen copy has its own sequence; participant/public records and their slot IDs stay unchanged.
+export const hostSteps = [
+  { id: '01', title: '留一点时间给自己', kind: 'arrival', intro: '欢迎来到「留一点时间给自己」。今天，让我们借助图卡、书写和分享，慢慢回望2026，也为新的一年留一点空间。', instructions: [
+    '抽取一张诗歌卡，先留在身边，最后再重新打开。',
+    '拿一张树叶便签，选一个颜色，画一个图案，写下一句此刻对活动的期待。',
+    '把便签贴到白板上，让这些期待成为我们相遇的起点。',
+  ] },
+  { id: '02', title: '平静放松', kind: 'relax', intro: '先让身体在这里安顿下来，按照自己的节奏，慢慢把注意力带回此时、此地。', guidance: [
+    '找到一个舒服的姿势，轻轻调整肩膀、背部和双脚的位置。',
+    '慢慢吸气，再缓缓呼气。做几次自然的深呼吸，不必勉强。',
+    '感受身体与椅子、地面接触的地方，留意此刻身体的感觉。',
+    '轻轻环顾四周，看看身边的人、光线、颜色与空间，观察今天的现场。',
+  ], sharing: '接下来，请大家轮流说出一件刚才注意到的物品。' },
+  { id: '03', title: '回望这一年', kind: 'review', intro: '先从四季里的生活片段出发，再用自己命名的维度，看看这一年的不同侧面。',
+    reviewInstructions: '回看2026年的生活片段，为四个季节各选一张图卡，记录你想留下的片段、关键词或感受。',
+    wheelInstructions: [
+      '为生命之轮的六个位置命名，维度由你自己决定，也可以留白。',
+      '把上一轮选择的图卡，放到你认为合适的位置。',
+      '再从桌上的图卡中随机抽取2–4张，放入对应的维度。',
+    ], sharing: '轮流说出你命名的维度，并描述你选择的图卡。此轮只描述卡牌和维度名称，先不展开故事。', shareTime: '每人3分钟' },
+  { id: '04', title: '图像里的新可能', kind: 'imagine', intro: '从已有图像中的感受出发，再让一个新的元素进入，看看联想会怎样展开。不必得出结论，也不必让场景变得积极。', parts: [
+    { title: '先在熟悉的图像里停留', instructions: '选择刚才让你印象深刻的1–2张图卡，放在面前，展开描述你看见的场景。', purpose: '先让已有的经历、感受与联想，有被看见和说出来的空间。', prompt: '如果走进这张图卡，它会是一个怎样的场景？你在哪里？正在发生什么？', optional: compositionStages[0].optional },
+    { title: '让一个新的元素进入', instructions: '再从桌上随机抽取一张图卡。先观察画面，再尝试把它放进刚才的场景；如果还想继续探索，可以再抽一张。', purpose: '随机图像邀请我们暂时离开惯常的思路，留意新的联系、不同的感受与可能性。它不代表答案，也没有固定牌义。', prompt: compositionStages[1].prompt, optional: [
+      '两张卡之间产生了怎样的联系？',
+      '你想靠近它、远离它，还是与它保持现在的距离？',
+      '此刻的感受与刚才有什么不同？',
+      '有没有什么原本没有注意到的东西，现在被你看见了？',
+      '现在，你想怎样调整这些卡之间的位置与关系？',
+      '此刻，你注意到了自己怎样的感受、需要或愿望？',
+    ] },
+  ] },
+  { id: '05', title: '自由书写与自我对话', kind: 'writing', instructions: '以下五组问题是可选的书写方向，不是五道必答题，也不是五段必须完成的文字。可以一直写下去，不必为了跟上节奏而切换。', prompt: '回看刚才的图卡、文字与经历，有什么仍然停留在你的心里？从那里开始写吧。' },
+  { id: '06', title: '新年期待', kind: 'future', intro: '将此刻的期待写下来，留给新一年中的自己。它可以是一份愿望、一种生活方式、一件具体的小事，也可以是一个尚不清晰的方向。', prompt: steps.find(s => s.id === '06').prompt, optional: steps.find(s => s.id === '06').optional },
+  { id: '07', title: '结束时的回声', kind: 'closing', intro: '重新打开入场时的诗歌卡，给这段共同度过的时间留下一点回声。愿意的话，和大家分享此刻的感受。', prompt: steps.find(s => s.id === '07').prompt },
+];
 export const deck = {
   deckId: eventConfig.deckId,
   cards: Array.from({ length: 36 }, (_, i) => ({ cardId: 'reflection-' + String(i + 1).padStart(2, '0'), src: './year-end-card-' + String(i + 1).padStart(2, '0') + '.jpg', thumbnailSrc: './year-end-thumb-' + String(i + 1).padStart(2, '0') + '.jpg', sourceFile: 'w' + String(i + 1).padStart(2, '0') + '.png', width: 1400, height: 1400, placeholder: false })),
 };
-export function availableSteps(mode) { return steps.filter(step => mode !== 'public' || !step.workshopOnly); }
+export function availableSteps(mode) { if (mode === 'host') return hostSteps; return steps.filter(step => mode !== 'public' || !step.workshopOnly); }
 export function experienceHref(mode = 'public') { return mode === 'public' ? '#/experience/year-end-2026' : '#/workshop/year-end-2026/' + mode; }
 export function experienceRoute(hash) {
   const path = hash.split('?')[0];
