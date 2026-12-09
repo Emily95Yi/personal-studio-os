@@ -8,11 +8,11 @@ async page => {
   await page.locator('[data-ye-action="close-dialog"]').click();await page.unrouteAll({behavior:'wait'});
   await page.context().setOffline(true);
   try {
-    await page.reload();await page.locator('[data-ye-host-page="05"]').waitFor();
-    check(await page.locator('.ye-screen-writing-topic li').count()===17,'Updated host module and all writing questions restore offline');
-    await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="03-wheel"]').click();
+    await page.reload();await page.locator('[data-ye-host-page="writing-start"]').waitFor();
+    check(await page.locator('.ye-screen-writing-nav button').count()===7,'Host substages and writing quick navigation restore offline');
+    await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-host-menu] [data-ye-step="wheel-open"]').click();
     check(await page.locator('[data-ye-host-dimension="0"]').inputValue()==='自己的节奏','Custom host dimension restores offline');
-    await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="01"]').click();
+    await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-host-menu] [data-ye-step="welcome"]').click();
     const images=await page.evaluate(async()=>{const sources=['./year-end-welcome-title.png','./year-end-welcome-poster.png'];return Promise.all(sources.map(async src=>{const image=new Image();image.src=src;await image.decode();return image.naturalWidth>0;}));});
     check(images.every(Boolean)&&((await page.locator('main').innerText()).includes('在空白卡上写下自己的昵称')),'New title and poster images and nickname instruction restore offline');
   } finally { await page.context().setOffline(false); }
@@ -27,7 +27,7 @@ async page => {
     }
   } finally { await context.close(); }
   check(requests.every(r=>r.method==='GET'&&!r.url.includes('/api/')),'Host revision uses static resources without private API requests');
-  await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="05"]').click();
+  await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-host-menu] [data-ye-step="writing-start"]').click();
   await page.evaluate(value=>document.documentElement.dataset.hostQAReport=JSON.stringify(value),{...report,additionalChecks:checks});
   return {checks,requests:requests.length};
 }

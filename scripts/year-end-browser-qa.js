@@ -2,6 +2,7 @@ async page => {
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Run only in the isolated localhost preview.');
   const empty=await page.evaluate(async()=>{const s=await import('./year-end-store.js');for(const mode of ['public','participant'])if(Object.keys((await s.loadDraft(mode)).records).length)return false;return true;});
   if(!empty)throw new Error('Existing records found. Use a new isolated browser session; records were not modified.');
+  await page.goto('http://127.0.0.1:4181/#/experience/year-end-2026');await page.locator('[data-ye-root]').waitFor();
   const assert=(ok,message)=>{if(!ok)throw new Error(message);};
   const report={checks:[],errors:[],requests:[]};
   const check=(ok,message)=>{assert(ok,message);report.checks.push(message);};
@@ -85,9 +86,9 @@ async page => {
   await page.locator('[data-ye-action="collection"]').click();await page.locator('[data-ye-record="paper"]').waitFor();check(await page.locator('[data-ye-import="paper"]').count()===2,'Workshop collection accepts full paper-journal photos');
   await page.goto('http://127.0.0.1:4181/#/workshop/year-end-2026/host');await page.locator('[data-ye-root]').waitFor();
   if(await page.locator('[data-ye-action="start"]').count())await page.locator('[data-ye-action="start"]').click();
-  await page.setViewportSize({width:1440,height:1000});await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="03-wheel"]').click();
+  await page.setViewportSize({width:1440,height:1000});await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-host-menu] [data-ye-step="imagine-first"]').click();
   check(await page.locator('textarea,input[type=file]').count()===0,'Host never renders personal memo or photo inputs');
-  await page.keyboard.press('ArrowRight');check((await page.locator('h1').innerText()).includes('图像里的新可能'),'Host keyboard switches sections without hiding questions');
+  await page.keyboard.press('ArrowRight');check((await page.locator('h1').innerText()).includes('进入想象'),'Host keyboard switches sections without hiding questions');
   await page.screenshot({path:'output/playwright/year-end-host-desktop.png',fullPage:true});
   await page.locator('[data-ye-action="qr"]').click();await page.locator('.ye-qr svg').waitFor();check(await page.locator('.ye-qr svg').count()===1,'Host displays locally generated participant QR');
   await page.screenshot({path:'output/playwright/year-end-host-qr.png',fullPage:true});

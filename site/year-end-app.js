@@ -1,4 +1,4 @@
-import { restoreHostState, HOST_LAYOUT_VERSION } from './year-end-host.js';
+import { restoreHostState, HOST_LAYOUT_VERSION, hostNotes } from './year-end-host.js';
 import { eventConfig, seasons, dimensions, deck, steps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
 import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
 import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
@@ -15,6 +15,18 @@ const state = { view: 'step', season: 'spring', dimension: 'body', wheelStage: 0
 let editingPhoto, gallerySlot, gallerySelection, lastPdfUrl, toastTimer, drag;
 let navigationRevision = 0, hostTransitioning = false, hostWheelTotal = 0, lastHostWheelAt = 0, hostWheelNeedsRest = false;
 let offlineMessage = '可提前准备离线资源';
+let hostControlsTimer;
+function revealHostControls() {
+  if(mode!=='host')return;
+  app.classList.add('ye-host-controls-visible');clearTimeout(hostControlsTimer);
+  hostControlsTimer=setTimeout(()=>app.classList.remove('ye-host-controls-visible'),2000);
+}
+window.addEventListener('pointermove',revealHostControls,{passive:true});
+document.addEventListener('fullscreenchange',()=>{
+  if(mode!=='host')return;
+  if(document.fullscreenElement){const notes=app.querySelector('dialog[data-host-notes]');if(notes?.open)notes.close();app.querySelector('main')?.focus({preventScroll:true});}
+  revealHostControls();
+});
 const readableError = e => e?.message || '操作未能完成，请保留页面后重试。';
 async function initialize() {
   loadingError = null;
@@ -79,6 +91,7 @@ function toast(message, sticky = false) {
 }
 function dialog(html) {
   const el = app.querySelector('[data-ye-dialog]');
+  delete el.dataset.hostNotes;
   el.innerHTML = `<div class="ye-dialog-top">${button('关闭 ×','close-dialog','class="ye-text-button"')}</div>` + html;
   if (!el.open) el.showModal(); return el;
 }
@@ -210,7 +223,7 @@ async function showQr() {
   el.classList.add('ye-qr-dialog');
 }
 function settings() {
-  dialog(`<h2>只留在你这里</h2><p>${esc(privacyText)}</p><hr><h3>本机保存</h3><p data-ye-retry-result>${failed ? '保存失败，请重试。' : '同一设备、浏览器与网站来源可以恢复记录。'}</p>${button('重试保存','retry')}${button('请求持久化存储','persist-storage')}<h3>离线体验</h3><p data-ye-offline>${esc(offlineMessage)}</p>${button('准备离线资源','offline')}<p class="ye-soft-note">仅缓存网站代码与图卡。个人记录和照片仍独立保存在 IndexedDB。浏览器清理站点数据时，两者都可能被删除。</p>${mode !== 'host' ? `<hr>${button('清除本次体验全部记录','clear-all','class="ye-danger"')}` : ''}`);
+  dialog(`${mode==='host'?`<h3>主持控制</h3>${button('查看当前环节备注','host-notes',document.fullscreenElement?'disabled':'')}<p class="ye-soft-note">备注仅在退出全屏后查看，不出现在投屏正文中。方向键切换，空格下一页，F 全屏，Q 参加者入口。</p><hr>`:''}<h2>只留在你这里</h2><p>${esc(privacyText)}</p><hr><h3>本机保存</h3><p data-ye-retry-result>${failed ? '保存失败，请重试。' : '同一设备、浏览器与网站来源可以恢复记录。'}</p>${button('重试保存','retry')}${button('请求持久化存储','persist-storage')}<h3>离线体验</h3><p data-ye-offline>${esc(offlineMessage)}</p>${button('准备离线资源','offline')}<p class="ye-soft-note">仅缓存网站代码与图卡。个人记录和照片仍独立保存在 IndexedDB。浏览器清理站点数据时，两者都可能被删除。</p>${mode !== 'host' ? `<hr>${button('清除本次体验全部记录','clear-all','class="ye-danger"')}` : ''}`);
 }
 async function prepareOffline() {
   const el = app.querySelector('[data-ye-offline]');
@@ -234,7 +247,12 @@ async function action(name, el) {
   if (loadingError) return;
   if (name === 'close-dialog') { app.querySelector('dialog').close(); editingPhoto=null; return; }
   if (name === 'settings') return settings();
-  if (name === 'home' && mode === 'host') return navigate('01');
+  if (name === 'host-controls' && mode === 'host') { app.classList.toggle('ye-host-controls-pinned');revealHostControls();return; }
+  if (name === 'host-notes' && mode === 'host') {
+    if(document.fullscreenElement){toast('请退出全屏后查看主持备注。');return;}
+    const notes=dialog(hostNotes(draft));notes.dataset.hostNotes='true';return;
+  }
+  if (name === 'home' && mode === 'host') return navigate('welcome');
   if (name === 'home') { draft.started=false; state.view='step'; await persist(); render(); return; }
   if (name === 'start') { draft.started=true; await persist(); render(); return; }
   if (name === 'next' || name === 'previous') return move(name === 'next' ? 1 : -1);
@@ -386,7 +404,8 @@ window.addEventListener('keydown',e=>{
   }
   const dim=e.target.closest('[data-ye-dimension]'); if(dim && ['Enter',' '].includes(e.key)) {e.preventDefault();changeSub('dimension',dim.dataset.yeDimension);return;}
   if(mode!=='host'||!draft.started)return;
-  if(e.key==='Escape') { const menu=app.querySelector('[data-ye-host-menu]'); if(menu?.open){menu.open=false;menu.querySelector('summary').focus();} return; }
+  if(e.key==='Escape') { const menu=app.querySelector('[data-ye-host-menu]'); if(menu?.open){menu.open=false;menu.querySelector('summary').focus();} if(document.fullscreenElement)void document.exitFullscreen(); return; }
+  if(e.key===' '&&!e.target.closest('button,summary,a')){e.preventDefault();move(1);return;}
   if(['ArrowRight','ArrowLeft'].includes(e.key)) {e.preventDefault();move(e.key==='ArrowRight'?1:-1);}
   if(e.key.toLowerCase()==='f')void action('fullscreen'); if(e.key.toLowerCase()==='q')void showQr();
 });
