@@ -1,4 +1,4 @@
-import { restoreHostState, hostNotes } from '../site/year-end-host.js';
+import { restoreHostState, hostNotes, hostMoveTarget } from '../site/year-end-host.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { eventConfig, deck, steps, hostSteps, writingGroups, availableSteps, drawCard, experienceHref, experienceRoute, recordSlots } from '../site/year-end-config.js';
@@ -35,11 +35,11 @@ test('public sensing is introduction only; workshop pages never expose digital c
   const participant=newDraft('participant');
   for(const step of steps){participant.currentStepId=step.id;const html=stepView(participant,'participant',state);assert.doesNotMatch(html,/data-ye-action="(gallery|draw|scene-draw)"|is-editable/);}
 });
-test('Host V2 has seven sections, seven wheel stages, three story stages and one writing page',()=>{
+test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   const d={...newDraft('host'),...restoreHostState()};
-  assert.equal(hostSteps.length,19);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
+  assert.equal(hostSteps.length,20);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
   assert.deepEqual([...new Set(hostSteps.map(s=>s.group).filter(Boolean))],['01','02','03','04','05','06','07']);
-  assert.equal(hostSteps.filter(s=>s.group==='03').length,7);assert.equal(hostSteps.filter(s=>s.group==='04').length,3);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
+  assert.equal(hostSteps.filter(s=>s.group==='01').length,3);assert.equal(hostSteps.filter(s=>s.group==='03').length,7);assert.equal(hostSteps.filter(s=>s.group==='04').length,3);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
     assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal)"|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);
     assert.match(html,/七个体验环节/);
@@ -103,7 +103,31 @@ test('PDF line wrapping preserves every Unicode code point, paragraph and final 
 
 test('Host copy removes requested labels and uses accent strips for wheel prompts',()=>{
   const d={...newDraft('host'),...restoreHostState()};
-  for(const step of hostSteps){d.currentStepId=step.id;const html=stepView(d,'host',{});assert.doesNotMatch(plain(html),/若该维度有多张图卡|再次观察图卡，想象自己走进画面中的场景|此刻的你，有没有想做的事情|感官练习|直觉涂鸦|选一个颜色|画一个图案|为四季留下片段|可选的探索方向|愿意的话，可以分享诗句|按照自己的意愿分享/);assert.doesNotMatch(html,/>诗歌分享(?: ·|<)/);if(step.group==='03')assert.doesNotMatch(html,/is-colored/);}
+  for(const step of hostSteps){d.currentStepId=step.id;const html=stepView(d,'host',{});assert.doesNotMatch(plain(html),/若该维度有多张图卡|再次观察图卡，想象自己走进画面中的场景|此刻的你，有没有想做的事情|感官练习|选一个颜色|画一个图案|为四季留下片段|可选的探索方向|愿意的话，可以分享诗句|按照自己的意愿分享/);assert.doesNotMatch(html,/>诗歌分享(?: ·|<)/);if(step.group==='03')assert.doesNotMatch(html,/is-colored/);}
   d.currentStepId='poem';assert.match(plain(stepView(d,'host',{})),/将卡牌背面的诗歌分享给大家/);
   d.currentStepId='wheel-reflect';assert.match(stepView(d,'host',{}),/is-accent/);
+});
+
+test('V3 warm-up separates all guided text from projection and shares only after both drawings',()=>{
+  const stages=hostSteps.filter(s=>s.group==='01');assert.deepEqual(stages.map(s=>s.id),['sense','draw','meet']);
+  const d={...restoreHostState(),currentStepId:'sense'},visible=plain(stepView(d,'host',{})),notes=hostNotes(d);
+  assert.match(visible,/感知此刻：在年末与自己相遇/);assert.match(visible,/感官觉察 · 直觉涂鸦 · 彼此认识/);assert.match(visible,/给自己一点时间，感受此刻/);
+  assert.equal(stages[0].script.length,27);for(const paragraph of stages[0].script)assert.ok(notes.includes(paragraph));
+  assert.doesNotMatch(visible,/双脚可以自然地放在地面上|轮流说出一件|物品/);
+  d.currentStepId='draw';let html=stepView(d,'host',{});assert.match(html,/data-ye-time-content aria-hidden="true" inert/);assert.match(html,/data-ye-action="host-expression"/);assert.doesNotMatch(html,/type="file"|textarea|天晴代表|雨天代表/);
+  d.hostExpressionRevealed=true;html=stepView(d,'host',{});assert.match(html,/ye-screen-expression is-revealed/);assert.match(html,/data-ye-time-content aria-hidden="false"/);
+  d.currentStepId='meet';html=stepView(d,'host',{});for(const direction of stages[2].directions)assert.ok(plain(html).includes(direction.description));assert.match(plain(html),/每人约2分钟以内/);assert.match(plain(html),/不打断、不解读、不评价、不提供建议/);
+  const transition=hostNotes(d);for(const paragraph of stages[2].transition){assert.ok(transition.includes(paragraph));assert.ok(!html.includes(paragraph));}
+});
+test('V3 expression reveals manually before advancing and restores a saved reveal without changing writing preferences',()=>{
+  assert.deepEqual(hostMoveTarget({currentStepId:'sense'},1),{id:'draw',reveal:false});
+  assert.deepEqual(hostMoveTarget({currentStepId:'draw',hostExpressionRevealed:false},1),{id:'draw',reveal:true});
+  assert.deepEqual(hostMoveTarget({currentStepId:'draw',hostExpressionRevealed:true},1),{id:'meet',reveal:false});
+  assert.deepEqual(hostMoveTarget({currentStepId:'meet'},-1),{id:'draw',reveal:true});
+  assert.deepEqual(hostMoveTarget({currentStepId:'draw',hostExpressionRevealed:true},-1),{id:'draw',reveal:false});
+  assert.deepEqual(hostMoveTarget({currentStepId:'draw'},-1),{id:'sense',reveal:false});
+  assert.deepEqual(hostMoveTarget({currentStepId:'meet'},1),{id:'seasons',reveal:false});
+  const restored=restoreHostState({hostLayoutVersion:8,currentStepId:'draw',hostExpressionRevealed:true,hostWritingTopic:3,hostWritingSettings:{enabled:false,durationSeconds:40}});
+  assert.equal(restored.currentSubStepId,'warmup:time');assert.equal(restored.hostExpressionRevealed,true);assert.equal(restored.hostWritingTopic,3);assert.deepEqual(restored.hostWritingSettings,{enabled:false,durationSeconds:40});
+  assert.equal(restoreHostState({hostLayoutVersion:7,currentStepId:'draw'}).hostExpressionRevealed,false);
 });

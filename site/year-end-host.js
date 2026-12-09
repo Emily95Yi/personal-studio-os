@@ -3,7 +3,7 @@ import { hostSteps, dimensions, seasons } from './year-end-config.js';
 import { hostGroups } from './year-end-host-config.js';
 import { normalizeWritingSettings } from './year-end-host-player.js';
 
-export const HOST_LAYOUT_VERSION = 7;
+export const HOST_LAYOUT_VERSION = 8;
 export function restoreHostState(saved = {}) {
   const previous={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-open','04':'imagine-first','04-new':'imagine-new','05':'writing-start','06':'future','07':'poem'};
   const original={'00':'welcome','01':'sense','02':'seasons','03':'wheel-open','04':'imagine-first','05':'writing-start','06':'future','07':'poem'};
@@ -11,11 +11,19 @@ export function restoreHostState(saved = {}) {
   const replacements={'wheel-open':'wheel-define','wheel-review':'wheel-reflect','wheel-focus':'wheel-resonate','imagine-compose':'imagine-next','writing-start':'writing','writing-all':'writing'};
   const topic=/^writing-([0-4])$/.exec(old??'');
   const id=topic?'writing':replacements[old]??old;
-  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:'0',hostLayoutVersion:HOST_LAYOUT_VERSION,
+  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:id==='draw'&&saved?.hostExpressionRevealed===true?'warmup:time':'0',hostLayoutVersion:HOST_LAYOUT_VERSION,
+    hostExpressionRevealed:saved?.hostExpressionRevealed===true,
     hostWritingTopic:topic?Number(topic[1]):Math.max(0,Math.min(4,Math.trunc(Number(saved?.hostWritingTopic)||0))),
     hostWritingSettings:normalizeWritingSettings(saved?.hostWritingSettings),
     hostDimensionNames:Array.from({length:6},(_,i)=>typeof saved?.hostDimensionNames?.[i]==='string'?saved.hostDimensionNames[i].slice(0,32):''),
   };
+}
+// Expression has two manual reveals inside one page; every other stage keeps its existing navigation.
+export function hostMoveTarget(draft,delta) {
+  if(delta!==1&&delta!==-1)return null;
+  if(draft.currentStepId==='draw'&&((delta>0&&!draft.hostExpressionRevealed)||(delta<0&&draft.hostExpressionRevealed)))return {id:'draw',reveal:delta>0};
+  const next=hostSteps[hostSteps.findIndex(step=>step.id===draft.currentStepId)+delta];
+  return next?{id:next.id,reveal:next.id==='draw'&&delta<0}:null;
 }
 const text=value=>esc(value??'').replaceAll('\n','<br>');
 // Keep clauses together when a column has room; only a clause wider than the column may wrap internally.
@@ -46,16 +54,22 @@ export function hostShell(draft,content) {
 }
 export function hostNotes(draft) {
   const step=current(draft),notes=step.notes??['按参加者的节奏留出停顿。可以跳过不想回答的问题，不催促切换。'];
-  return `<h2>${esc(step.stage??step.title)} · 主持备注</h2><p>仅在退出全屏后查看。进入全屏时此面板会关闭。</p><ul class="ye-screen-notes">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+  const script=step.script?`<section class="ye-screen-script"><h3>连续引导词</h3>${step.script.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`:'';
+  const transition=step.transition?`<section class="ye-screen-script"><h3>过渡到四季回顾</h3>${step.transition.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`:'';
+  return `<h2>${esc(step.stage??step.title)} · 主持备注</h2><p>仅在退出全屏后查看。进入全屏时此面板会关闭。</p><ul class="ye-screen-notes">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${script}${transition}`;
+}
+function expressionBody(step,draft) {
+  const revealed=!!draft.hostExpressionRevealed;
+  return `<div class="ye-screen-expression${revealed?' is-revealed':''}" data-ye-expression><section class="ye-screen-expression-weather"><h2>${esc(step.weather.title)}</h2><p class="ye-screen-expression-question">${copy(step.weather.prompt)}</p><p class="ye-screen-expression-action">${copy(step.weather.action)}</p></section><section class="ye-screen-expression-time"><h2>${esc(step.time.title)}</h2><div id="ye-warmup-time" class="ye-screen-time-content" data-ye-time-content aria-hidden="${!revealed}" ${revealed?'':'inert'}><p class="ye-screen-expression-question">${copy(step.time.prompt)}</p><p class="ye-screen-expression-action">${copy(step.time.action)}</p></div><button type="button" class="ye-screen-expression-reveal" data-ye-action="host-expression" aria-controls="ye-warmup-time" aria-expanded="${revealed}" ${revealed?'hidden':''}>展开时间的线条 →</button></section></div>`;
 }
 export function hostPage(draft) {
   const step=current(draft);
   if(step.kind==='arrival')return welcomePage(step);
-  const senseIntro=step.kind==='sense'&&step.hint?`<p class="ye-screen-hint ye-screen-sense-intro">${copy(step.hint)}</p>`:'';
   const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
   let body='';
-  if(step.kind==='sense')body=`<div class="ye-screen-sense">${breath()}${actions(step.actions)}${share(step)}</div>`;
-  if(step.kind==='draw')body=`<div class="ye-screen-two-columns">${section('把感受留在纸上',actions(step.actions))}${section('可以往这里感受',questions(step.optional))}</div>`;
+  if(step.kind==='warmup-sense')body=`<div class="ye-screen-warmup-sense">${breath()}${step.lines.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
+  if(step.kind==='warmup-expression')body=expressionBody(step,draft);
+  if(step.kind==='warmup-meet')body=`<p class="ye-screen-warmup-lead">${esc(step.lead)}</p><div class="ye-screen-introductions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2><span>${String(i+1).padStart(2,'0')}</span>${esc(d.keyword)}</h2><h3>${esc(d.question)}</h3><p>${copy(d.description)}</p></section>`).join('')}</div><p class="ye-screen-warmup-time">${esc(step.shareTime)}</p><div class="ye-screen-warmup-listening" aria-label="倾听提示">${step.listening.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
   if(step.kind==='seasons')body=`<div class="ye-screen-two-columns is-seasons">${section('',seasonSymbols()+actions(step.actions))}${section('',questions(step.optional,{colored:true}))}</div>`;
   if(step.kind==='wheel')body=`<div class="ye-screen-illustrated is-wheel"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,step.wheelVariant)}</div><div>${section(step.wheelVariant==='define'?'写下自己的维度':step.wheelVariant==='classify'?'重新归类四季图卡':'为留白带来新的图像',actions(step.actions))}${share(step)}</div></div>`;
   if(step.kind==='reflection')body=actions(step.actions)+questions(step.optional,{accent:true});
@@ -69,7 +83,7 @@ export function hostPage(draft) {
   if(step.kind==='poem')body=`<div class="ye-screen-poem">${actions(step.actions)}</div>`;
   if(step.kind==='journal')body=`${actions(step.actions)}<div class="ye-screen-journal-entry"><button type="button" data-ye-action="qr">${qrIcon}<span>打开参加者二维码</span></button></div>`;
   const writing=step.group==='05';
-  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}${senseIntro}<div class="ye-screen-body">${body}</div>${step.hint&&step.kind!=='sense'?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:''}</article>`;
+  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${step.hint?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:''}</article>`;
 }
 export function hostWheel(names = [],variant='define') {
   const sectors = dimensions.map((d,i)=>{

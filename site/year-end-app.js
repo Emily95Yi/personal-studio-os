@@ -1,5 +1,5 @@
 import { createWritingPlayer } from './year-end-host-player.js';
-import { restoreHostState, HOST_LAYOUT_VERSION, hostNotes } from './year-end-host.js';
+import { restoreHostState, HOST_LAYOUT_VERSION, hostNotes, hostMoveTarget } from './year-end-host.js';
 import { eventConfig, seasons, dimensions, deck, steps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
 import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
 import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
@@ -102,7 +102,7 @@ function updateSaveStatus() {
 }
 function persist() {
   if (mode === 'host') {
-    try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId, hostLayoutVersion: HOST_LAYOUT_VERSION, hostDimensionNames: draft.hostDimensionNames, hostWritingTopic:draft.hostWritingTopic, hostWritingSettings:draft.hostWritingSettings })); } catch {}
+    try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId, hostLayoutVersion: HOST_LAYOUT_VERSION, hostDimensionNames: draft.hostDimensionNames, hostWritingTopic:draft.hostWritingTopic, hostWritingSettings:draft.hostWritingSettings, hostExpressionRevealed:draft.hostExpressionRevealed })); } catch {}
     return Promise.resolve();
   }
   const snapshot = structuredClone(draft); pending++; updateSaveStatus();
@@ -132,17 +132,32 @@ function dialog(html) {
 function navigate(id, sub = '0') {
   if (busy) { toast('照片正在本机处理中，请稍等。'); return; }
   navigationRevision++;
+  if(mode==='host'&&id==='draw')draft.hostExpressionRevealed=sub==='warmup:time';
   draft.started = true; draft.currentStepId = id; draft.currentSubStepId = sub; state.view = 'step';
   if (id === '04') state.scene = 0;
   void persist(); render(); window.scrollTo(0,0); app.querySelector('main')?.focus({preventScroll:true});
 }
+function setHostExpression(revealed) {
+  if(mode!=='host'||draft.currentStepId!=='draw')return;
+  navigationRevision++;
+  draft.hostExpressionRevealed=revealed;draft.currentSubStepId=revealed?'warmup:time':'warmup:weather';void persist();
+  app.querySelector('[data-ye-expression]')?.classList.toggle('is-revealed',revealed);
+  const content=app.querySelector('[data-ye-time-content]');if(content){content.inert=!revealed;content.setAttribute('aria-hidden',String(!revealed));}
+  const trigger=app.querySelector('[data-ye-action="host-expression"]');if(trigger){trigger.setAttribute('aria-expanded',String(revealed));if(revealed&&document.activeElement===trigger)app.querySelector('main')?.focus({preventScroll:true});trigger.hidden=revealed;}
+}
 function move(delta) {
+  if(mode==='host'){
+    const next=hostMoveTarget(draft,delta);if(!next)return;
+    if(next.id===draft.currentStepId){setHostExpression(next.reveal);return;}
+    navigate(next.id,next.reveal?'warmup:time':'0');return;
+  }
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
   if (index+delta >= 0 && index+delta < all.length) navigate(all[index+delta].id);
 }
 async function moveHostWithFade(delta) {
-  const all = availableSteps('host'), index = all.findIndex(step=>step.id===draft.currentStepId), next = all[index+delta];
+  const next=hostMoveTarget(draft,delta);
   if (!next || hostTransitioning) return;
+  if(next.id===draft.currentStepId){setHostExpression(next.reveal);return;}
   hostTransitioning = true;
   const revision = navigationRevision, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let outgoing, incoming;
@@ -155,7 +170,7 @@ async function moveHostWithFade(delta) {
     }
     // A menu or keyboard selection takes precedence over an unfinished wheel gesture.
     if (revision !== navigationRevision) return;
-    navigate(next.id);
+    navigate(next.id,next.reveal?'warmup:time':'0');
     const nextMain = app.querySelector('.ye-screen-main');
     nextMain?.setAttribute('aria-busy','true');
     if (!reduced && nextMain?.animate) {
@@ -282,6 +297,7 @@ async function action(name, el) {
   if (loadingError) return;
   if (name === 'close-dialog') { app.querySelector('dialog').close(); if(isHostWriting())hostWritingPlayer.setBlocked('dialog',false); editingPhoto=null; return; }
   if (name === 'settings') return settings();
+  if(name==='host-expression'&&mode==='host'){setHostExpression(true);return;}
   if (name === 'host-controls' && mode === 'host') { app.classList.toggle('ye-host-controls-pinned');revealHostControls();return; }
   if(name==='host-writing-pause'&&isHostWriting()){hostWritingPlayer.snapshot().paused?hostWritingPlayer.resume():hostWritingPlayer.pause();return;}
   if((name==='host-writing-previous'||name==='host-writing-next')&&isHostWriting()){hostWritingPlayer.select(hostWritingPlayer.snapshot().topic+(name==='host-writing-next'?1:-1));return;}
