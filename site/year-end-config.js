@@ -1,3 +1,4 @@
+import { participantSteps } from './year-end-participant-config.js';
 import { makeHostSteps } from './year-end-host-config.js';
 // Public editorial configuration only. Personal records never belong here.
 export const eventConfig = {
@@ -53,7 +54,7 @@ export const deck = {
   deckId: eventConfig.deckId,
   cards: Array.from({ length: 36 }, (_, i) => ({ cardId: 'reflection-' + String(i + 1).padStart(2, '0'), src: './year-end-card-' + String(i + 1).padStart(2, '0') + '.jpg', thumbnailSrc: './year-end-thumb-' + String(i + 1).padStart(2, '0') + '.jpg', sourceFile: 'w' + String(i + 1).padStart(2, '0') + '.png', width: 1400, height: 1400, placeholder: false })),
 };
-export function availableSteps(mode) { if (mode === 'host') return hostSteps; return steps.filter(step => mode !== 'public' || !step.workshopOnly); }
+export function availableSteps(mode) { if (mode === 'host') return hostSteps; if(mode==='participant')return participantSteps; return steps.filter(step => mode !== 'public' || !step.workshopOnly); }
 export function experienceHref(mode = 'public') { return mode === 'public' ? '#/experience/year-end-2026' : '#/workshop/year-end-2026/' + mode; }
 export function experienceRoute(hash) {
   const path = hash.split('?')[0];

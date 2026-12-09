@@ -1,3 +1,5 @@
+import { participantShell, participantWelcome, participantStepView, participantCollectionView, participantJournalView } from './year-end-participant-view.js';
+import { participantJournalData } from './year-end-participant-model.js';
 import { hostShell, hostPage } from './year-end-host.js';
 import { escapeHtml as esc } from './html.js';
 import { eventConfig, availableSteps, experienceHref, seasons, dimensions, compositionStages, writingGroups, deck, recordSlots } from './year-end-config.js';
@@ -36,10 +38,12 @@ export function memoEditor(draft, slot, title = '随手记', options = {}) {
 }
 export function shell(draft, mode, content, state) {
   if (mode === 'host') return hostShell(draft, content);
+  if (mode === 'participant') return participantShell(draft,content,state);
   const host = mode === 'host', title = mode === 'public' ? '线上自助体验' : host ? '主持人投屏' : '现场随手记';
   return `<div class="ye-shell${host ? ' ye-host' : ''}" data-ye-root><header class="ye-header"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="一期一会 inTokyo" width="90" height="47"></a><span class="ye-mode">${title}</span><div class="ye-header-actions">${host ? button('参加者入口 ↗', 'qr') + button('全屏', 'fullscreen') : button('我的手帐', 'journal')}${button('···', 'settings', 'aria-label="隐私、离线与清除记录"')}</div></header><div class="ye-layout">${draft.started ? `<aside class="ye-sidebar"><p class="ye-eyebrow">A LITTLE TIME FOR YOURSELF</p><a href="${experienceHref(mode)}" data-ye-action="home" class="ye-sidebar-title">留一点时间<br>给自己</a><nav aria-label="活动环节">${availableSteps(mode).map(s => `<button type="button" data-ye-step="${s.id}" ${draft.currentStepId === s.id && state.view === 'step' ? 'aria-current="step"' : ''}><span>${s.id}</span>${esc(mode === 'public' ? s.publicTitle ?? s.title : s.title)}</button>`).join('')}${!host ? `<hr>${mode === 'participant' ? button('整理我的手帐', 'collection') : ''}${button('查看我的手帐 ↗', 'journal')}` : ''}</nav><p class="ye-sidebar-note">感知 → 回望<br>想象与倾听 → 期待</p></aside>` : ''}<main id="main" class="ye-main" tabindex="-1">${content}</main></div><footer class="ye-footer"><span>此时，此地。留一点时间给自己。</span>${!host ? '<span role="status" data-ye-save>本机记录</span>' : '<span>方向键切换 · F 全屏 · Q 参加者入口</span>'}</footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
 }
 export function welcome(mode) {
+  if(mode==='participant')return participantWelcome(privacyText);
   return `<section class="ye-welcome"><div class="ye-welcome-copy"><p class="ye-eyebrow">一期一会 inTokyo · 2026 年度梳理</p><h1>留一点时间<br>给<span>自己</span></h1><p class="ye-welcome-tagline">把这一年，慢慢捡起来。<br>也给将来的自己，留一封信。</p><p class="ye-welcome-tools">投射图卡 × 自由书写 × 自我对话</p>${button(mode === 'host' ? '开始投屏 →' : mode === 'public' ? '开始这段体验 →' : '打开我的记录 →', 'start', 'class="ye-primary"')}<p class="ye-welcome-hint">${mode === 'host' ? '流程与参加者手机独立切换。' : '按自己的节奏。可以跳过，可以停留，也可以只写一点点。'}</p>${mode !== 'host' ? `<details class="ye-privacy" open><summary>只留在你这里</summary><p>${privacyText}</p></details>` : `<a class="ye-text-button" href="${experienceHref('participant')}" target="_blank" rel="noopener">打开参加者记录页面 ↗</a>`}</div><div class="ye-welcome-art">${seasonArt(null, false)}<span class="ye-art-caption">SOME MOMENTS ARE WORTH KEEPING.</span><div class="ye-welcome-envelope">${envelope()}<span>2026 → 2027</span></div></div></section>`;
 }
 export const privacyText = '你的文字、照片及体验记录仅保存在当前设备的浏览器中，不会发送至服务器，主持人也无法查看。关闭页面后，你通常可以再次进入并继续整理。建议完成后及时导出手帐，以免浏览器清理数据造成丢失。你可以随时清除本次体验的全部个人记录。';
@@ -49,6 +53,7 @@ export function stepHeading(step, mode, sub = '') {
 export function question(prompt, intro) { return (prompt ? `<p class="ye-main-question">${esc(prompt)}</p>` : '') + (intro ? `<p class="ye-intro">${text(intro)}</p>` : ''); }
 export function stepView(draft, mode, state) {
   if (mode === 'host') return hostPage(draft);
+  if (mode === 'participant') return participantStepView(draft);
   const step = availableSteps(mode).find(s => s.id === draft.currentStepId) ?? availableSteps(mode)[0];
   const pub = mode === 'public';
   let inner = '';
@@ -78,12 +83,15 @@ function compositionEditor(draft, state) {
   return `<div class="ye-draw-row">${compositionStages.map((s,i)=>button(draft.composition[i] ? '图卡 ' + (i+1) + ' ✓' : '抽取第' + (i+1) + '张卡', 'scene-draw', `data-index="${i}" ${draft.composition[i] || i > draft.composition.length ? 'disabled' : ''}`)).join('')}</div>${compositionView(draft.composition, true, state.selectedComposition)}<p class="ye-soft-note">拖动图卡，也可以选中后用方向键移动。缩放、旋转与叠放都由你决定。</p>${selected ? `<div class="ye-compose-tools"><label>大小<input type="range" min="0.15" max="0.6" step="0.01" value="${selected.scale}" data-ye-transform="scale"></label><label>旋转<input type="range" min="-180" max="180" value="${selected.rotation}" data-ye-transform="rotation"></label>${button('移到最前','bring-front')}${button('移除这张','remove-scene-card')}</div>` : ''}<div class="ye-inline-actions">${button('重置位置','reset-composition')}${button('保存最终构图','save-composition','class="ye-primary"')}</div>`;
 }
 export function collectionView(draft) {
+  if(draft.mode==='participant')return participantCollectionView(draft);
   return `<header class="ye-step-heading"><p class="ye-eyebrow">在离开之前，慢慢收好</p><h1>整理我的手帐</h1><p>已有记录都在这里。可以补充整张纸质手帐、实体图卡或手写照片，也可以保留空白。</p></header><div class="ye-collection">${recordSlots('participant').map(s=>`<details class="ye-disclosure" ${s.id === 'paper' ? 'open' : ''}><summary>${esc(s.title)}<span>＋</span></summary>${memoEditor(draft,s.id,s.title)}</details>`).join('')}</div><div class="ye-bottom-nav">${button('返回活动','return-step')}${button('预览我的手帐 →','journal','class="ye-primary"')}</div>`;
 }
 export function journalData(draft) {
+  if(draft.mode==='participant')return participantJournalData(draft);
   return { title: eventConfig.title, mode: draft.mode, records: recordSlots(draft.mode).map(s => ({ ...s, ...(draft.records[s.id] ?? { memo: '', photoIds: [] }), cardId: draft.selectedCards[s.id] ?? draft.drawnCards[s.id] ?? null })), composition: draft.savedComposition ?? draft.composition };
 }
 export function journalView(draft) {
+  if(draft.mode==='participant')return participantJournalView(draft);
   const data = journalData(draft), rec = id => data.records.find(s=>s.id === id);
   const content = (r, keep = false) => !r ? '' : `<article class="ye-journal-record${keep ? ' ye-keep-blank' : ''}" ${r.color ? `data-ye-tint="${r.color}"` : ''}><h3>${esc(r.title)}</h3>${r.cardId ? cardImage(r.cardId) : ''}${r.memo ? `<p class="ye-journal-memo">${text(r.memo)}</p>` : ''}${r.photoIds.map(id=>`<button type="button" data-ye-photo="${id}" class="ye-journal-photo"><img data-ye-photo-image="${id}" alt="${esc(r.title)}的本机照片"></button>`).join('')}</article>`;
   const has = r => r && (r.memo || r.photoIds.length || r.cardId);

@@ -45,7 +45,7 @@ test('Host V3 has three warm-up stages and preserves the later sections',()=>{
     assert.match(html,/七个体验环节/);
   }
   d.currentStepId='welcome';for(const text of ['昵称','诗歌卡','喜欢的便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
-  assert.deepEqual(availableSteps('participant').map(s=>s.id),['00','01','02','03','04','05','06','07']);
+  assert.deepEqual(availableSteps('participant').map(s=>s.id),['01','02','03','04','05','06','collection']);
 });
 test('Host wheel leaves six dimensions blank and distinguishes classification, supplement, sharing and reflection',()=>{
   const d={...newDraft('host'),...restoreHostState(),currentStepId:'wheel-define'};

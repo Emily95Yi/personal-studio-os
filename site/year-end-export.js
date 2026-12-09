@@ -57,7 +57,36 @@ export async function drawComposition(ctx,items,x,y,w,h) {
   }
   ctx.restore();
 }
+// Participant uses the same A3 + full-detail pipeline, with six workshop sections.
+async function participantMainJournalCanvas(data,photos){
+  await document.fonts.ready;
+  const {canvas,ctx}=pageCanvas(1190.55,841.89);
+  font(ctx,10);ctx.fillStyle=MUTED;ctx.fillText('一期一会 inTokyo',42,30);ctx.fillText('2026 → 2027',1050,30);
+  font(ctx,34,500);ctx.fillText('留一点时间给自己',42,61);font(ctx,12);ctx.fillStyle=MUTED;ctx.fillText('2026 年度梳理 · 我的现场记录',42,112);rule(ctx,42,143,1106);
+  for(const [index,section] of data.sections.entries()){
+    const x=42+(index%3)*379,y=164+Math.floor(index/3)*310,w=347;
+    font(ctx,12);ctx.fillStyle='#89968a';ctx.fillText(section.id,x,y+3);font(ctx,21,500);ctx.fillText(section.shortTitle,x+31,y);
+    let cursor=y+38;
+    for(const [i,record] of section.records.entries()){
+      const label=record.dimensionIndex!==undefined?String(i+1)+' '+(record.name||''):record.title;
+      lines(ctx,label,x,cursor,w,{size:section.records.length>=6?9:10,lineHeight:section.records.length>=6?11:14,max:1,color:MUTED});cursor+=section.records.length>=6?11:15;
+      const max=section.records.length===1?8:section.records.length>=4?1:2;
+      const lineHeight=section.records.length>=6?12:14;
+      const memo=lines(ctx,record.memo||'',x,cursor,w,{size:10,lineHeight,max});
+      cursor=Math.max(cursor+lineHeight,memo.y)+(section.records.length>=6?3:5);
+    }
+    const photoY=y+229;
+    for(const [i,id] of section.photos.photoIds.slice(0,2).entries()){
+      const photo=photos.get(id);if(!photo)throw new Error('有照片暂时无法读取，请返回整理页检查。');
+      fit(ctx,await photoCanvas(photo),x+i*179,photoY,168,57);
+    }
+    rule(ctx,x,y+295,w);
+  }
+  rule(ctx,42,798,1106);font(ctx,9);ctx.fillStyle=MUTED;ctx.fillText('此时，此地。留一点时间给自己。',42,813);ctx.fillText('完整文字、维度名称、照片与旧记录见随后详细附页。',730,813);
+  return canvas;
+}
 export async function mainJournalCanvas(data,photos) {
+  if(data.mode==='participant'&&data.participantMemoVersion>=2)return participantMainJournalCanvas(data,photos);
   await document.fonts.ready;
   const {canvas,ctx}=pageCanvas(1190.55,841.89), records=new Map(data.records.map(r=>[r.id,r]));
   font(ctx,10);ctx.fillStyle=MUTED;ctx.fillText('一期一会 inTokyo',40,30);ctx.fillText('2026 → 2027',1050,30);
@@ -128,8 +157,9 @@ export async function exportJournal(data,photos,{onPage}={}) {
   const space=async height=>{if(y+height>790)await flush();};
   newPage();
   for(const r of data.records) {
-    if(!r.memo&&!r.photoIds.length&&!r.cardId)continue;
-    await space(54);font(ctx,17,500);ctx.fillText(r.title,38,y);y+=34;hasContent=true;
+    if(!r.memo&&!r.photoIds.length&&!r.cardId&&!r.name)continue;
+    await space(54);font(ctx,17,500);const titleLines=wrapText(ctx,r.title,516);
+    for(const line of titleLines){await space(26);font(ctx,17,500);ctx.fillText(line,38,y);y+=26;hasContent=true;}y+=8;
     if(r.memo) {
       font(ctx,12);const wrapped=wrapText(ctx,r.memo,516);
       for(const line of wrapped) {
@@ -148,7 +178,7 @@ export async function exportJournal(data,photos,{onPage}={}) {
     y+=22;
   }
   if(data.composition.length) {
-    await space(440);font(ctx,17,500);ctx.fillText('三张图卡的最终构图',38,y);y+=35;
+    await space(440);font(ctx,17,500);ctx.fillText(data.mode==='participant'?'保留的旧版构图':'三张图卡的最终构图',38,y);y+=35;
     await drawComposition(ctx,data.composition,38,y,516,387);y+=410;hasContent=true;
   }
   if(hasContent)await append(page,pt(210),pt(297));

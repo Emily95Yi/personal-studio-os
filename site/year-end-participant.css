@@ -1,0 +1,71 @@
+/* Participant only. Host presentation and public experience styles remain independent. */
+#app[data-space="experience"] .yp-shell { --yp-ink:#344345; --yp-muted:#657870; min-height:var(--yp-viewport-height,100svh); display:flex; flex-direction:column; background:#fbfaf6; color:var(--yp-ink); max-width:none; font-family:"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif; font-size:16px; line-height:1.55; }
+.yp-header,.yp-main,.yp-footer { width:min(100%,760px); margin-inline:auto; }
+.yp-header { padding:calc(12px + env(safe-area-inset-top)) 18px 0; }
+.yp-brand { display:flex; align-items:center; justify-content:space-between; }
+.yp-brand img { display:block; width:83px; height:auto; }
+#app[data-space="experience"] .yp-brand button { border:0; background:transparent; min-width:44px; min-height:44px; color:#62766d; font-size:21px; }
+.yp-title { display:flex; align-items:baseline; gap:10px; margin:18px 0 16px; }
+.yp-title>span { color:#7a8b82; font-size:13px; flex:none; }
+#app[data-space="experience"] .yp-title h1 { margin:0; font-size:clamp(20px,5.5vw,24px); font-weight:550; line-height:1.5; letter-spacing:.02em; }
+.yp-main { flex:1; padding:0 18px 12px; outline:none; min-width:0; }
+.yp-field { margin-bottom:14px; min-width:0; }
+.yp-field-label { display:flex; align-items:center; gap:8px; font-size:14px; line-height:1.5; margin-bottom:6px; color:#536c61; overflow-wrap:anywhere; }
+#app[data-space="experience"] .yp-shell :is(textarea,.yp-dimension-name) { display:block; width:100%; min-width:0; max-width:100%; margin:0; background:#fff; color:#344345; border:1px solid #f0f1eb; border-radius:7px; box-shadow:none; outline:none; padding:10px 12px; font-family:inherit; font-size:16px; line-height:1.55; }
+#app[data-space="experience"] .yp-shell textarea { min-height:64px; resize:none; overflow:hidden; max-height:none; scroll-margin-block:90px; }
+#app[data-space="experience"] .yp-shell textarea::placeholder,#app[data-space="experience"] .yp-dimension-name::placeholder { color:#7e8b84; opacity:1; }
+#app[data-space="experience"] .yp-shell :is(textarea,.yp-dimension-name):focus-visible { border-color:#a9c0b0; box-shadow:0 0 0 2px #a9c0b030; }
+#app[data-space="experience"] .yp-shell .yp-dimension-name { min-height:40px; height:42px; padding-block:8px; font-weight:550; margin-bottom:6px; }
+#app[data-space="experience"] .yp-dimension textarea { min-height:54px; padding-block:8px; }
+.yp-dimension { margin-bottom:18px; }
+#app[data-space="experience"] .yp-size-writing textarea { min-height:240px; }
+#app[data-space="experience"] .yp-size-future textarea { min-height:166px; }
+.yp-season-dot { width:8px; height:8px; border-radius:50%; flex:none; background:#cad8bb; }
+.yp-season-1 { background:#e8d6a4; }.yp-season-2 { background:#e1bda8; }.yp-season-3 { background:#cfc2df; }
+.yp-footer { position:static; bottom:0; z-index:4; background:#fbfaf6f5; padding:10px 18px calc(9px + env(safe-area-inset-bottom)); border-top:1px solid #e7ebe2; }
+.yp-editing .yp-footer { position:static; }
+.yp-bottom-nav { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+#app[data-space="experience"] .yp-shell button,#app[data-space="experience"] .yp-photo-add-row label,#app[data-space="experience"] .yp-shell .ye-photo-add { font-family:inherit; font-size:16px; line-height:1.45; min-height:44px; padding:9px 12px; border:1px solid #e1e7db; border-radius:7px; background:#f8f9f3; color:#405d50; cursor:pointer; }
+#app[data-space="experience"] .yp-shell .yp-primary { background:#e4ecdd; border-color:#e4ecdd; color:#345344; }
+#app[data-space="experience"] .yp-brand button { border:0; background:transparent; font-size:21px; }
+.yp-save-line { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; color:#6e7e74; font-size:12px; line-height:1.5; padding-top:7px; }
+.yp-save-line [data-state="error"] { color:#a34e41; }
+.yp-welcome { padding:clamp(28px,7vh,66px) 0 32px; }
+#app[data-space="experience"] .yp-welcome h1 { font-size:30px; line-height:1.5; font-weight:500; margin-bottom:22px; }
+.yp-welcome>p { color:#5e7467; margin-bottom:22px!important; }
+.yp-welcome .yp-privacy { font-size:14px; line-height:1.8; }
+.yp-collection-section { padding:18px 0 26px; border-bottom:1px solid #e1e7db; }
+.yp-collection-section:first-child { padding-top:0; }
+#app[data-space="experience"] .yp-collection-section>h2 { font-size:20px; font-weight:550; line-height:1.5; margin-bottom:12px; }
+.yp-collection-section>h2>span { font-size:13px; color:#7a8b82; margin-right:10px; font-weight:400; }
+.yp-photos { margin-bottom:18px; }
+.yp-photo-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.yp-photo-grid:empty { display:none; }
+#app[data-space="experience"] .yp-photo-tile>button { display:block; width:100%; padding:0; border:0; background:#fff; min-height:0; overflow:hidden; }
+.yp-photo-tile img { display:block; width:100%; height:116px; object-fit:contain; }
+.yp-photo-controls { display:flex; flex-wrap:wrap; gap:2px; margin-top:3px; }
+#app[data-space="experience"] .yp-photo-controls button { font-size:12px; min-width:36px; min-height:44px; padding:5px 7px; border:0; background:transparent; }
+.yp-photo-add-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+#app[data-space="experience"] .yp-photo-add-row label { display:inline-flex; align-items:center; background:#f5f7ef; font-size:14px; }
+.yp-photo-add-row input[type="file"] { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+.yp-legacy-note { color:#756b60; font-size:13px; line-height:1.6; margin-top:10px!important; }
+.yp-legacy-records { margin-top:20px; }
+#app[data-space="experience"] .yp-legacy-records>h3 { font-size:14px; font-weight:500; color:#716b78; margin-bottom:12px; }
+.yp-journal-actions { display:flex; gap:10px; flex-wrap:wrap; }
+.yp-export-note { color:#697d71; font-size:13px; margin-block:14px!important; }
+.yp-journal-section { border-top:1px solid #e1e7db; padding:20px 0; }
+#app[data-space="experience"] .yp-journal-section>h2 { font-size:22px; margin-bottom:16px; }
+.yp-journal-record { margin-bottom:16px; }
+#app[data-space="experience"] .yp-journal-record h3 { font-size:14px; line-height:1.5; font-weight:500; margin-bottom:6px; color:#5b7162; overflow-wrap:anywhere; }
+.yp-journal-record p { font-size:16px; line-height:1.75; overflow-wrap:anywhere; white-space:normal; }
+.yp-journal-photos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+#app[data-space="experience"] .yp-journal-photos button { border:0; padding:0; background:transparent; }
+.yp-journal-photos img { width:100%; height:150px; object-fit:contain; }
+#app[data-space="experience"] .yp-dialog { font-size:16px; padding:18px; }
+#app[data-space="experience"] .yp-dialog :is(p,label) { font-size:16px; line-height:1.6; }
+#app[data-space="experience"] .yp-dialog h2 { font-size:22px; line-height:1.5; }
+#app[data-space="experience"] .yp-dialog :is(input,button) { font-size:16px; }
+.yp-dialog .ye-crop-controls { grid-template-columns:1fr 1fr; gap:14px; }
+.yp-shell .ye-toast { font-size:14px; bottom:100px; }
+.yp-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+@media(max-width:400px) { .yp-header,.yp-main,.yp-footer { padding-left:16px; padding-right:16px; }.yp-title { margin-top:14px; }.yp-photo-controls { gap:0; } }

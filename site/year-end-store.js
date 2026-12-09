@@ -1,3 +1,4 @@
+import { participantDefaults, migrateParticipantDraft } from './year-end-participant-model.js';
 import { eventConfig } from './year-end-config.js';
 export const DB_NAME = 'yiqiyihui-experience';
 export const draftKey = mode => eventConfig.eventId + ':' + mode + ':default';
@@ -5,13 +6,15 @@ export function newDraft(mode) {
   return { key: draftKey(mode), eventId: eventConfig.eventId, mode, draftId: 'default', schemaVersion: 1,
     currentStepId: mode === 'public' ? '01' : '00', currentSubStepId: '0', started: false,
     createdAt: new Date().toISOString(), records: {}, selectedCards: {}, drawnCards: {},
-    selectedWheelCard: null, selectedWheelDimension: null, composition: [], savedComposition: null };
+    selectedWheelCard: null, selectedWheelDimension: null, composition: [], savedComposition: null, ...(mode==='participant'?participantDefaults():{}) };
 }
 // Additive migration: never reset records for a new application version.
 export function migrateDraft(value, mode) {
   if (!value) return newDraft(mode);
   if (value.schemaVersion > eventConfig.schemaVersion) throw new Error('这份记录来自较新版本，请更新页面后再打开。');
-  return { ...newDraft(mode), ...value, schemaVersion: eventConfig.schemaVersion };
+  const restored={ ...newDraft(mode), ...value, schemaVersion: eventConfig.schemaVersion };
+  // Preserve the original migration marker before merging fresh-draft defaults.
+  return mode==='participant'?migrateParticipantDraft({...restored,participantMemoVersion:value.participantMemoVersion,participantDimensionNames:value.participantDimensionNames}):restored;
 }
 let database;
 export function openDatabase() {

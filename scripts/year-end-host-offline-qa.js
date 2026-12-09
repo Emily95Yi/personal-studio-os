@@ -26,8 +26,8 @@ async page => {
       const address=mode==='public'?'#/experience/year-end-2026':'#/workshop/year-end-2026/participant';
       await other.goto('http://127.0.0.1:4181/'+address);await other.locator('[data-ye-action="start"]').click();
       if(mode==='public')check(await other.locator('textarea,input[type="file"]').count()===0,'Public sensing remains introduction only');
-      await other.locator('[data-ye-step="03"]').click();
-      check(await other.locator('[data-ye-dimension]').count()===6&&await other.locator('[data-ye-host-dimension]').count()===0,mode+' keeps its existing personal wheel and record slots');
+      if(mode==='participant'){await other.locator('[data-ye-action="next"]').click();await other.locator('[data-ye-action="next"]').click();check(await other.locator('[data-ye-participant-dimension]').count()===6,'Participant keeps six independent custom dimensions');}
+      else{await other.locator('[data-ye-step="03"]').click();check(await other.locator('[data-ye-dimension]').count()===6&&await other.locator('[data-ye-host-dimension]').count()===0,'Public keeps its existing personal wheel and record slots');}
     }
   } finally { await context.close(); }
   check(requests.every(r=>r.method==='GET'&&!r.url.includes('/api/')),'Host revision uses static resources without private API requests');

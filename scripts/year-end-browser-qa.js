@@ -80,10 +80,10 @@ async page => {
   await page.context().setOffline(false);await page.locator('[data-ye-action="close-dialog"]').click();
   await page.goto('http://127.0.0.1:4181/#/workshop/year-end-2026/participant');await page.locator('[data-ye-root]').waitFor();
   if(await page.locator('[data-ye-action="start"]').count())await page.locator('[data-ye-action="start"]').click();
-  await step('02');check((await page.locator('[data-ye-memo="season-spring"]').inputValue())==='','Participant draft is isolated from public draft');
+  await page.locator('[data-ye-action="next"]').click();await page.locator('[data-yp-step="02"]').waitFor();await save();check((await page.locator('[data-ye-memo="season-spring"]').inputValue())==='','Participant draft is isolated from public draft');
   check(await page.locator('[data-ye-action="gallery"],[data-ye-action="draw"]').count()===0,'Participant does not expose online cards');
   await page.locator('[data-ye-memo="season-spring"]').fill('线下独立记录');await save();
-  await page.locator('[data-ye-action="collection"]').click();await page.locator('[data-ye-record="paper"]').waitFor();check(await page.locator('[data-ye-import="paper"]').count()===2,'Workshop collection accepts full paper-journal photos');
+  await page.locator('[data-ye-action="settings"]').click();await page.locator('[data-ye-action="collection"]').click();await page.locator('.yp-collection').waitFor();check(await page.locator('[data-yp-section]').count()===6&&await page.locator('[data-ye-import]').count()===12,'Workshop collection groups photos by six main sections');
   await page.goto('http://127.0.0.1:4181/#/workshop/year-end-2026/host');await page.locator('[data-ye-root]').waitFor();
   if(await page.locator('[data-ye-action="start"]').count())await page.locator('[data-ye-action="start"]').click();
   await page.setViewportSize({width:1440,height:1000});await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-host-menu] [data-ye-step="imagine-first"]').click();

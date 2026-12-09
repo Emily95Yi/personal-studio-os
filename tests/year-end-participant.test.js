@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newDraft, migrateDraft, record } from '../site/year-end-store.js';
+import { participantSections, participantSteps } from '../site/year-end-participant-config.js';
+import { participantJournalData, participantLegacyRecords, removeParticipantPhoto } from '../site/year-end-participant-model.js';
+import { stepView, shell, collectionView, journalData } from '../site/year-end-view.js';
+import { dimensions, availableSteps } from '../site/year-end-config.js';
+const rec=(memo='',photoIds=[])=>({memo,photoIds});
+const legacy=records=>({key:'legacy',mode:'participant',schemaVersion:1,currentStepId:'07',started:true,records,selectedCards:{},drawnCards:{},composition:[],extra:{keep:'原样'}});
+
+test('fresh participant has six blank optional dimension names, six memo pages and one collection page',()=>{
+ const draft=newDraft('participant');assert.equal(draft.participantMemoVersion,2);assert.deepEqual(draft.participantDimensionNames,Array(6).fill(''));assert.deepEqual(participantSteps.map(s=>s.id),['01','02','03','04','05','06','collection']);
+ assert.deepEqual(participantSections.map(s=>s.fields.length),[3,4,7,3,1,1]);assert.equal(availableSteps('public').at(-1).id,'07');
+ for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.equal((html.match(/<textarea/g)||[]).length,section.fields.length);assert.doesNotMatch(page,/ye-sidebar|data-ye-step=|<details|<svg|<canvas|type="file"|任选提问|重构场景|图像重组/);}
+});
+test('old fixed dimensions and original Unicode records migrate additively and idempotently',()=>{
+ const source=legacy(Object.fromEntries(dimensions.map((d,i)=>['wheel-'+d.id,rec('旧维度 '+i+'\n日本語 😀\n')])));source.records['wheel-body'].name='原来的自定义名称';const original=structuredClone(source);
+ const migrated=migrateDraft(source,'participant');assert.deepEqual(source,original);assert.equal(migrated.currentStepId,'collection');assert.deepEqual(migrated.participantDimensionNames,['原来的自定义名称',...dimensions.slice(1).map(d=>d.title)]);assert.deepEqual(migrated.extra,source.extra);
+ for(const d of dimensions)assert.equal(migrated.records['wheel-'+d.id].memo,source.records['wheel-'+d.id].memo);
+ assert.deepEqual(migrateDraft(migrated,'participant'),migrated);assert.throws(()=>migrateDraft({...migrated,participantMemoVersion:99},'participant'),/较新版本/);
+});
+test('legacy photos aggregate by main section without dropping overflow or original references',()=>{
+ const source=legacy({'season-spring':rec('春',['s1','s2']), 'season-summer':rec('夏',['s3']), 'seasons-overall':rec('补充',['s4']), 'wheel-body':rec('维度',['w1']), 'wheel-overall':rec('', ['w2','w3']), 'paper':rec('纸本',['paper']), 'arrival':rec('诗歌卡',['poem'])});
+ const migrated=migrateDraft(source,'participant');assert.deepEqual(migrated.records['participant-photos-02'].photoIds,['s1','s2','s3','s4']);assert.deepEqual(migrated.records['participant-photos-03'].photoIds,['w1','w2','w3']);assert.deepEqual(migrated.records['season-spring'].photoIds,['s1','s2']);assert.deepEqual(migrated.records['participant-photos-06'].photoIds,['paper']);
+ const html=collectionView(migrated);assert.match(html,/保留了旧版的4张照片/);assert.doesNotMatch(html,/data-ye-import="participant-photos-02"/);assert.equal((html.match(/data-yp-section=/g)||[]).length,6);
+ const exported=participantJournalData(migrated);for(const id of ['s1','s2','s3','s4','w1','w2','w3','paper','poem'])assert.equal(exported.records.flatMap(r=>r.photoIds).filter(p=>p===id).length,1);
+});
+test('old poem, closing and unrecognized content remain editable history and exportable',()=>{
+ const migrated=migrateDraft(legacy({arrival:rec('入场诗句'),closing:rec('最后的感受'),paper:rec('整页补充'),unknown:rec('不丢失的未知记录')}),'participant');
+ const history=participantLegacyRecords(migrated,'01');assert.deepEqual(history.map(r=>r.memo),['入场诗句','最后的感受']);const data=journalData(migrated);for(const text of ['入场诗句','最后的感受','整页补充','不丢失的未知记录'])assert.ok(data.records.some(record=>record.memo===text));
+ assert.ok(!participantSteps.some(step=>step.id==='07'));assert.match(collectionView(migrated),/保留的旧记录/);
+});
+test('old separated writing and future text merge with original headings and line breaks once',()=>{
+ const migrated=migrateDraft(legacy({writing:rec('原始\n正文\n'),'writing-0':{...rec('第一段\n\n结束'),title:'发生了什么'},'writing-1':rec('另一段'),'future-one':rec('未来原文')}),'participant');
+ assert.ok(migrated.records.writing.memo.startsWith('原始\n正文\n\n\n发生了什么\n第一段\n\n结束'));assert.equal(migrated.records['writing-0'].memo,'第一段\n\n结束');assert.ok(migrated.records.future.memo.includes('未来原文'));assert.deepEqual(migrateDraft(migrated,'participant'),migrated);
+ assert.equal(participantJournalData(migrated).records.filter(record=>record.memo.includes('第一段')).length,1);
+});
+test('collection and active pages read the same Memo and dimension-name fields without trimming',()=>{
+ const draft=newDraft('participant');record(draft,'season-spring').memo='春天\n\n保留最后空行\n';draft.participantDimensionNames[0]='可以清空的名称';record(draft,'wheel-body').memo='多张实体图卡的记录';
+ draft.currentStepId='02';assert.ok(stepView(draft,'participant',{}).includes('春天\n\n保留最后空行\n'));assert.ok(collectionView(draft).includes('春天\n\n保留最后空行\n'));
+ draft.participantDimensionNames[0]='';record(draft,'season-spring').memo='整理页的修改\n';draft.currentStepId='03';assert.match(stepView(draft,'participant',{}),/value="" placeholder="探索维度 1"/);assert.equal(participantJournalData(draft).sections[2].records[0].name,'');assert.equal(participantJournalData(draft).sections[1].records[0].memo,'整理页的修改\n');
+});
+test('deleting a migrated photo clears its old references without resurrecting it or deleting a shared blob',()=>{
+ const draft=migrateDraft(legacy({'season-spring':rec('', ['shared','spring']),writing:rec('', ['shared'])}),'participant');
+ assert.equal(removeParticipantPhoto(draft,'participant-photos-02','shared'),false);assert.deepEqual(draft.records['season-spring'].photoIds,['spring']);assert.deepEqual(migrateDraft(draft,'participant').records['participant-photos-02'].photoIds,['spring']);
+ assert.equal(removeParticipantPhoto(draft,'participant-photos-05','shared'),true);
+});
+test('fresh six-section export preserves blank names, all Memos, photos and stored old composition',()=>{
+ const draft=newDraft('participant');for(const section of participantSections){for(const field of section.fields)record(draft,field.slot).memo=field.slot+'\n完整原文';record(draft,section.photoSlot).photoIds=[section.id+'a',section.id+'b'];}
+ draft.participantDimensionNames[2]='日本語の名前😀';draft.composition=[{cardId:'reflection-01',x:.2,y:.4,rotation:8,scale:.3,zIndex:1}];const data=participantJournalData(draft);assert.equal(data.sections.length,6);assert.equal(data.records.filter(r=>r.memo).length,19);assert.equal(data.records.flatMap(r=>r.photoIds).length,12);assert.equal(data.sections[2].records[0].name,'');assert.equal(data.sections[2].records[2].title,'日本語の名前😀');assert.deepEqual(data.composition,draft.composition);
+});
