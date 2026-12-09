@@ -34,23 +34,28 @@ export function hostShell(draft, content) {
 }
 export function hostPage(draft) {
   const step=hostSteps.find(s=>s.id===draft.currentStepId) ?? hostSteps[0];
-  const subtitle=step.kind==='writing' ? step.instructions : step.intro;
-  let body='';
+  const subtitle=step.kind==='imagine' ? '' : step.kind==='writing' ? step.instructions : step.intro;
+  let body='',art='',footer='';
   if(step.kind==='arrival') body=`<section class="ye-screen-section ye-screen-arrival">${instructions(step.instructions)}<aside class="ye-screen-side-art">${leafArt()}</aside></section>`;
   if(step.kind==='relax') body=`<section class="ye-screen-section">${instructions(step.guidance)}</section><section class="ye-screen-section">${share(step.sharing)}</section>`;
   if(step.kind==='seasons') {
     const season=steps.find(s=>s.id==='02');
-    body=`<div class="ye-screen-illustrated ye-screen-seasons-layout"><div class="ye-screen-section"><p class="ye-screen-operation">${esc(step.instructions)}</p><div class="ye-screen-rule"></div>${prompt(season.prompt)}${questions(season.optional,'ye-screen-season-questions',true)}</div><aside class="ye-screen-side-art">${hostIllustration('seasons')}</aside></div>`;
+    body=`<section class="ye-screen-section"><p class="ye-screen-operation">${esc(step.instructions)}</p><div class="ye-screen-rule"></div>${questions(season.optional,'ye-screen-season-questions',true)}</section>`;
+    art=`<aside class="ye-screen-side-art">${hostIllustration('seasons')}</aside>`;
   }
   if(step.kind==='wheel') {
     const wheel=steps.find(s=>s.id==='03');
-    body=`<div class="ye-screen-wheel-top"><section class="ye-screen-section"><h2>摆放图卡</h2>${instructions(step.instructions)}</section><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames)}</div></div><section class="ye-screen-section ye-screen-wheel-reflection"><h2>停下来看看</h2>${prompt(wheel.prompt)}${questions(wheel.optional,'ye-screen-wheel-questions',true)}${share(step.sharing,step.shareTime)}</section>`;
+    body=`<section class="ye-screen-section ye-screen-wheel-placement"><h2>摆放图卡</h2>${instructions(step.instructions)}</section>`;
+    footer=`<section class="ye-screen-section ye-screen-wheel-reflection"><h2>停下来看看</h2>${questions(wheel.optional,'ye-screen-wheel-questions',true)}${share(step.sharing,step.shareTime)}</section>`;
+    art=`<aside class="ye-screen-side-art ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames)}</aside>`;
   }
   if(step.kind==='imagine') {
     const part=step.part;
-    body=`<div class="ye-screen-illustrated ye-screen-imagine-layout"><div class="ye-screen-imagine"><section class="ye-screen-section"><p class="ye-screen-operation">${esc(part.instructions)} <span class="ye-screen-purpose">${esc(part.purpose)}</span></p>${prompt(part.prompt)}${questions(part.optional)}</section></div><aside class="ye-screen-side-art">${hostIllustration('cards')}</aside></div>`;
+    body=`<section class="ye-screen-section ye-screen-imagine"><div class="ye-screen-action-lines">${part.instructions.map(line=>`<p>${esc(line)}</p>`).join('')}</div>${prompt(part.prompt)}${questions(part.optional)}</section>`;
+    art=`<aside class="ye-screen-side-art">${hostIllustration('cards')}</aside>`;
   }
-  if(step.kind==='writing') body=`<div class="ye-screen-writing-layout"><div class="ye-screen-writing-area"><p class="ye-screen-writing-start">${esc(step.prompt)}</p><div class="ye-screen-writing-groups">${writingGroups.map(group=>`<section class="ye-screen-writing-topic"><h2>${esc(group.title)}</h2>${questions(group.optional)}</section>`).join('')}</div></div><aside class="ye-screen-side-art">${hostIllustration('envelope')}</aside></div>`;
+  if(step.kind==='writing') body=`<div class="ye-screen-writing-layout"><div class="ye-screen-writing-area"><p class="ye-screen-writing-start">${esc(step.prompt)}</p><div class="ye-screen-writing-groups">${writingGroups.map((group,i)=>`<section class="ye-screen-writing-topic ye-screen-question-tone-${i}"><h2>${esc(group.title)}</h2>${questions(group.optional)}</section>`).join('')}</div></div></div>`;
   if(step.kind==='future' || step.kind==='closing') body=`<section class="ye-screen-section ye-screen-final">${prompt(step.prompt)}${step.optional ? questions(step.optional) : ''}</section>`;
-  return `<article class="ye-screen-page ye-screen-page-${step.kind}" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1><p class="ye-screen-subtitle">${esc(subtitle)}</p></header><div class="ye-screen-body">${body}</div></article>`;
+  const copy=`<header class="ye-screen-heading"><h1>${esc(step.title)}</h1>${subtitle ? `<p class="ye-screen-subtitle">${esc(subtitle)}</p>` : ''}</header><div class="ye-screen-body">${body}</div>`;
+  return `<article class="ye-screen-page ye-screen-page-${step.kind}${art ? ' ye-screen-page-with-art' : ''}" data-ye-host-page="${step.id}">${art ? `<div class="ye-screen-copy">${copy}</div>${art}` : copy}${footer}</article>`;
 }

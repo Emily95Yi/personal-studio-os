@@ -48,8 +48,8 @@ export const steps = [
 ];
 // Screen copy has its own sequence; participant/public records and their slot IDs stay unchanged.
 const hostImageExploration = { title: '图像里的新可能', parts: [
-    { title: '先在熟悉的图像里停留', instructions: '选择刚才让你印象深刻的1–2张图卡，放在面前，展开描述你看见的场景。', purpose: '先让已有的经历、感受与联想，有被看见和说出来的空间。', prompt: '如果走进这张图卡，它会是一个怎样的场景？你在哪里？正在发生什么？', optional: compositionStages[0].optional },
-    { title: '让一个新的元素进入', instructions: '再从桌上随机抽取一张图卡。先观察画面，再尝试把它放进刚才的场景；如果还想继续探索，可以再抽一张。', purpose: '随机图像邀请我们暂时离开惯常的思路，留意新的联系、不同的感受与可能性。它不代表答案，也没有固定牌义。', prompt: compositionStages[1].prompt, optional: [
+    { title: '先在熟悉的图像里停留', instructions: ['选择刚才让你印象深刻的1–2张图卡，放在面前。', '展开描述你看见的场景，让经历、感受与联想被看见。'], prompt: '如果走进这张图卡，它会是一个怎样的场景？你在哪里？正在发生什么？', optional: compositionStages[0].optional },
+    { title: '让一个新的元素进入', instructions: ['再从桌上随机抽取一张图卡，先观察，再把它放进刚才的场景。', '想继续探索时，可以再抽一张，留意新的联系、感受与可能性。', '图卡没有固定牌义，也不代表答案。'], prompt: compositionStages[1].prompt, optional: [
       '两张卡之间产生了怎样的联系？',
       '你想靠近它、远离它，还是与它保持现在的距离？',
       '此刻的感受与刚才有什么不同？',
@@ -71,7 +71,7 @@ export const hostSteps = [
     '轻轻环顾四周，看看身边的人、光线、颜色与空间，观察今天的现场。',
   ], sharing: '接下来，请大家轮流说出一件刚才注意到的物品。' },
   { id: '03', number: '03.1', title: '四季回忆', kind: 'seasons', intro: '从四季里的生活片段出发，打捞这一年想留下的记忆。',
-    instructions: '回看2026年的生活片段，为四个季节各选一张图卡，记录你想留下的片段、关键词或感受。' },
+    instructions: '为四个季节各选一张图卡，记录你想留下的生活片段、关键词或感受。' },
   { id: '03-wheel', number: '03.2', title: '生命之轮', kind: 'wheel', intro: '让图卡在不同的位置，带你看见这一年生活的不同侧面。',
     instructions: [
       '为生命之轮的六个位置命名，维度由你自己决定，也可以留白。',
