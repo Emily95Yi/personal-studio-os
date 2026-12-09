@@ -44,7 +44,7 @@ test('Host V2 has seven sections, seven wheel stages, three story stages and one
     assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal)"|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);
     assert.match(html,/七个体验环节/);
   }
-  d.currentStepId='welcome';for(const text of ['昵称','诗歌卡','树叶便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
+  d.currentStepId='welcome';for(const text of ['昵称','诗歌卡','喜欢的便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
   assert.deepEqual(availableSteps('participant').map(s=>s.id),['00','01','02','03','04','05','06','07']);
 });
 test('Host wheel leaves six dimensions blank and distinguishes classification, supplement, sharing and reflection',()=>{
