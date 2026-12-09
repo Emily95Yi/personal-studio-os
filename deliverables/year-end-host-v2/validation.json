@@ -1,0 +1,241 @@
+{
+  "verifiedAt": "2026-12-09T07:57:42.026209+00:00",
+  "preview": "http://127.0.0.1:4181/#/workshop/year-end-2026/host",
+  "nodeTests": {
+    "passed": 119,
+    "failed": 0
+  },
+  "hostLayout": {
+    "pages": 19,
+    "viewports": [
+      [
+        1920,
+        1080
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1366,
+        768
+      ],
+      [
+        1024,
+        768
+      ]
+    ],
+    "checked": 96,
+    "includesAllFiveWritingTopics": true,
+    "stableWritingGeometry": true,
+    "problems": []
+  },
+  "hostInteractions": {
+    "passed": 56,
+    "errors": [],
+    "covers": [
+      "seven wheel stages",
+      "one/two/four abstract story card roles",
+      "35-second default and 5-second idle",
+      "autoplay wrapping",
+      "manual topic selection with full dwell after idle",
+      "manual pause unaffected by idle or clicks",
+      "disable autoplay",
+      "previous/next host controls",
+      "tiny jitter filtering",
+      "meaningful movement holds",
+      "leaving cancels player",
+      "keyboard topic selection",
+      "full-screen notes protection",
+      "normal slide wheel fades"
+    ]
+  },
+  "offline": {
+    "checks": [
+      "All five writing Topics restore offline",
+      "Selected writing Topic restores offline",
+      "Autoplay settings restore offline",
+      "New player module runs offline",
+      "Custom host dimension restores offline",
+      "New title and poster images and nickname instruction restore offline",
+      "Public sensing remains introduction only",
+      "public keeps its existing personal wheel and record slots",
+      "participant keeps its existing personal wheel and record slots",
+      "Host revision uses static resources without private API requests"
+    ],
+    "requests": 18
+  },
+  "experienceRegression": {
+    "checks": [
+      "Public sensing has no personal record controls",
+      "Mobile sensing has no horizontal overflow",
+      "Season gallery shares the 36-card deck",
+      "Mobile seasons and photos has no horizontal overflow",
+      "Season position and memo restore on reload",
+      "Photo persists in IndexedDB",
+      "Independent season memo persists",
+      "Wheel start card is inherited by composition",
+      "Composition transforms work under production CSP",
+      "Composition geometry restores on reload",
+      "Mobile composition has no horizontal overflow",
+      "Journal preview preserves long text",
+      "Public journal has no workshop-only module",
+      "Mobile journal has no horizontal overflow",
+      "Complete PDF can be generated and downloaded after offline reload",
+      "Participant draft is isolated from public draft",
+      "Participant does not expose online cards",
+      "Workshop collection accepts full paper-journal photos",
+      "Host never renders personal memo or photo inputs",
+      "Host keyboard switches sections without hiding questions",
+      "Host displays locally generated participant QR",
+      "Experience sends no private APIs, posts or personal content",
+      "Memo never appears in network requests",
+      "No uncaught browser errors"
+    ],
+    "errors": [],
+    "requestCount": 150
+  },
+  "finalVisual": {
+    "screenshots": 28,
+    "diagramChecks": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "scrollHeight": 1080,
+        "cards": [
+          {
+            "w": 138,
+            "sw": 138,
+            "h": 190,
+            "sh": 190
+          },
+          {
+            "w": 138,
+            "sw": 138,
+            "h": 190,
+            "sh": 190
+          },
+          {
+            "w": 138,
+            "sw": 138,
+            "h": 190,
+            "sh": 190
+          },
+          {
+            "w": 138,
+            "sw": 138,
+            "h": 190,
+            "sh": 190
+          }
+        ],
+        "outside": []
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "scrollHeight": 720,
+        "cards": [
+          {
+            "w": 94,
+            "sw": 94,
+            "h": 130,
+            "sh": 130
+          },
+          {
+            "w": 94,
+            "sw": 94,
+            "h": 130,
+            "sh": 130
+          },
+          {
+            "w": 94,
+            "sw": 94,
+            "h": 130,
+            "sh": 130
+          },
+          {
+            "w": 94,
+            "sw": 94,
+            "h": 130,
+            "sh": 130
+          }
+        ],
+        "outside": []
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "scrollHeight": 768,
+        "cards": [
+          {
+            "w": 100,
+            "sw": 100,
+            "h": 138,
+            "sh": 138
+          },
+          {
+            "w": 100,
+            "sw": 100,
+            "h": 138,
+            "sh": 138
+          },
+          {
+            "w": 100,
+            "sw": 100,
+            "h": 138,
+            "sh": 138
+          },
+          {
+            "w": 100,
+            "sw": 100,
+            "h": 138,
+            "sh": 138
+          }
+        ],
+        "outside": []
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "scrollHeight": 768,
+        "cards": [
+          {
+            "w": 76,
+            "sw": 76,
+            "h": 105,
+            "sh": 105
+          },
+          {
+            "w": 76,
+            "sw": 76,
+            "h": 105,
+            "sh": 105
+          },
+          {
+            "w": 76,
+            "sw": 76,
+            "h": 118,
+            "sh": 118
+          },
+          {
+            "w": 76,
+            "sw": 76,
+            "h": 105,
+            "sh": 105
+          }
+        ],
+        "outside": []
+      }
+    ],
+    "liveReducedMotion": true,
+    "errors": []
+  },
+  "unchanged": [
+    "shared participant/public configuration",
+    "personal storage schema",
+    "photo processing",
+    "PDF export module",
+    "non-Host CSS"
+  ],
+  "deployed": false
+}

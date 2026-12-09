@@ -1,13 +1,19 @@
 import { escapeHtml as esc } from './html.js';
-import { hostSteps, dimensions, seasons, writingGroups } from './year-end-config.js';
+import { hostSteps, dimensions, seasons } from './year-end-config.js';
 import { hostGroups } from './year-end-host-config.js';
+import { normalizeWritingSettings } from './year-end-host-player.js';
 
-export const HOST_LAYOUT_VERSION = 5;
+export const HOST_LAYOUT_VERSION = 6;
 export function restoreHostState(saved = {}) {
   const previous={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-open','04':'imagine-first','04-new':'imagine-new','05':'writing-start','06':'future','07':'poem'};
   const original={'00':'welcome','01':'sense','02':'seasons','03':'wheel-open','04':'imagine-first','05':'writing-start','06':'future','07':'poem'};
-  const id=saved?.hostLayoutVersion>=5 ? saved.currentStepId : (saved?.hostLayoutVersion>=2 ? previous : original)[saved?.currentStepId??'00'];
+  const old=saved?.hostLayoutVersion>=5 ? saved.currentStepId : (saved?.hostLayoutVersion>=2 ? previous : original)[saved?.currentStepId??'00'];
+  const replacements={'wheel-open':'wheel-define','wheel-review':'wheel-reflect','wheel-focus':'wheel-resonate','imagine-compose':'imagine-next','writing-start':'writing','writing-all':'writing'};
+  const topic=/^writing-([0-4])$/.exec(old??'');
+  const id=topic?'writing':replacements[old]??old;
   return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:'0',hostLayoutVersion:HOST_LAYOUT_VERSION,
+    hostWritingTopic:topic?Number(topic[1]):Math.max(0,Math.min(4,Math.trunc(Number(saved?.hostWritingTopic)||0))),
+    hostWritingSettings:normalizeWritingSettings(saved?.hostWritingSettings),
     hostDimensionNames:Array.from({length:6},(_,i)=>typeof saved?.hostDimensionNames?.[i]==='string'?saved.hostDimensionNames[i].slice(0,32):''),
   };
 }
@@ -18,13 +24,19 @@ const section=(label,body)=>`<section class="ye-screen-section"><h2 class="ye-sc
 const share=step=>step.sharing?`<p class="ye-screen-share">${step.shareTime?`<strong>${esc(step.shareTime)}</strong>`:''}${esc(step.sharing)}</p>`:'';
 const current=draft=>hostSteps.find(s=>s.id===draft.currentStepId)??hostSteps[0];
 const qrIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3z"/></g><path fill="currentColor" d="M5 5h2v2H5zM17 5h2v2h-2zM5 17h2v2H5zM12 12h3v3h-3zM18 12h3v2h-3zM16 16h2v2h-2zM12 18h2v3h-2zM18 19h3v2h-3z"/></svg>';
-export function hostCards(count=3) {
-  const poses=count===1?[[120,125,-4]]:count===2?[[35,70,-7],[205,215,5]]:[[30,70,-10],[225,130,7],[125,330,-3]];
-  return `<svg class="ye-screen-card-diagram" viewBox="0 0 500 680" role="img" aria-label="${count}张抽象图卡的组合示意" data-ye-card-count="${count}">${poses.map(([x,y,r],i)=>`<rect x="${x}" y="${y}" width="230" height="310" rx="18" transform="rotate(${r} ${x+115} ${y+155})" fill="${['#e4ebd9','#f2e7ce','#e7e1f0'][i]}" stroke="#d6ddd2" stroke-width="2"/>`).join('')}</svg>`;
+export function hostCards(count=1) {
+  const poses=count===1?[[120,125,-4]]:[[35,70,-7],[205,215,5]];
+  return `<svg class="ye-screen-card-diagram" viewBox="0 0 500 680" role="img" aria-label="${poses.length}张抽象图卡的组合示意" data-ye-card-count="${poses.length}">${poses.map(([x,y,r],i)=>`<rect x="${x}" y="${y}" width="230" height="310" rx="18" transform="rotate(${r} ${x+115} ${y+155})" fill="${['#e4ebd9','#f2e7ce'][i]}" stroke="#d6ddd2" stroke-width="2"/>`).join('')}</svg>`;
 }
+const storyRoles=()=>`<div class="ye-screen-story-roles" role="img" aria-label="原有故事与新图卡上方并列，新的情境与内在品质下方并列" data-ye-card-count="4">${[
+  ['原有故事图卡','故事起点'],['新抽取的图卡','新的联想'],['灵感卡／障碍卡','新的情境'],['天使卡','内在品质'],
+].map(([name,role],i)=>`<div class="ye-screen-story-card ye-tone-${i}" data-ye-card-role="${i}"><strong>${name}</strong><span>${role}</span></div>`).join('')}</div>`;
 const seasonSymbols=()=>`<div class="ye-screen-season-symbols" aria-label="春夏秋冬">${seasons.map((s,i)=>`<span class="ye-tone-${i}">${esc(s.title)}</span>`).join('')}</div>`;
 const breath=()=>'<svg class="ye-screen-breath" viewBox="0 0 400 100" aria-hidden="true"><path d="M15 68C90 68 96 25 172 25s83 43 158 43h55" fill="none" stroke="#b8d0d1" stroke-width="3"/><path d="M15 83c75 0 81-43 157-43s83 43 158 43h55" fill="none" stroke="#e1d9ea" stroke-width="2"/></svg>';
-const writingNav=step=>`<nav class="ye-screen-writing-nav" aria-label="自由选择书写方向">${[{id:'writing-start',label:'共同起点'},...writingGroups.map((g,i)=>({id:'writing-'+i,label:g.title})),{id:'writing-all',label:'全部方向'}].map(s=>`<button type="button" data-ye-step="${s.id}" ${step.id===s.id?'aria-current="page"':''}>${esc(s.label)}</button>`).join('')}</nav>`;
+function writingBody(step,draft) {
+  const active=draft.hostWritingTopic??0;
+  return `<div class="ye-screen-writing-origin"><p class="ye-screen-writing-lead">${esc(step.lead)}</p><p class="ye-screen-writing-guidance">${esc(step.guidance)}</p></div><div class="ye-screen-writing-topics" role="tablist" aria-label="自由选择书写方向">${step.topics.map((g,i)=>`<button type="button" id="ye-writing-tab-${i}" role="tab" class="ye-tone-${i}" data-ye-writing-topic="${i}" aria-controls="ye-writing-panel-${i}" aria-selected="${i===active}" tabindex="${i===active?0:-1}"><span>${String(i+1).padStart(2,'0')}</span>${esc(g.title)}</button>`).join('')}</div><div class="ye-screen-writing-panels">${step.topics.map((g,i)=>`<section id="ye-writing-panel-${i}" role="tabpanel" aria-labelledby="ye-writing-tab-${i}" class="ye-screen-writing-panel ye-tone-${i}${i===active?' is-current':''}" data-ye-writing-panel="${i}" ${i!==active?'inert aria-hidden="true"':''}><h2 class="ye-screen-topic-intro">${esc(g.intro)}</h2>${questions(g.optional,{writing:true})}</section>`).join('')}</div><div class="ye-screen-writing-playback"><div class="ye-screen-writing-progress" aria-hidden="true"><span data-ye-writing-progress></span></div><span data-ye-writing-status>自动轮播</span></div>`;
+}
 export function hostShell(draft,content) {
   const step=current(draft),first=id=>hostSteps.find(s=>s.group===id).id;
   const menu=hostGroups.map(g=>`<div class="ye-screen-menu-group"><strong>${g.id} ${esc(g.title.split('：')[0])}</strong>${hostSteps.filter(s=>s.group===g.id).map((s,i)=>`<button type="button" data-ye-step="${s.id}" ${step.id===s.id?'aria-current="step"':''}><span>${String.fromCharCode(65+i)}</span>${esc(s.stage??g.title.split('：')[0])}</button>`).join('')}</div>`).join('');
@@ -42,25 +54,29 @@ export function hostPage(draft) {
   if(step.kind==='sense')body=`<div class="ye-screen-sense">${breath()}${actions(step.actions)}${share(step)}</div>`;
   if(step.kind==='draw')body=`<div class="ye-screen-two-columns">${section('把感受留在纸上',actions(step.actions))}${section('可以往这里感受',questions(step.optional))}</div>`;
   if(step.kind==='seasons')body=`<div class="ye-screen-two-columns is-seasons">${section('为四季留下片段',seasonSymbols()+actions(step.actions))}${section('可选的探索方向',questions(step.optional,{colored:true}))}</div>`;
-  if(step.kind==='wheel')body=`<div class="ye-screen-illustrated is-wheel"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames)}</div><div>${section('摆放图卡，展开联想',actions(step.actions))}${share(step)}</div></div>`;
-  if(step.kind==='reflection')body=section('整体回看',actions(step.actions))+questions(step.optional,{colored:true});
-  if(step.kind==='focus')body=`<div class="ye-screen-illustrated">${hostCards(1)}${section('留住想停留的画面',actions(step.actions))}</div>`;
+  if(step.kind==='wheel')body=`<div class="ye-screen-illustrated is-wheel"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,step.wheelVariant)}</div><div>${section(step.wheelVariant==='define'?'写下自己的维度':step.wheelVariant==='classify'?'重新归类四季图卡':'为留白带来新的图像',actions(step.actions))}${share(step)}</div></div>`;
+  if(step.kind==='reflection')body=actions(step.actions)+questions(step.optional,{colored:true});
+  if(step.kind==='sharing')body=`<div class="ye-screen-sharing"><div>${section('轮流向大家介绍',actions(step.actions))}<p class="ye-screen-share"><strong>${esc(step.shareTime)}</strong></p></div>${section('一起倾听',questions(step.listening))}</div>`;
+  if(step.kind==='resonance')body=`<div class="ye-screen-resonance">${step.sources.map((s,i)=>`<section class="ye-tone-${i}"><h2>${esc(s.title)}</h2><p>${esc(s.action)}</p></section>`).join('')}</div><div class="ye-screen-resonance-questions">${questions(step.optional)}</div>`;
+  if(step.kind==='wheel-reflection')body=`<p class="ye-screen-reflect-guidance">${esc(step.guidance)}</p><div class="ye-screen-reflect-regions">${step.exploration.map(g=>section(g.title,questions(g.questions,{colored:true}))).join('')}</div>`;
   if(step.kind==='imagine')body=`<div class="ye-screen-illustrated is-imagine">${hostCards(step.cardCount)}<div class="ye-screen-image-copy">${section('让场景慢慢展开',actions(step.actions))}${section('可选的探索方向',questions(step.optional))}</div></div>`;
-  if(step.kind==='writing-start')body=`<div class="ye-screen-writing-start"><p class="ye-screen-writing-lead">${esc(step.lead)}</p><div class="ye-screen-writing-invitation">${step.actions.map(p=>`<p>${esc(p)}</p>`).join('')}</div><p class="ye-screen-writing-guidance">${esc(step.guidance)}</p></div>`;
-  if(step.kind==='writing-topic')body=`<div class="ye-screen-writing-focus ye-tone-${step.tone}"><p class="ye-screen-topic-intro">${esc(step.topicIntro)}</p>${questions(step.optional,{writing:true})}</div>`;
-  if(step.kind==='writing-overview')body=`<p class="ye-screen-lead">${esc(step.lead)}</p><div class="ye-screen-writing-overview">${writingGroups.map((g,i)=>`<button type="button" class="ye-tone-${i}" data-ye-step="writing-${i}"><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p><span>进入这个方向 ↗</span></button>`).join('')}</div>`;
+  if(step.kind==='story-next')body=`<p class="ye-screen-story-context">${esc(step.context)}</p><div class="ye-screen-story-layout">${storyRoles()}${section('带着新的情境与品质',actions(step.actions))}${section('可选的探索方向',questions(step.optional))}</div>`;
+  if(step.kind==='writing')body=writingBody(step,draft);
   if(step.kind==='future')body=`<div class="ye-screen-future-directions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.title)}</h2><p>${esc(d.question)}</p></section>`).join('')}</div><div class="ye-screen-future-action">${step.actions.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
   if(step.kind==='poem')body=`<div class="ye-screen-poem">${actions(step.actions)}</div>`;
   if(step.kind==='journal')body=`${actions(step.actions)}<div class="ye-screen-journal-entry"><button type="button" data-ye-action="qr">${qrIcon}<span>打开参加者二维码</span></button></div>`;
   const writing=step.group==='05';
-  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><p class="ye-screen-form">${esc(step.subtitle)}</p><h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${writing?writingNav(step):''}${step.hint?`<p class="ye-screen-hint">${esc(step.hint)}</p>`:''}</article>`;
+  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><p class="ye-screen-form">${esc(step.subtitle)}</p><h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${step.hint?`<p class="ye-screen-hint">${esc(step.hint)}</p>`:''}</article>`;
 }
-export function hostWheel(names = []) {
+export function hostWheel(names = [],variant='define') {
   const sectors = dimensions.map((d,i)=>{
     const a=(-90+i*60)*Math.PI/180,b=a+Math.PI/3;
-    return `<path d="M200 200L${200+187*Math.cos(a)} ${200+187*Math.sin(a)}A187 187 0 0 1 ${200+187*Math.cos(b)} ${200+187*Math.sin(b)}Z" fill="${d.color}" stroke="#fffdf9" stroke-width="5"/>`;
+    return `<path d="M200 200L${200+187*Math.cos(a)} ${200+187*Math.sin(a)}A187 187 0 0 1 ${200+187*Math.cos(b)} ${200+187*Math.sin(b)}Z" fill="${d.color}" stroke="#fffdf9" stroke-width="6"/>`;
   }).join('');
-  return `<div class="ye-screen-wheel"><svg viewBox="0 0 400 400" aria-hidden="true">${sectors}</svg>${Array.from({length:6},(_,i)=>`<input type="text" data-ye-host-dimension="${i}" value="${esc(names[i] ?? '')}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false">`).join('')}</div>`;
+  const positions=[[218,70,0,-6],[270,70,0,8],[245,267,2,-4],[83,177,4,7]];
+  const waiting=[[320,170,1,5],[133,285,3,-6],[137,69,5,4]];
+  const cards=variant==='define'?'':positions.map(([x,y,zone,r])=>`<rect data-ye-wheel-card="existing" data-zone="${zone}" x="${x}" y="${y}" width="40" height="57" rx="4" transform="rotate(${r} ${x+20} ${y+28})" fill="#fffdf9" stroke="#899f97" stroke-width="1.5"/>`).join('')+(variant==='supplement'?waiting.map(([x,y,zone,r])=>`<rect data-ye-wheel-card="waiting" data-zone="${zone}" x="${x}" y="${y}" width="40" height="57" rx="4" transform="rotate(${r} ${x+20} ${y+28})" fill="none" stroke="#708e85" stroke-width="1.5" stroke-dasharray="5 4"/>`).join(''):'');
+  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'可自由命名的六区域生命之轮':variant==='classify'?'四张四季图卡进入六个区域，同一区域可放入多张':'已有图卡与等待补充图卡的区域'}">${sectors}${cards}</svg>${variant==='define'?Array.from({length:6},(_,i)=>`<input type="text" data-ye-host-dimension="${i}" value="${esc(names[i] ?? '')}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false">`).join(''):''}</div>`;
 }
 
 function welcomePage(step) {
