@@ -88,7 +88,7 @@ PDF 以 3 倍逻辑分辨率在本机绘制，使用设备中文／日文字体�
 
 | 环节 | 排列与插图 |
 |---|---|
-| 01 欢迎与入场 | 欢迎说明在标题下方；诗歌卡、树叶便签、画图与期待的操作为圆点列表 |
+| 01 欢迎与入场 | 左侧使用用户提供的独立手写标题图，欢迎语分三行；右侧海报占正文32%，边缘羽化；无原树叶插图与分割线；四条指示包含在空白卡上写昵称 |
 | 02 平静放松 | 单列依次展示四段引导，分割线后显示物品分享说明 |
 | 03.1 四季回忆 | 删除重复的总提问；左侧五个提问以浅色块按上三下二排列；右侧四季插图放大并跨越标题和正文区域 |
 | 03.2 生命之轮 | 左侧标题与摆卡指引，右侧放大裸圆形；分割线只在文字列内显示；下行保留三个色块问题与分享说明，删除重复总提问；六维可留白 |
@@ -100,6 +100,18 @@ PDF 以 3 倍逻辑分辨率在本机绘制，使用设备中文／日文字体�
 
 四季回忆的内部 stepId 为 `03`，生命之轮为 `03-wheel`。图像探索的两页为 `04` 和 `04-new`，显示编号04.1 / 04.2，悬浮环节菜单中显示各自的小标题。原有04偏好仍进入第一部分，新增页可正常保存当前位置。`hostSteps` 管理文案，`site/year-end-host.js` 管理布局与内嵌SVG插图。插图参考用户提供的纸质手帐，用本地矢量图形呈现。当前 `hostLayoutVersion: 4`，保留旧版页面偏好与自定义维度名称；个人草稿和其他模式的数据结构不变。
 
-左侧偏下的悬浮标签为「环节」，鼠标移入展开、移开关闭，浮层向上展开并限制高度。向下滚轮淡出当前内容、淡入下一环节，向上返回，两页图像探索也依次切换。滚轮惯性尾段不会连续跨越多个环节；弹窗、维度输入框与菜单内的滚动不触发环节切换。较短视口中的长内容先正常滚动，读到底部后下一次手势再切换，避免跳过文字。菜单或键盘选择可覆盖尚未完成的滚轮切换。系统减少动态效果开启时直接切换。静态缓存版本为v7。
+左侧偏下的悬浮标签为「环节」，鼠标移入展开、移开关闭，浮层向上展开并限制高度。向下滚轮淡出当前内容、淡入下一环节，向上返回，两页图像探索也依次切换。滚轮惯性尾段不会连续跨越多个环节；弹窗、维度输入框与菜单内的滚动不触发环节切换。较短视口中的长内容先正常滚动，读到底部后下一次手势再切换，避免跳过文字。菜单或键盘选择可覆盖尚未完成的滚轮切换。系统减少动态效果开启时直接切换。静态缓存版本为v8，包含欢迎页的标题图与海报图。
 
-验收：111项Node测试、84项主持人浏览器检查及6项离线/模式兼容检查通过。九页均在1440×900、1280×720、1920×1080下完整显示并垂直居中。05完整显示全部17题，字体分别约18.7px、16.5px、23px。实际进入1920×1080全屏模式验证五个修改页面，完成11项检查：四季和生命之轮插图区宽480px，叠卡插图区宽420px，插图可跨越标题高度，分割线不会穿过插图。图像探索页正文约24.5px（1440宽）至30px（1920宽）。验证了五个书写色块、两页图像探索的分行与左对齐、淡出淡入、滚轮惯性保护、短视口长文先滚动、末尾不循环、减少动态效果、离线恢复及其他体验模式兼容。脚本为 `scripts/year-end-host-qa.js` 与 `scripts/year-end-host-offline-qa.js`，需使用独立localhost会话。截图在 `deliverables/year-end-host-v6/`，含实际全屏模式截图。
+验收：111项Node测试、91项主持人浏览器检查、7项离线/模式兼容检查通过。九页均在1440×900、1280×720、1920×1080下完整显示并垂直居中。05完整显示全部17题，字体分别约18.7px、16.5px、23px。欢迎页另完成7项尺寸与实际全屏检查：三个尺寸下右侧海报占32%，欢迎语恰好三行，四条指示全部可见；标题与海报断网后仍可正常解码。验证了其余插图、五个书写色块、图像探索的分行与左对齐、滚轮淡入淡出与惯性保护、短视口长文先滚动、末尾不循环、减少动态效果和其他体验模式兼容。脚本为 `scripts/year-end-host-qa.js` 与 `scripts/year-end-host-offline-qa.js`，需使用独立localhost会话。最新欢迎页截图在 `deliverables/year-end-welcome-v7/`；其他环节的参考截图保留在 `deliverables/year-end-host-v6/`。
+
+### 欢迎页海报素材与处理提示词
+
+- 标题图：`site/year-end-welcome-title.png`。原样复制用户提供的 `/Users/zhangyi/Downloads/一期一会内观之路/03_海报/2026-下/留一点时间给自己 (2).png`，保留手写笔触；在页面中以SVG视窗 `20 460 1050 640` 显示标题区域，白色纸面以multiply融入背景，没有重新生成文字。
+- 海报图：`site/year-end-welcome-poster.png`。使用内置 **imagegen** 编辑工具（非CLI），以用户提供的 `留一点时间给自己v1.png` 为编辑目标，仅移除重复的大标题。输出1086×1448，保留活动信息、品牌标记与原海报图像。
+- 羽化由CSS双向渐变遮罩完成，随海报比例缩放。原始附件不修改。
+
+内置imagegen最终使用的提示词：
+
+```text
+Use case: precise-object-edit. Edit target: the supplied event poster, not a new illustration. Primary request: remove ONLY the oversized two-line blue brush-letter headline reading “留一点时间 / 给自己” across the upper left and middle. Seamlessly fill that vacated area with the same very pale paper and faint collage background that already surrounds it. Preserve the entire rest of the poster as closely as possible: both top-right logos, all top-right event details (12.26 13:15–16:45, 2000日元/人, 人数上限7人, @月画廊), the smaller “图卡DEEPTALK / 自由书写 / 自我对话”, the small 年末梳理 cloud, the original hand-drawn blue seated person, cup, window, journal, pen, and all photo/image-card collages. Keep their existing positions, proportions, colors and line textures. Keep the original portrait aspect ratio. Do not add, replace, reword or move other text or elements. Do not make a new headline. Do not add a frame or shadow. The removed headline is being placed separately elsewhere on a webpage, so this poster needs that main headline completely absent. Opaque light background; feathering will be implemented separately with CSS.
+```

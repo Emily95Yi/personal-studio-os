@@ -12,6 +12,9 @@ async page => {
     check(await page.locator('.ye-screen-writing-topic li').count()===17,'Updated host module and all writing questions restore offline');
     await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="03-wheel"]').click();
     check(await page.locator('[data-ye-host-dimension="0"]').inputValue()==='自己的节奏','Custom host dimension restores offline');
+    await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-step="01"]').click();
+    const images=await page.evaluate(async()=>{const sources=['./year-end-welcome-title.png','./year-end-welcome-poster.png'];return Promise.all(sources.map(async src=>{const image=new Image();image.src=src;await image.decode();return image.naturalWidth>0;}));});
+    check(images.every(Boolean)&&((await page.locator('main').innerText()).includes('在空白卡上写下自己的昵称')),'New title and poster images and nickname instruction restore offline');
   } finally { await page.context().setOffline(false); }
   const context=await page.context().browser().newContext({viewport:{width:390,height:844}}),other=await context.newPage();
   try {

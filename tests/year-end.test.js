@@ -42,7 +42,7 @@ test('host sequence merges arrival, adds relaxation, and renders complete sectio
     const html=shell(d,'host',stepView(d,'host',{}),{});
     assert.doesNotMatch(html,/<ol|ye-screen-panel|<textarea|type="file"|data-ye-action="(export|draw|next|previous|reveal)"|主持人投屏|主持人备用追问|ye-bottom-nav/);
   }
-  d.currentStepId='01';const arrival=stepView(d,'host',{});assert.match(arrival,/树叶便签/);assert.match(arrival,/诗歌卡/);assert.match(arrival,/白板/);
+  d.currentStepId='01';const arrival=stepView(d,'host',{});assert.match(arrival,/树叶便签/);assert.match(arrival,/诗歌卡/);assert.match(arrival,/白板/);assert.match(arrival,/在空白卡上写下自己的昵称/);assert.match(arrival,/year-end-welcome-title.png/);assert.match(arrival,/year-end-welcome-poster.png/);assert.doesNotMatch(arrival,/ye-screen-leaves/);
   d.currentStepId='02';const calm=stepView(d,'host',{});assert.match(calm,/深呼吸/);assert.match(calm,/轮流说出一件/);
   d.currentStepId='03';const review=stepView(d,'host',{});
   assert.ok(review.indexOf('为四个季节各选一张')<review.indexOf(steps.find(s=>s.id==='02').optional[0]));

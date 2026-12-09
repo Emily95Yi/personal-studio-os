@@ -19,9 +19,6 @@ export function hostIllustration(kind) {
   if(kind==='cards') return '<svg data-ye-illustration="cards" viewBox="0 0 460 620" role="img" aria-label="纸质手帐的三张图卡叠放插图"><rect x="22" y="20" width="215" height="255" rx="30" transform="rotate(-5 130 145)" fill="#edf4e9"/><rect x="124" y="190" width="215" height="255" rx="30" transform="rotate(4 230 320)" fill="#faf5e5"/><rect x="224" y="353" width="215" height="245" rx="30" transform="rotate(-4 330 475)" fill="#f1edf8"/></svg>';
   return '<svg data-ye-illustration="envelope" viewBox="0 0 360 330" fill="none" role="img" aria-label="写给自己的信封线条插图"><g stroke="#b6d3e2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M47 142 182 38 307 142 315 284 55 300Z"/><path d="m70 156-5-49 217-25 15 94"/><path d="m47 142 135 85 125-85M55 300l118-104q10-8 21-1l121 89"/></g></svg>';
 }
-function leafArt() {
-  return '<svg class="ye-screen-leaves" viewBox="0 0 340 330" fill="none" aria-hidden="true"><path d="M61 186C-5 70 100 33 145 20c28 72 23 137-61 172" fill="#eaf1e5"/><path d="m48 95 37 110m-26-75 25 9m-12 27 20-22" stroke="#b0bca3"/><path d="M160 255c-33-103 49-173 111-181 32 96 17 163-83 192" fill="#f4eace"/><path d="m243 130-73 152m55-116-26 12m1 44 31-9" stroke="#c6b982"/><path d="M224 302c-17-79 32-111 86-123 20 70 2 110-64 131" fill="#eee5f4"/><path d="m284 215-53 109m38-77-21 7" stroke="#bcb0cc"/></svg>';
-}
 export function hostWheel(names = []) {
   const sectors = dimensions.map((d,i)=>{
     const a=(-90+i*60)*Math.PI/180,b=a+Math.PI/3;
@@ -36,7 +33,10 @@ export function hostPage(draft) {
   const step=hostSteps.find(s=>s.id===draft.currentStepId) ?? hostSteps[0];
   const subtitle=step.kind==='imagine' ? '' : step.kind==='writing' ? step.instructions : step.intro;
   let body='',art='',footer='';
-  if(step.kind==='arrival') body=`<section class="ye-screen-section ye-screen-arrival">${instructions(step.instructions)}<aside class="ye-screen-side-art">${leafArt()}</aside></section>`;
+  if(step.kind==='arrival') {
+    body=`<section class="ye-screen-section ye-screen-arrival">${instructions(step.instructions)}</section>`;
+    art='<aside class="ye-screen-side-art ye-screen-welcome-poster"><img src="./year-end-welcome-poster.png" alt="留一点时间给自己活动海报，蓝色手绘人物、手帐与图卡" width="1086" height="1448" decoding="async"></aside>';
+  }
   if(step.kind==='relax') body=`<section class="ye-screen-section">${instructions(step.guidance)}</section><section class="ye-screen-section">${share(step.sharing)}</section>`;
   if(step.kind==='seasons') {
     const season=steps.find(s=>s.id==='02');
@@ -56,6 +56,7 @@ export function hostPage(draft) {
   }
   if(step.kind==='writing') body=`<div class="ye-screen-writing-layout"><div class="ye-screen-writing-area"><p class="ye-screen-writing-start">${esc(step.prompt)}</p><div class="ye-screen-writing-groups">${writingGroups.map((group,i)=>`<section class="ye-screen-writing-topic ye-screen-question-tone-${i}"><h2>${esc(group.title)}</h2>${questions(group.optional)}</section>`).join('')}</div></div></div>`;
   if(step.kind==='future' || step.kind==='closing') body=`<section class="ye-screen-section ye-screen-final">${prompt(step.prompt)}${step.optional ? questions(step.optional) : ''}</section>`;
-  const copy=`<header class="ye-screen-heading"><h1>${esc(step.title)}</h1>${subtitle ? `<p class="ye-screen-subtitle">${esc(subtitle)}</p>` : ''}</header><div class="ye-screen-body">${body}</div>`;
+  const title=step.kind==='arrival' ? `<h1 class="ye-screen-welcome-title" aria-label="${esc(step.title)}"><svg viewBox="20 460 1050 640" aria-hidden="true" focusable="false"><image href="./year-end-welcome-title.png" width="1086" height="1448"/></svg></h1>` : `<h1>${esc(step.title)}</h1>`;
+  const copy=`<header class="ye-screen-heading">${title}${subtitle ? `<p class="ye-screen-subtitle">${esc(subtitle)}</p>` : ''}</header><div class="ye-screen-body">${body}</div>`;
   return `<article class="ye-screen-page ye-screen-page-${step.kind}${art ? ' ye-screen-page-with-art' : ''}" data-ye-host-page="${step.id}">${art ? `<div class="ye-screen-copy">${copy}</div>${art}` : copy}${footer}</article>`;
 }

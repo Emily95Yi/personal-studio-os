@@ -12,6 +12,14 @@ async page => {
   await page.reload();await page.locator('[data-ye-host-page]').waitFor();await page.setViewportSize({width:1440,height:900});
   await select('01');
   check((await body()).includes('树叶便签')&&(await body()).includes('诗歌卡')&&(await body()).includes('白板'),'Merged welcome and arrival instructions are preserved');
+  check((await body()).includes('在空白卡上写下自己的昵称'),'Arrival asks participants to write their nickname on a blank card');
+  check(await page.locator('.ye-screen-instructions li').count()===4&&await page.locator('.ye-screen-leaves,.ye-screen-rule').count()===0,'Four arrival instructions replace the old illustration and rule');
+  check(await page.locator('.ye-screen-heading').evaluate(el=>getComputedStyle(el).borderBottomWidth)==='0px','Welcome heading has no divider');
+  check(await page.locator('.ye-screen-welcome-title image').count()===1,'Welcome uses the supplied handwritten title image');
+  const poster=await page.locator('.ye-screen-welcome-poster').boundingBox(),welcome=await page.locator('.ye-screen-page').boundingBox();
+  check(poster.width/welcome.width>.3&&poster.width/welcome.width<.35,'Poster occupies about one third of the welcome page');
+  check(await page.locator('.ye-screen-welcome-poster').evaluate(el=>getComputedStyle(el).maskImage.includes('linear-gradient')),'Welcome poster has feathered edges');
+  check(await page.locator('.ye-screen-subtitle').evaluate(el=>el.innerText.split('\n').length)===3,'Welcome subtitle is split into three lines');
   check(await page.locator('main ol,main .ye-screen-panel').count()===0,'Arrival uses bullets and open sections');
   check(await page.locator('[data-ye-action="next"],[data-ye-action="previous"],[data-ye-action="reveal"]').count()===0,'No paging buttons or hidden prompt controls');
   check((await page.locator('[data-ye-host-menu] summary').innerText())==='环节','Floating label says 环节');
@@ -21,12 +29,12 @@ async page => {
   await page.mouse.move(700,70);check(!await page.locator('[data-ye-host-menu]').evaluate(el=>el.open),'Moving away hides the menu');
   check(await page.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=44,'Main heading is larger');
   check(await page.locator('.ye-screen-subtitle').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=22,'Subtitle is larger');
-  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v6-welcome.png',fullPage:true});
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v7-welcome.png',fullPage:true});
   await select('02');
   const calm=await page.locator('.ye-screen-page-relax .ye-screen-instructions li').evaluateAll(nodes=>nodes.map(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y})));
   check(calm.length===4&&calm.every((r,i)=>r.x===calm[0].x&&(!i||r.y>calm[i-1].y)),'Relaxation is a single vertical sequence');
   check((await body()).includes('轮流说出一件'),'Object-sharing instruction is preserved');
-  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v6-relax.png',fullPage:true});
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v7-relax.png',fullPage:true});
   await select('03');
   const review=await body();check(review.indexOf('为四个季节各选一张')<review.indexOf('如果要向一个很久没见的朋友'),'Season instructions precede questions');
   const rows=await page.locator('.ye-screen-season-questions>li').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
@@ -37,7 +45,7 @@ async page => {
   const seasonHeading=await page.locator('.ye-screen-heading').boundingBox();
   check(seasonHeading.x+seasonHeading.width<seasonArt.x&&seasonArt.y<seasonHeading.y+seasonHeading.height,'Season illustration spans the heading divider without being cut');
   check(await page.locator('.ye-screen-season-questions>li').evaluateAll(nodes=>nodes.length===5&&nodes.every(el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)')),'Five long season questions have colored backgrounds');
-  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v6-seasons.png',fullPage:true});
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v7-seasons.png',fullPage:true});
   await select('03-wheel');
   const top=await page.locator('.ye-screen-copy').boundingBox(),reflection=await page.locator('.ye-screen-wheel-reflection').boundingBox(),circle=await page.locator('.ye-screen-wheel').boundingBox(),wheelHeading=await page.locator('.ye-screen-heading').boundingBox();
   check(reflection.y>=top.y+top.height&&reflection.width>top.width,'Wheel reflection occupies the full second row');
@@ -47,7 +55,7 @@ async page => {
   check(await page.locator('.ye-screen-wheel-visual').evaluate(el=>getComputedStyle(el).backgroundColor)==='rgba(0, 0, 0, 0)','Wheel visual has no colored panel background');
   check((await body()).includes('随机抽取2–4张')&&(await body()).includes('每人3分钟'),'Wheel action and sharing requirements remain intact');
   check(await page.locator('.ye-screen-wheel-questions>li').evaluateAll(nodes=>nodes.length===3&&nodes.every(el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)')),'Three lower wheel questions have colored backgrounds');
-  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v6-wheel.png',fullPage:true});
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v7-wheel.png',fullPage:true});
   await page.locator('[data-ye-host-dimension="0"]').fill('自己的节奏');await page.reload();await page.locator('[data-ye-host-dimension="0"]').waitFor();
   check(await page.locator('[data-ye-host-dimension="0"]').inputValue()==='自己的节奏','Custom dimension survives reload');
   for(const [id,other] of [['04','再从桌上随机抽取一张'],['04-new','选择刚才让你印象深刻的1–2张']]) {
@@ -62,7 +70,7 @@ async page => {
     const cards=await page.locator('[data-ye-illustration="cards"]').boundingBox(),heading=await page.locator('.ye-screen-heading').boundingBox();
     check(cards.x>part.x+part.width&&cards.y<heading.y+heading.height&&heading.x+heading.width<cards.x,`${id} card illustration spans the title and body without a divider across it`);
     if(id==='04-new')check((await body()).includes('不代表答案')&&(await body()).includes('没有固定牌义'),'Purpose of random drawing remains visible');
-    await page.waitForTimeout(250);await page.screenshot({path:`output/playwright/year-end-host-v6-imagine-${id}.png`,fullPage:true});
+    await page.waitForTimeout(250);await page.screenshot({path:`output/playwright/year-end-host-v7-imagine-${id}.png`,fullPage:true});
   }
   await select('05');
   check(await page.locator('.ye-screen-writing-topic').count()===5&&await page.locator('.ye-screen-writing-topic li').count()===17,'All five topics and seventeen questions remain visible');
@@ -76,13 +84,13 @@ async page => {
       centerDifference:Math.abs((()=>{const a=document.querySelector('.ye-screen-writing-area').getBoundingClientRect(),l=document.querySelector('.ye-screen-writing-layout').getBoundingClientRect();return a.y+a.height/2-l.y-l.height/2;})()),
       fontSize:getComputedStyle(document.querySelector('.ye-screen-writing-topic ul')).fontSize}));
     metrics.push(result);await page.evaluate(value=>document.documentElement.dataset.hostQAMetrics=JSON.stringify(value),metrics);
-    await page.waitForTimeout(250);await page.screenshot({path:`output/playwright/year-end-host-v6-writing-${size.width}.png`,fullPage:true});
+    await page.waitForTimeout(250);await page.screenshot({path:`output/playwright/year-end-host-v7-writing-${size.width}.png`,fullPage:true});
     check(result.scrollHeight<=size.height&&result.scrollWidth<=size.width&&result.questions,`All writing questions fit ${size.width}×${size.height}`);
     check(result.centerDifference<2,`Writing question area is vertically centered at ${size.width}px`);
   }
   await page.setViewportSize({width:1440,height:900});await select('07');
   check(await page.locator('.ye-screen-body>section').count()===1&&await page.locator('.ye-screen-final').evaluate(el=>getComputedStyle(el).backgroundColor)==='rgba(0, 0, 0, 0)','Single closing question has one open section without a color block');
-  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v6-closing.png',fullPage:true});
+  await page.waitForTimeout(250);await page.screenshot({path:'output/playwright/year-end-host-v7-closing.png',fullPage:true});
   for(const size of [{width:1440,height:900},{width:1280,height:720},{width:1920,height:1080}]) {
    await page.setViewportSize(size);
    for(const id of ['01','02','03','03-wheel','04','04-new','05','06','07']) {
