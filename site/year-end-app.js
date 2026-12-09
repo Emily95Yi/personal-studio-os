@@ -1,5 +1,6 @@
 import { participantSections, participantPhotoLimit } from './year-end-participant-config.js';
 import { removeParticipantPhoto } from './year-end-participant-model.js';
+import { createParticipantNavigation } from './year-end-participant-navigation.js';
 import { createWritingPlayer } from './year-end-host-player.js';
 import { restoreHostState, HOST_LAYOUT_VERSION, hostNotes, hostMoveTarget } from './year-end-host.js';
 import { eventConfig, seasons, dimensions, deck, steps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
@@ -16,6 +17,7 @@ if(mode==='participant'){const participantCSS=document.createElement('link');par
 let queue = Promise.resolve(), pending = 0, failed = false, busy = false, loadingError = null;
 const dirtyPhotos = new Map(), deletedPhotos = new Set();
 const state = { view: 'step', season: 'spring', dimension: 'body', wheelStage: 0, scene: 0, selectedComposition: 0 };
+const participantNavigation=mode==='participant'?createParticipantNavigation({app,enabled:()=>!!draft?.started&&state.view==='step'&&!busy,target:delta=>{const ids=availableSteps('participant').map(step=>step.id),index=ids.indexOf(draft?.currentStepId);return index>=0?ids[index+delta]??null:null;},navigate:id=>navigate(id),revision:()=>navigationRevision,onError:error=>toast(readableError(error),true)}):null;
 let editingPhoto, gallerySlot, gallerySelection, lastPdfUrl, toastTimer, drag;
 let navigationRevision = 0, hostTransitioning = false, hostWheelTotal = 0, lastHostWheelAt = 0, hostWheelNeedsRest = false;
 let offlineMessage = '可提前准备离线资源';
@@ -109,11 +111,16 @@ function syncParticipantViewport(){
   if(app.contains(focused)&&focused.matches('textarea,input:not([type="file"])'))requestAnimationFrame(()=>focused.scrollIntoView({block:'nearest'}));
 }
 window.visualViewport?.addEventListener('resize',syncParticipantViewport);
-app.addEventListener('focusin',event=>{if(mode==='participant'&&event.target.matches('textarea,input:not([type="file"])')){app.classList.add('yp-editing');syncParticipantViewport();}});
-app.addEventListener('focusout',()=>{if(mode==='participant')setTimeout(()=>{if(!app.contains(document.activeElement)||!document.activeElement.matches('textarea,input:not([type="file"])'))app.classList.remove('yp-editing');},0);});
+app.addEventListener('focusin',event=>{if(mode==='participant'&&event.target.matches('textarea,input:not([type="file"])')){app.classList.add('yp-editing');syncParticipantViewport();updateSaveStatus();}});
+app.addEventListener('focusout',()=>{if(mode==='participant')setTimeout(()=>{if(!app.contains(document.activeElement)||!document.activeElement.matches('textarea,input:not([type="file"])'))app.classList.remove('yp-editing');updateSaveStatus();},0);});
 function updateSaveStatus() {
-  const el = app.querySelector('[data-ye-save]');
-  if (el) { el.textContent = pending ? '保存中…' : failed ? '保存失败，请重试' : '已保存在本机'; el.dataset.state = failed ? 'error' : pending ? 'saving' : 'saved'; }
+  const editing=mode==='participant'&&app.contains(document.activeElement)&&document.activeElement.matches('textarea,input:not([type="file"])');
+  for(const el of app.querySelectorAll('[data-ye-save]')){
+    el.dataset.state=failed?'error':pending?'saving':'saved';
+    if(mode==='participant'){el.dataset.display=failed?'error':editing?'editing':pending?'saving':'saved';el.querySelector('[data-yp-status-text]').textContent=failed?'保存失败':editing?'输入中':pending?'保存中':'已保存';}
+    else el.textContent=pending?'保存中…':failed?'保存失败，请重试':'已保存在本机';
+  }
+  if(mode==='participant'){const retry=app.querySelector('.yp-retry');if(retry)retry.hidden=!failed;}
 }
 function persist() {
   if (mode === 'host') {
@@ -168,6 +175,7 @@ function move(delta) {
   }
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
   if(mode==='participant'&&index===0&&delta<0){draft.started=false;void persist();render();window.scrollTo(0,0);return;}
+  if(mode==='participant')return participantNavigation.move(delta);
   if (index+delta >= 0 && index+delta < all.length) navigate(all[index+delta].id);
 }
 async function moveHostWithFade(delta) {
@@ -281,7 +289,7 @@ async function importFiles(files, slot) {
         record(draft,slot).photoIds.push(photo.photoId); await updatePhotoUrl(photo); await persist();
       } catch(e) { errors.push(file.name + '：' + readableError(e)); }
     }
-  } finally { busy = false; render(); if (errors.length) toast(errors.join('；'),true); else if (failed) toast('照片保存失败，请在设置中重试。',true); }
+  } finally { busy = false; render(); if (errors.length) toast(errors.join('；'),true); else if (failed) toast(mode==='participant'?'照片保存失败，请点击页底“重试保存”。':'照片保存失败，请在设置中重试。',true); }
 }
 async function showQr() {
   await loadScript('./year-end-qrcode.js', 'qrcode');
@@ -345,7 +353,7 @@ async function action(name, el) {
   if (name === 'retry') { await persist(); const result=app.querySelector('[data-ye-retry-result]'); if(result)result.textContent=failed?'保存失败，请重试。':'已保存在本机'; return; }
   if (name === 'clear-all') {
     if (busy || pending) { toast('正在保存或处理照片，请稍后再清除。'); return; }
-    if (!confirm('清除当前活动、当前模式的全部本机记录？Memo、照片、图卡和构图都将被删除。其他模式和已导出的 PDF 不受影响。')) return;
+    if (!confirm(mode==='participant'?'清除这份年度手帐在此设备上的全部记录？文字和照片会被删除，已经保存的 PDF 不受影响。':'清除当前活动、当前模式的全部本机记录？Memo、照片、图卡和构图都将被删除。其他模式和已导出的 PDF 不受影响。')) return;
     await clearDraft(mode); photos.clear(); displayUrls.clear(); dirtyPhotos.clear(); deletedPhotos.clear();
     if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl); lastPdfUrl=null; delete globalThis.__yearEndPdf; editingPhoto=null;
     draft=newDraft(mode); failed=false; state.view='step'; render(); toast('本次体验记录已清除。'); return;
@@ -444,7 +452,7 @@ app.addEventListener('pointerover',e=>{ const menu=e.target.closest('[data-ye-ho
 app.addEventListener('pointerout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && e.pointerType==='mouse' && !menu.contains(e.relatedTarget)){menu.open=false;} });
 app.addEventListener('focusout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && !menu.contains(e.relatedTarget)){menu.open=false;} });
 app.addEventListener('close',e=>{if(e.target.matches('[data-ye-dialog]')&&isHostWriting())hostWritingPlayer.setBlocked('dialog',false);},true);
-window.addEventListener('pagehide',()=>hostWritingPlayer?.destroy());
+window.addEventListener('pagehide',event=>{hostWritingPlayer?.destroy();if(!event.persisted)participantNavigation?.destroy();});
 app.addEventListener('input',e=>{
   const el=e.target;
   if(mode==='host' && el.matches('[data-ye-host-dimension]')) { draft.hostDimensionNames[Number(el.dataset.yeHostDimension)]=el.value; void persist(); return; }

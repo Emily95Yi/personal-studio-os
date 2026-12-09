@@ -4,6 +4,8 @@ import { newDraft, migrateDraft, record } from '../site/year-end-store.js';
 import { participantSections, participantSteps } from '../site/year-end-participant-config.js';
 import { participantJournalData, participantLegacyRecords, removeParticipantPhoto } from '../site/year-end-participant-model.js';
 import { stepView, shell, collectionView, journalData } from '../site/year-end-view.js';
+import { participantGestureAtEdge } from '../site/year-end-participant-navigation.js';
+import { hostGroups } from '../site/year-end-host-config.js';
 import { dimensions, availableSteps } from '../site/year-end-config.js';
 const rec=(memo='',photoIds=[])=>({memo,photoIds});
 const legacy=records=>({key:'legacy',mode:'participant',schemaVersion:1,currentStepId:'07',started:true,records,selectedCards:{},drawnCards:{},composition:[],extra:{keep:'原样'}});
@@ -11,7 +13,7 @@ const legacy=records=>({key:'legacy',mode:'participant',schemaVersion:1,currentS
 test('fresh participant has six blank optional dimension names, six memo pages and one collection page',()=>{
  const draft=newDraft('participant');assert.equal(draft.participantMemoVersion,2);assert.deepEqual(draft.participantDimensionNames,Array(6).fill(''));assert.deepEqual(participantSteps.map(s=>s.id),['01','02','03','04','05','06','collection']);
  assert.deepEqual(participantSections.map(s=>s.fields.length),[3,4,7,3,1,1]);assert.equal(availableSteps('public').at(-1).id,'07');
- for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.equal((html.match(/<textarea/g)||[]).length,section.fields.length);assert.doesNotMatch(page,/ye-sidebar|data-ye-step=|<details|<svg|<canvas|type="file"|任选提问|重构场景|图像重组/);}
+ for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.equal((html.match(/<textarea/g)||[]).length,section.fields.length);assert.doesNotMatch(page,/ye-sidebar|data-ye-step=|<details|<canvas|任选提问|重构场景|图像重组/);}
 });
 test('old fixed dimensions and original Unicode records migrate additively and idempotently',()=>{
  const source=legacy(Object.fromEntries(dimensions.map((d,i)=>['wheel-'+d.id,rec('旧维度 '+i+'\n日本語 😀\n')])));source.records['wheel-body'].name='原来的自定义名称';const original=structuredClone(source);
@@ -38,7 +40,7 @@ test('old separated writing and future text merge with original headings and lin
 test('collection and active pages read the same Memo and dimension-name fields without trimming',()=>{
  const draft=newDraft('participant');record(draft,'season-spring').memo='春天\n\n保留最后空行\n';draft.participantDimensionNames[0]='可以清空的名称';record(draft,'wheel-body').memo='多张实体图卡的记录';
  draft.currentStepId='02';assert.ok(stepView(draft,'participant',{}).includes('春天\n\n保留最后空行\n'));assert.ok(collectionView(draft).includes('春天\n\n保留最后空行\n'));
- draft.participantDimensionNames[0]='';record(draft,'season-spring').memo='整理页的修改\n';draft.currentStepId='03';assert.match(stepView(draft,'participant',{}),/value="" placeholder="探索维度 1"/);assert.equal(participantJournalData(draft).sections[2].records[0].name,'');assert.equal(participantJournalData(draft).sections[1].records[0].memo,'整理页的修改\n');
+ draft.participantDimensionNames[0]='';record(draft,'season-spring').memo='整理页的修改\n';draft.currentStepId='03';assert.match(stepView(draft,'participant',{}),/value="" placeholder=""/);assert.equal(participantJournalData(draft).sections[2].records[0].name,'');assert.equal(participantJournalData(draft).sections[1].records[0].memo,'整理页的修改\n');
 });
 test('deleting a migrated photo clears its old references without resurrecting it or deleting a shared blob',()=>{
  const draft=migrateDraft(legacy({'season-spring':rec('', ['shared','spring']),writing:rec('', ['shared'])}),'participant');
@@ -48,4 +50,17 @@ test('deleting a migrated photo clears its old references without resurrecting i
 test('fresh six-section export preserves blank names, all Memos, photos and stored old composition',()=>{
  const draft=newDraft('participant');for(const section of participantSections){for(const field of section.fields)record(draft,field.slot).memo=field.slot+'\n完整原文';record(draft,section.photoSlot).photoIds=[section.id+'a',section.id+'b'];}
  draft.participantDimensionNames[2]='日本語の名前😀';draft.composition=[{cardId:'reflection-01',x:.2,y:.4,rotation:8,scale:.3,zIndex:1}];const data=participantJournalData(draft);assert.equal(data.sections.length,6);assert.equal(data.records.filter(r=>r.memo).length,19);assert.equal(data.records.flatMap(r=>r.photoIds).length,12);assert.equal(data.sections[2].records[0].name,'');assert.equal(data.sections[2].records[2].title,'日本語の名前😀');assert.deepEqual(data.composition,draft.composition);
+});
+
+test('participant uses Host titles, quiet accents and local photo actions without a settings directory',()=>{
+ const draft=newDraft('participant');draft.started=true;
+ for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.ok(page.includes(hostGroups.find(group=>group.id===section.id).title));assert.match(page,new RegExp('yp-tone-'+section.id));assert.doesNotMatch(page,/data-ye-action="settings"|data-ye-action="clear-all"|ye-step-number/);assert.equal((html.match(/data-ye-import=/g)||[]).length,2);assert.ok(html.indexOf('yp-step-photos')>html.lastIndexOf('</textarea>'));}
+ draft.currentStepId='collection';const html=collectionView(draft),page=shell(draft,'participant',html,{view:'step'});assert.match(page,/yp-brand-title">整理我的年度手帐/);assert.match(page,/清除所有数据/);assert.equal((page.match(/data-ye-action="clear-all"/g)||[]).length,1);assert.doesNotMatch(html,/<label[^>]*>自由书写<|<label[^>]*>新年期待</);assert.equal((html.match(/yp-photo-add-compact/g)||[]).length,6);assert.equal((html.match(/yp-dimension-example/g)||[]).length,6);
+});
+test('participant swipe boundaries preserve normal long-page scrolling in both directions',()=>{
+ assert.equal(participantGestureAtEdge(1,{top:0,height:1500,viewport:667}),false);
+ assert.equal(participantGestureAtEdge(-1,{top:500,height:1500,viewport:667}),false);
+ assert.equal(participantGestureAtEdge(1,{top:833,height:1500,viewport:667}),true);
+ assert.equal(participantGestureAtEdge(-1,{top:0,height:1500,viewport:667}),true);
+ assert.equal(participantGestureAtEdge(1,{top:0,height:667,viewport:667}),true);
 });

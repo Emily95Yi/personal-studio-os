@@ -2,8 +2,8 @@
   "date": "2026-12-09",
   "environment": "Isolated localhost Chrome profiles; synthetic text and images only",
   "nodeTests": {
-    "tests": 129,
-    "passed": 129,
+    "tests": 131,
+    "passed": 131,
     "failed": 0
   },
   "mobileLayout": {
@@ -17,7 +17,7 @@
         "height": 667,
         "scrollWidth": 375,
         "scrollHeight": 667,
-        "headerBottom": 121.375,
+        "headerBottom": 116.109375,
         "footer": 578,
         "inputs": [
           {
@@ -53,9 +53,9 @@
         "width": 375,
         "height": 667,
         "scrollWidth": 375,
-        "scrollHeight": 674,
-        "headerBottom": 121.375,
-        "footer": 585.375,
+        "scrollHeight": 717,
+        "headerBottom": 116.109375,
+        "footer": 628.109375,
         "inputs": [
           {
             "font": "16px",
@@ -98,9 +98,9 @@
         "width": 375,
         "height": 667,
         "scrollWidth": 375,
-        "scrollHeight": 1055,
-        "headerBottom": 121.375,
-        "footer": 966.375,
+        "scrollHeight": 1248,
+        "headerBottom": 116.109375,
+        "footer": 1159.109375,
         "inputs": [
           {
             "font": "16px",
@@ -216,7 +216,7 @@
         "height": 667,
         "scrollWidth": 375,
         "scrollHeight": 667,
-        "headerBottom": 121.375,
+        "headerBottom": 116.109375,
         "footer": 578,
         "inputs": [
           {
@@ -253,7 +253,7 @@
         "height": 667,
         "scrollWidth": 375,
         "scrollHeight": 667,
-        "headerBottom": 121.375,
+        "headerBottom": 116.109375,
         "footer": 578,
         "inputs": [
           {
@@ -274,7 +274,7 @@
         "height": 667,
         "scrollWidth": 375,
         "scrollHeight": 667,
-        "headerBottom": 121.375,
+        "headerBottom": 116.109375,
         "footer": 578,
         "inputs": [
           {
@@ -294,9 +294,9 @@
         "width": 375,
         "height": 667,
         "scrollWidth": 375,
-        "scrollHeight": 3559,
-        "headerBottom": 121.375,
-        "footer": 3470.375,
+        "scrollHeight": 3469,
+        "headerBottom": 80,
+        "footer": 3337.6875,
         "inputs": [
           {
             "font": "16px",
@@ -508,7 +508,7 @@
         "height": 844,
         "scrollWidth": 390,
         "scrollHeight": 844,
-        "headerBottom": 122.609375,
+        "headerBottom": 117.34375,
         "footer": 755,
         "inputs": [
           {
@@ -545,7 +545,7 @@
         "height": 844,
         "scrollWidth": 390,
         "scrollHeight": 844,
-        "headerBottom": 122.609375,
+        "headerBottom": 117.34375,
         "footer": 755,
         "inputs": [
           {
@@ -589,9 +589,9 @@
         "width": 390,
         "height": 844,
         "scrollWidth": 390,
-        "scrollHeight": 1057,
-        "headerBottom": 122.609375,
-        "footer": 967.609375,
+        "scrollHeight": 1249,
+        "headerBottom": 117.34375,
+        "footer": 1160.34375,
         "inputs": [
           {
             "font": "16px",
@@ -707,7 +707,7 @@
         "height": 844,
         "scrollWidth": 390,
         "scrollHeight": 844,
-        "headerBottom": 122.609375,
+        "headerBottom": 117.34375,
         "footer": 755,
         "inputs": [
           {
@@ -744,7 +744,7 @@
         "height": 844,
         "scrollWidth": 390,
         "scrollHeight": 844,
-        "headerBottom": 122.609375,
+        "headerBottom": 117.34375,
         "footer": 755,
         "inputs": [
           {
@@ -765,7 +765,7 @@
         "height": 844,
         "scrollWidth": 390,
         "scrollHeight": 844,
-        "headerBottom": 122.609375,
+        "headerBottom": 117.34375,
         "footer": 755,
         "inputs": [
           {
@@ -785,9 +785,9 @@
         "width": 390,
         "height": 844,
         "scrollWidth": 390,
-        "scrollHeight": 3561,
-        "headerBottom": 122.609375,
-        "footer": 3471.609375,
+        "scrollHeight": 3469,
+        "headerBottom": 80,
+        "footer": 3337.6875,
         "inputs": [
           {
             "font": "16px",
@@ -999,7 +999,7 @@
         "height": 852,
         "scrollWidth": 393,
         "scrollHeight": 852,
-        "headerBottom": 122.84375,
+        "headerBottom": 117.578125,
         "footer": 763,
         "inputs": [
           {
@@ -1036,7 +1036,7 @@
         "height": 852,
         "scrollWidth": 393,
         "scrollHeight": 852,
-        "headerBottom": 122.84375,
+        "headerBottom": 117.578125,
         "footer": 763,
         "inputs": [
           {
@@ -1080,9 +1080,9 @@
         "width": 393,
         "height": 852,
         "scrollWidth": 393,
-        "scrollHeight": 1057,
-        "headerBottom": 122.84375,
-        "footer": 967.84375,
+        "scrollHeight": 1250,
+        "headerBottom": 117.578125,
+        "footer": 1160.578125,
         "inputs": [
           {
             "font": "16px",
@@ -1198,7 +1198,7 @@
         "height": 852,
         "scrollWidth": 393,
         "scrollHeight": 852,
-        "headerBottom": 122.84375,
+        "headerBottom": 117.578125,
         "footer": 763,
         "inputs": [
           {
@@ -1235,7 +1235,7 @@
         "height": 852,
         "scrollWidth": 393,
         "scrollHeight": 852,
-        "headerBottom": 122.84375,
+        "headerBottom": 117.578125,
         "footer": 763,
         "inputs": [
           {
@@ -1256,7 +1256,7 @@
         "height": 852,
         "scrollWidth": 393,
         "scrollHeight": 852,
-        "headerBottom": 122.84375,
+        "headerBottom": 117.578125,
         "footer": 763,
         "inputs": [
           {
@@ -1276,9 +1276,9 @@
         "width": 393,
         "height": 852,
         "scrollWidth": 393,
-        "scrollHeight": 3561,
-        "headerBottom": 122.84375,
-        "footer": 3471.84375,
+        "scrollHeight": 3469,
+        "headerBottom": 80,
+        "footer": 3337.6875,
         "inputs": [
           {
             "font": "16px",
@@ -1490,7 +1490,7 @@
         "height": 932,
         "scrollWidth": 430,
         "scrollHeight": 932,
-        "headerBottom": 129.921875,
+        "headerBottom": 124.65625,
         "footer": 843,
         "inputs": [
           {
@@ -1527,7 +1527,7 @@
         "height": 932,
         "scrollWidth": 430,
         "scrollHeight": 932,
-        "headerBottom": 129.921875,
+        "headerBottom": 124.65625,
         "footer": 843,
         "inputs": [
           {
@@ -1571,9 +1571,9 @@
         "width": 430,
         "height": 932,
         "scrollWidth": 430,
-        "scrollHeight": 1064,
-        "headerBottom": 129.921875,
-        "footer": 974.921875,
+        "scrollHeight": 1257,
+        "headerBottom": 124.65625,
+        "footer": 1167.65625,
         "inputs": [
           {
             "font": "16px",
@@ -1689,7 +1689,7 @@
         "height": 932,
         "scrollWidth": 430,
         "scrollHeight": 932,
-        "headerBottom": 129.921875,
+        "headerBottom": 124.65625,
         "footer": 843,
         "inputs": [
           {
@@ -1726,7 +1726,7 @@
         "height": 932,
         "scrollWidth": 430,
         "scrollHeight": 932,
-        "headerBottom": 129.921875,
+        "headerBottom": 124.65625,
         "footer": 843,
         "inputs": [
           {
@@ -1747,7 +1747,7 @@
         "height": 932,
         "scrollWidth": 430,
         "scrollHeight": 932,
-        "headerBottom": 129.921875,
+        "headerBottom": 124.65625,
         "footer": 843,
         "inputs": [
           {
@@ -1767,9 +1767,9 @@
         "width": 430,
         "height": 932,
         "scrollWidth": 430,
-        "scrollHeight": 3568,
-        "headerBottom": 129.921875,
-        "footer": 3478.921875,
+        "scrollHeight": 3469,
+        "headerBottom": 80,
+        "footer": 3337.6875,
         "inputs": [
           {
             "font": "16px",
@@ -1979,7 +1979,7 @@
   },
   "browserFunctional": {
     "checks": [
-      "Memo pages have no directory, collapsible guidance or photo upload",
+      "Memo pages have no directory or collapsible guidance",
       "All four season Memos are open on one page",
       "Fresh custom dimension names are blank",
       "Six dimensions and one reflection share one page",
@@ -2031,9 +2031,9 @@
       "No uncaught browser errors"
     ],
     "errors": [],
-    "requestCount": 121,
+    "requestCount": 127,
     "pdf": {
-      "bytes": 4127511,
+      "bytes": 4127512,
       "pages": [
         {
           "width": 1190.5511811023623,
@@ -2157,13 +2157,9 @@
     "errors": []
   },
   "scopeComparison": {
-    "publicPages": 7,
     "hostPages": 20,
-    "checks": [
-      "All Host and public step configurations, page HTML and shells match original modules",
-      "Both original welcome views match",
-      "Public journal data and preview match"
-    ]
+    "publicPages": 7,
+    "matched": true
   },
   "pdfVisualReview": {
     "renderedPages": 13,
@@ -2184,5 +2180,45 @@
     "Native keyboard, selection, background and restore behavior",
     "System file sharing, download/save confirmation",
     "Storage quota and browser data eviction on real devices"
-  ]
+  ],
+  "revision": "Participant navigation and photo-entry V2",
+  "gestureAndInterface": {
+    "checks": [
+      "Activity has no ellipsis menu or clear-data control",
+      "Host title appears without a section number",
+      "Section title uses a visible color strip",
+      "Focused Memo displays icon and typing state",
+      "Blurred and persisted Memo displays saved state",
+      "Touch swipe fades the current section out",
+      "Upward finger gesture enters exactly the next section",
+      "Neighboring sections have different accent colors",
+      "Reverse touch swipe restores the previous Memo",
+      "Scrolling while editing never changes section",
+      "Wheel inertia advances once per gesture",
+      "Six dimension names have blank values and blank placeholders",
+      "Each blank dimension name has small optional examples",
+      "A swipe within a long page scrolls normally without changing section",
+      "A fresh swipe at the long-page bottom enters the next section",
+      "Free-writing Memo has no repeated small label",
+      "Future Memo has no repeated small label",
+      "Every activity exposes camera and upload entries",
+      "Photo entries use small borderless text with icons",
+      "Activity photo entries obey the shared two-photo limit",
+      "Activity photos appear in the same organizer section",
+      "Organizer title sits beside the logo",
+      "Only the organizer exposes the clear-all-data action",
+      "Organizer photo buttons sit to the right of section titles",
+      "Organizer uses the same full Host titles",
+      "Organizer also omits the duplicated writing labels",
+      "Organizer including header controls fits 375px",
+      "Organizer including header controls fits 390px",
+      "Organizer including header controls fits 393px",
+      "Organizer including header controls fits 430px",
+      "Canceling clear-all preserves photos and records",
+      "Explicit clear-all removes only the isolated participant fixture",
+      "Reduced-motion preference skips the fade while preserving navigation",
+      "No uncaught browser errors"
+    ],
+    "errors": []
+  }
 }

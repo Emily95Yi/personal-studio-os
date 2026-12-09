@@ -7,7 +7,7 @@ async page => {
     await test.evaluate(async name=>{const store=await import('./year-end-store.js'),draft=store.newDraft('participant');draft.started=true;draft.currentStepId='03';draft.participantDimensionNames[0]=name;draft.records['wheel-body']={memo:'长名称也可以自由编辑。',photoIds:[]};await store.saveDraft(draft);},name);
     await test.reload();await test.locator('[data-yp-step="03"]').waitFor();
     if(await test.locator('[data-ye-participant-dimension="0"]').inputValue()!==name)throw new Error('Long name must remain untruncated');
-    await test.locator('[data-ye-action="settings"]').click();await test.locator('[data-ye-action="collection"]').click();await test.locator('.yp-collection').waitFor();
+    for(let i=0;i<4;i++){await test.locator('[data-ye-action="next"]').click();await test.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);}await test.locator('.yp-collection').waitFor();
     await test.locator('[data-ye-action="journal"]').click();await test.locator('.yp-journal').waitFor();
     const layouts=[];
     for(const [width,height] of [[375,667],[390,844],[393,852],[430,932]]){
