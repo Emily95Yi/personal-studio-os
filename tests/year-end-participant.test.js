@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { newDraft, migrateDraft, record } from '../site/year-end-store.js';
 import { participantSections, participantSteps } from '../site/year-end-participant-config.js';
 import { participantJournalData, participantLegacyRecords, removeParticipantPhoto } from '../site/year-end-participant-model.js';
-import { stepView, shell, collectionView, journalData } from '../site/year-end-view.js';
+import { stepView, shell, collectionView, journalData, journalView, welcome } from '../site/year-end-view.js';
 import { participantGestureAtEdge } from '../site/year-end-participant-navigation.js';
 import { hostGroups } from '../site/year-end-host-config.js';
 import { dimensions, availableSteps } from '../site/year-end-config.js';
@@ -55,7 +55,7 @@ test('fresh six-section export preserves blank names, all Memos, photos and stor
 test('participant uses Host titles, quiet accents and local photo actions without a settings directory',()=>{
  const draft=newDraft('participant');draft.started=true;
  for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.ok(page.includes(hostGroups.find(group=>group.id===section.id).title));assert.match(page,new RegExp('yp-tone-'+section.id));assert.doesNotMatch(page,/data-ye-action="settings"|data-ye-action="clear-all"|data-ye-action="previous"|data-ye-action="next"|ye-step-number/);assert.equal((html.match(/data-ye-import=/g)||[]).length,2);assert.ok(html.indexOf('yp-step-photos')>html.lastIndexOf('</textarea>'));}
- draft.currentStepId='collection';const html=collectionView(draft),page=shell(draft,'participant',html,{view:'step'});assert.match(page,/yp-brand-title">整理我的年度手帐/);assert.match(page,/清除所有数据/);assert.equal((page.match(/data-ye-action="clear-all"/g)||[]).length,1);assert.doesNotMatch(page,/data-ye-action="previous"|data-ye-action="next"/);assert.doesNotMatch(html,/<label[^>]*>自由书写<|<label[^>]*>新年期待</);assert.equal((html.match(/yp-photo-add-compact/g)||[]).length,6);assert.equal((html.match(/yp-dimension-example/g)||[]).length,6);
+ draft.currentStepId='collection';const html=collectionView(draft),page=shell(draft,'participant',html,{view:'step'});assert.match(page,/yp-brand-title">整理我的年度手帐/);assert.doesNotMatch(page,/清除所有数据|data-ye-action="offline"|记录仅保存在此设备/);const preview=shell(draft,'participant',journalView(draft),{view:'journal'});assert.match(preview,/我的年度梳理手帐/);assert.equal((preview.match(/data-ye-action="clear-all"/g)||[]).length,1);assert.doesNotMatch(page,/data-ye-action="previous"|data-ye-action="next"/);assert.doesNotMatch(html,/<label[^>]*>自由书写<|<label[^>]*>新年期待</);assert.equal((html.match(/yp-photo-add-compact/g)||[]).length,6);assert.equal((html.match(/class="yp-dimension-example"/g)||[]).length,1);assert.doesNotMatch(html,/<small class="yp-dimension-example"/);
 });
 test('participant swipe boundaries preserve normal long-page scrolling in both directions',()=>{
  assert.equal(participantGestureAtEdge(1,{top:0,height:1500,viewport:667}),false);
@@ -63,4 +63,9 @@ test('participant swipe boundaries preserve normal long-page scrolling in both d
  assert.equal(participantGestureAtEdge(1,{top:833,height:1500,viewport:667}),true);
  assert.equal(participantGestureAtEdge(-1,{top:0,height:1500,viewport:667}),true);
  assert.equal(participantGestureAtEdge(1,{top:0,height:667,viewport:667}),true);
+});
+
+test('participant welcome offers a bottom swipe cue and readable privacy paragraphs without offline controls',()=>{
+ const draft=newDraft('participant'),html=welcome('participant'),page=shell(draft,'participant',html,{view:'step'});
+ assert.match(page,/向下滑动开始/);assert.match(page,/yp-start-cue/);assert.match(page,/data-ye-action="home"/);assert.ok((html.match(/<br>/g)||[]).length>=4);assert.doesNotMatch(page,/打开我的记录|data-ye-action="offline"|记录仅保存在此设备|清除所有数据/);
 });

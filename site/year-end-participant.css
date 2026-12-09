@@ -100,9 +100,74 @@
 #app[data-space="experience"] .yp-photo-add-compact .yp-icon { width:15px; height:15px; }
 .yp-photo-grid:not(:empty)+.yp-photo-add-row { margin-top:8px; }
 #app[data-space="experience"] .yp-shell .yp-quiet { border:0; background:transparent; padding:0; font-size:12px; min-height:32px; }
-.yp-offline { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-top:10px; color:#7a877e; font-size:12px; }
-.yp-welcome .yp-offline { margin-top:20px; }
 .yp-shell { overscroll-behavior-y:contain; }
 html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 .yp-collection-heading h2>span { display:block; }
 .yp-is-collection .yp-bottom-nav { justify-content:flex-end; }
+/* Every activity fits the visible screen; long text scrolls inside its own Memo. */
+#app[data-space="experience"] .yp-shell:is(.yp-is-step,.yp-is-welcome) { height:var(--yp-viewport-height,100svh); min-height:0; overflow:hidden; }
+:is(.yp-is-step,.yp-is-welcome) .yp-header { flex:none; padding-top:calc(8px + env(safe-area-inset-top)); }
+:is(.yp-is-step,.yp-is-welcome) .yp-main { display:flex; flex:1; min-height:0; padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+.yp-footer:not(:has(.yp-bottom-nav)):not(:has(.yp-retry:not([hidden]))) { display:none; }
+.yp-save-line:has(.yp-retry[hidden]) { display:none; }
+.yp-is-step .yp-title { margin:10px 0; }
+.yp-is-step .yp-brand img { width:65px; }
+.yp-is-step .yp-brand { min-height:34px; }
+.yp-is-step .yp-memos { display:flex; flex-direction:column; gap:10px; width:100%; min-height:0; }
+.yp-is-step .yp-field { display:flex; flex-direction:column; flex:1; min-height:0; margin:0; }
+.yp-is-step .yp-field-label { flex:none; margin-bottom:4px; line-height:1.35; }
+#app[data-space="experience"] .yp-shell.yp-is-step textarea { flex:1; height:0; min-height:0; padding:8px 10px; line-height:1.45; overflow:auto; overscroll-behavior:contain; scroll-margin:0; }
+.yp-is-step .yp-step-photos { flex:none; padding:0; }
+.yp-is-step .yp-photos { margin:0; }
+.yp-is-step .yp-photo-grid { gap:8px; }
+.yp-is-step .yp-photo-tile img { height:clamp(36px,7vh,60px); }
+#app[data-space="experience"] .yp-is-step .yp-photo-add-row label { min-height:36px; padding:3px 0; }
+.yp-is-step .yp-memos[data-yp-step="03"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)) auto; gap:8px 10px; }
+.yp-is-step [data-yp-step="03"] :is([data-ye-record="wheel-overall"],.yp-step-photos) { grid-column:1/-1; }
+#app[data-space="experience"] .yp-is-step .yp-dimension-name { flex:none; height:30px; min-height:30px; line-height:1.25; padding:4px 9px; margin-bottom:4px; }
+.yp-dimension-example { margin:0 0 12px!important; font-size:12px; line-height:1.5; }
+.yp-is-step .yp-dimension-example { margin:0 0 8px!important; }
+.yp-welcome { display:flex; flex-direction:column; width:100%; min-height:0; padding:clamp(16px,5vh,52px) 0 0; }
+#app[data-space="experience"] .yp-welcome h1 { font-size:clamp(26px,7vw,32px); margin:0 0 18px; }
+.yp-welcome-intro>p { color:#5e7467; font-size:16px; line-height:1.8; margin-bottom:20px!important; }
+.yp-welcome-notes p { color:#6e7d71; font-size:14px; line-height:1.85; margin-bottom:12px!important; }
+#app[data-space="experience"] .yp-shell .yp-start-cue { align-self:center; display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:auto; margin-bottom:clamp(12px,4vh,40px); padding:10px 24px; border:0; background:transparent; font-size:15px; }
+.yp-start-cue>span:last-child { font-size:23px; line-height:1; }
+@media(min-width:740px),(orientation:landscape) and (max-height:550px) {
+  .yp-is-step .yp-memos[data-yp-step="03"] { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)) auto; }
+}
+@media(max-height:600px) {
+  .yp-is-step .yp-title { margin:6px 0; }
+  .yp-is-step .yp-title h1 { font-size:20px!important; line-height:1.3!important; }
+  .yp-is-step .yp-memos { gap:6px; }
+  #app[data-space="experience"] .yp-is-step textarea { padding:4px 8px; }
+  .yp-is-step .yp-dimension-example { margin-bottom:6px!important; line-height:1.35; }
+  .yp-is-step .yp-memos[data-yp-step="03"] { gap:6px 8px; }
+  #app[data-space="experience"] .yp-is-step .yp-dimension-name { height:27px; min-height:27px; padding:2px 8px; }
+}
+@media(orientation:landscape) and (max-height:550px) {
+  .yp-welcome { display:grid; grid-template-columns:1fr 1.15fr; grid-template-rows:1fr auto; gap:8px 30px; padding-top:10px; }
+  .yp-welcome-notes p { font-size:13px; line-height:1.7; margin-bottom:8px!important; }
+  #app[data-space="experience"] .yp-shell .yp-start-cue { grid-column:1/-1; justify-self:center; margin:0; padding:4px 20px; gap:2px; }
+}
+.yp-is-step .yp-step-photos .yp-photos { display:flex; align-items:center; gap:10px; }
+.yp-is-step .yp-step-photos .yp-photo-grid { flex:1; min-width:0; }
+.yp-is-step .yp-step-photos .yp-photo-add-row { flex:none; margin:0; }
+@media(orientation:landscape) and (max-height:400px) {
+  #app[data-space="experience"] .yp-shell.yp-is-step textarea { padding:2px 6px; line-height:1.25; }
+  .yp-is-step .yp-photo-tile img { height:32px; }
+  #app[data-space="experience"] .yp-is-step .yp-photo-add-row label { min-height:32px; }
+}
+@media(orientation:landscape) and (max-height:550px) {
+  .yp-is-step .yp-memos:is([data-yp-step="01"],[data-yp-step="04"]) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:minmax(0,1fr) auto; }
+  .yp-is-step .yp-memos[data-yp-step="02"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)) auto; }
+  .yp-is-step .yp-memos>.yp-step-photos { grid-column:1/-1; }
+}
+@media(orientation:landscape) and (max-height:400px) {
+  .yp-is-step .yp-title { margin:4px 0; }
+  .yp-is-step .yp-memos[data-yp-step="03"] { gap:4px 8px; }
+  #app[data-space="experience"] .yp-is-step .yp-dimension-name { height:24px; min-height:24px; padding:1px 8px; margin-bottom:2px; }
+}
+/* A focused wheel Memo keeps a useful writing height while a phone keyboard is open. */
+.yp-editing .yp-is-step .yp-main { overflow-y:auto; }
+.yp-editing .yp-is-step [data-yp-step="03"] { min-height:480px; }

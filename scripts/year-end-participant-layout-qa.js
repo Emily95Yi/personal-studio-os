@@ -18,7 +18,7 @@ async page => {
     await page.setViewportSize({width,height});while(await current()!=='01'){await shift(page,-1);}
     for(const id of ['01','02','03','04','05','06','collection']){
       if(id==='collection')await page.locator('.yp-collection').waitFor();else await page.locator(`[data-yp-step="${id}"]`).waitFor();
-      const value=await page.evaluate(measure);results.push({id,failed:value.scrollWidth>width||value.outside.length>0||value.inputs.some(input=>parseFloat(input.font)<16||input.bg!=='rgb(255, 255, 255)'||input.scrollHeight>input.clientHeight+2),...value});
+      const value=await page.evaluate(measure);results.push({id,failed:value.scrollWidth>width||value.outside.length>0||value.inputs.some(input=>parseFloat(input.font)<16||input.bg!=='rgb(255, 255, 255)'),...value});
       await page.screenshot({path:`deliverables/year-end-participant-memo/${width}-${id}.png`,fullPage:true});
       if(id!=='collection'){await shift(page,1);}
     }

@@ -1,12 +1,15 @@
-// Long Memos keep native scrolling. Only a new outward gesture at an edge changes section.
+// Long Memos keep native scrolling. Only a new outward gesture at a page or Memo edge changes section.
 export function participantGestureAtEdge(direction,{top,height,viewport}){
   return direction>0?top+viewport>=height-4:direction<0&&top<=4;
 }
 export function createParticipantNavigation({app,enabled,target,navigate,revision,onError}){
   let transitioning=false,wheelTotal=0,lastWheelAt=0,needsRest=false,touch=null;
   const interactive=element=>element?.closest?.('input,textarea,select,button,a,label,[contenteditable="true"]');
-  const allowed=(event,touchGesture=false)=>enabled()&&app.querySelector('[data-yp-step],.yp-collection')&&!app.querySelector('dialog[open]')&&!(touchGesture?event.target?.closest?.('button,a,label,select,input[type="file"],input[type="range"],[contenteditable="true"]'):interactive(event.target))&&!interactive(document.activeElement);
-  const metrics=()=>{const el=document.scrollingElement??document.documentElement;return {top:el.scrollTop,height:el.scrollHeight,viewport:innerHeight};};
+  const allowed=(event,touchGesture=false)=>{
+    const editor=event.target?.closest?.('textarea');
+    return enabled()&&app.querySelector('[data-yp-step],.yp-collection,.yp-welcome')&&!app.querySelector('dialog[open]')&&!(touchGesture?event.target?.closest?.('button,a,label,select,input[type="file"],input[type="range"],[contenteditable="true"]'):!editor&&interactive(event.target))&&!interactive(document.activeElement);
+  };
+  const metrics=target=>{const editor=target?.closest?.('textarea');if(editor&&editor.scrollHeight>editor.clientHeight+2)return {top:editor.scrollTop,height:editor.scrollHeight,viewport:editor.clientHeight};const el=document.scrollingElement??document.documentElement;return {top:el.scrollTop,height:el.scrollHeight,viewport:innerHeight};};
   async function move(delta){
     const id=target(delta);if(!id||transitioning||!enabled())return;
     transitioning=true;const previousRevision=revision(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,7 +27,7 @@ export function createParticipantNavigation({app,enabled,target,navigate,revisio
   function wheel(event){
     if(!allowed(event)||event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY)return;
     const amount=event.deltaY*(event.deltaMode===1?18:event.deltaMode===2?innerHeight:1),direction=Math.sign(amount),now=performance.now(),rest=now-lastWheelAt;
-    if(!participantGestureAtEdge(direction,metrics())&&!transitioning){lastWheelAt=now;wheelTotal=0;needsRest=true;return;}
+    if(!participantGestureAtEdge(direction,metrics(event.target))&&!transitioning){lastWheelAt=now;wheelTotal=0;needsRest=true;return;}
     if(!target(direction))return;event.preventDefault();lastWheelAt=now;
     if(transitioning)return;
     if(needsRest){if(rest<220)return;needsRest=false;}
@@ -32,7 +35,7 @@ export function createParticipantNavigation({app,enabled,target,navigate,revisio
     wheelTotal+=amount;if(Math.abs(wheelTotal)<72)return;
     wheelTotal=0;needsRest=true;advance(direction);
   }
-  function touchstart(event){touch=allowed(event,true)&&event.touches.length===1&&!transitioning?{x:event.touches[0].clientX,y:event.touches[0].clientY,metrics:metrics(),direction:0}:null;}
+  function touchstart(event){touch=allowed(event,true)&&event.touches.length===1&&!transitioning?{x:event.touches[0].clientX,y:event.touches[0].clientY,metrics:metrics(event.target),direction:0}:null;}
   function touchmove(event){
     if(!touch||event.touches.length!==1||!allowed(event,true)){touch=null;return;}
     const dx=event.touches[0].clientX-touch.x,dy=touch.y-event.touches[0].clientY,direction=Math.sign(dy);

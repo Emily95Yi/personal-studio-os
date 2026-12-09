@@ -4,7 +4,7 @@ async page => {
   const before=await page.evaluate(async()=>{const store=await import('./year-end-store.js');return {participant:await store.loadDraft('participant'),photos:(await store.loadPhotos('participant')).length,publicDraft:await store.loadDraft('public')};});
   if(!before.participant.records.writing?.memo?.includes('END-PARTICIPANT-LONG-MEMO')||before.photos!==12)throw new Error('Synthetic fixture marker not found. Nothing was cleared.');
   // Only this explicitly guarded synthetic fixture auto-confirms its local deletion.
-  await page.evaluate(()=>{window.confirm=()=>true;});await page.locator('[data-ye-action="clear-all"]').click();await page.locator('[data-ye-action="start"]').waitFor();
+  await page.locator('[data-ye-action="journal"]').click();await page.locator('.yp-journal').waitFor();await page.evaluate(()=>{window.confirm=()=>true;});await page.locator('[data-ye-action="clear-all"]').click();await page.locator('[data-ye-action="start"]').waitFor();
   const after=await page.evaluate(async()=>{const store=await import('./year-end-store.js');return {participant:await store.loadDraft('participant'),photos:(await store.loadPhotos('participant')).length,publicDraft:await store.loadDraft('public'),pdfReference:!!globalThis.__yearEndPdf};});
   if(Object.keys(after.participant.records).length||after.photos||after.participant.participantDimensionNames.some(Boolean))throw new Error('Participant data was not fully cleared');
   if(JSON.stringify(before.publicDraft)!==JSON.stringify(after.publicDraft))throw new Error('Public draft must remain independent');

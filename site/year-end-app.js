@@ -17,7 +17,7 @@ if(mode==='participant'){const participantCSS=document.createElement('link');par
 let queue = Promise.resolve(), pending = 0, failed = false, busy = false, loadingError = null;
 const dirtyPhotos = new Map(), deletedPhotos = new Set();
 const state = { view: 'step', season: 'spring', dimension: 'body', wheelStage: 0, scene: 0, selectedComposition: 0 };
-const participantNavigation=mode==='participant'?createParticipantNavigation({app,enabled:()=>!!draft?.started&&state.view==='step'&&!busy,target:delta=>{const ids=availableSteps('participant').map(step=>step.id),index=ids.indexOf(draft?.currentStepId);return index>=0?ids[index+delta]??null:null;},navigate:id=>navigate(id),revision:()=>navigationRevision,onError:error=>toast(readableError(error),true)}):null;
+const participantNavigation=mode==='participant'?createParticipantNavigation({app,enabled:()=>!!draft&&state.view==='step'&&!busy,target:delta=>{const ids=['welcome',...availableSteps('participant').map(step=>step.id)],index=ids.indexOf(draft?.started?draft.currentStepId:'welcome');return index>=0?ids[index+delta]??null:null;},navigate:id=>navigate(id),revision:()=>navigationRevision,onError:error=>toast(readableError(error),true)}):null;
 let editingPhoto, gallerySlot, gallerySelection, lastPdfUrl, toastTimer, drag;
 let navigationRevision = 0, hostTransitioning = false, hostWheelTotal = 0, lastHostWheelAt = 0, hostWheelNeedsRest = false;
 let offlineMessage = '可提前准备离线资源';
@@ -94,6 +94,7 @@ function render() {
   const participantScroll=mode==='participant'?window.scrollY:null;
   document.title = mode === 'host' ? eventConfig.title : eventConfig.title + ' · 我的年度梳理';
   app.dataset.space = 'experience'; app.dataset.page = 'year-end';
+  if(mode==='participant')app.classList.remove('yp-editing');
   const content = mode === 'host' ? stepView(draft, mode, state) : !draft.started ? welcome(mode) : state.view === 'journal' ? journalView(draft) : state.view === 'collection' && mode === 'participant' ? collectionView(draft) : stepView(draft, mode, state);
   app.innerHTML = shell(draft, mode, content, state);
   for (const img of app.querySelectorAll('[data-ye-photo-image]')) img.src = displayUrls.get(img.dataset.yePhotoImage) ?? '';
@@ -103,7 +104,7 @@ function render() {
   syncHostWriting();
   if(mode==='participant'){app.querySelectorAll('textarea[data-ye-memo]').forEach(growParticipantMemo);window.scrollTo(0,participantScroll);syncParticipantViewport();}
 }
-function growParticipantMemo(input){input.style.height='auto';input.style.height=(input.scrollHeight+2)+'px';}
+function growParticipantMemo(input){if(input.closest('.yp-is-step')){input.style.height='';return;}input.style.height='auto';input.style.height=(input.scrollHeight+2)+'px';}
 function syncParticipantViewport(){
   if(mode!=='participant')return;
   app.style.setProperty('--yp-viewport-height',(window.visualViewport?.height??innerHeight)+'px');
@@ -155,7 +156,8 @@ function navigate(id, sub = '0') {
   if (busy) { toast('照片正在本机处理中，请稍等。'); return; }
   navigationRevision++;
   if(mode==='host'&&id==='draw')draft.hostExpressionRevealed=sub==='warmup:time';
-  draft.started = true; draft.currentStepId = id; draft.currentSubStepId = sub; state.view = 'step';
+  const participantHome=mode==='participant'&&id==='welcome';
+  draft.started = !participantHome; draft.currentStepId = participantHome?'01':id; draft.currentSubStepId = sub; state.view = 'step';
   if (id === '04') state.scene = 0;
   void persist(); render(); window.scrollTo(0,0); app.querySelector('main')?.focus({preventScroll:true});
 }
@@ -174,7 +176,6 @@ function move(delta) {
     navigate(next.id,next.reveal?'warmup:time':'0');return;
   }
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
-  if(mode==='participant'&&index===0&&delta<0){draft.started=false;void persist();render();window.scrollTo(0,0);return;}
   if(mode==='participant')return participantNavigation.move(delta);
   if (index+delta >= 0 && index+delta < all.length) navigate(all[index+delta].id);
 }
@@ -333,8 +334,9 @@ async function action(name, el) {
     const notes=dialog(hostNotes(draft));notes.dataset.hostNotes='true';return;
   }
   if (name === 'home' && mode === 'host') return navigate('welcome');
+  if (name === 'home' && mode === 'participant') return navigate('welcome');
   if (name === 'home') { draft.started=false; state.view='step'; await persist(); render(); return; }
-  if (name === 'start') { draft.started=true; await persist(); render(); return; }
+  if (name === 'start') { if(mode==='participant')return participantNavigation.move(1);draft.started=true; await persist(); render(); return; }
   if (name === 'next' || name === 'previous') return move(name === 'next' ? 1 : -1);
   if (name === 'return-step') { state.view='step'; render(); return; }
   if (name === 'journal' || name === 'collection') {
@@ -347,7 +349,7 @@ async function action(name, el) {
   if (name === 'fullscreen') { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { toast('当前浏览器不支持全屏，可使用浏览器全屏功能。'); } return; }
   if (name === 'qr') return showQr();
   if (name === 'copy-link') { try { await navigator.clipboard.writeText(new URL(experienceHref('participant'),location.href).href); toast('参加者链接已复制。'); } catch { toast('可长按或选中上方链接复制。'); } return; }
-  if (name === 'offline') return prepareOffline();
+  if (name === 'offline') return mode==='participant'?undefined:prepareOffline();
   if (name === 'persist-storage') { const granted=await navigator.storage?.persist?.(); toast(granted ? '浏览器已允许持久化存储，仍建议及时导出。' : '浏览器尚未允许持久化存储，建议完成后及时导出。'); return; }
   if (mode === 'host') return;
   if (name === 'retry') { await persist(); const result=app.querySelector('[data-ye-retry-result]'); if(result)result.textContent=failed?'保存失败，请重试。':'已保存在本机'; return; }
