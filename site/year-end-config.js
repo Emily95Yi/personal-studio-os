@@ -59,7 +59,7 @@ const hostImageExploration = { title: '图像里的新可能', parts: [
     ] },
   ] };
 export const hostSteps = [
-  { id: '01', title: '留一点时间给自己', kind: 'arrival', intro: '欢迎来到「留一点时间给自己」。\n今天，让我们借助图卡、书写和分享，\n慢慢回望2026，也为新的一年留一点空间。', instructions: [
+  { id: '01', title: '留一点时间给自己', kind: 'arrival', intro: '借助图卡、书写和分享，\n慢慢回望2026，\n为新的一年留一点空间。', instructions: [
     '在空白卡上写下自己的昵称。',
     '抽取一张诗歌卡，先留在身边，最后再重新打开。',
     '拿一张树叶便签，选一个颜色，画一个图案，写下一句此刻对活动的期待。',

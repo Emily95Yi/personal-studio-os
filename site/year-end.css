@@ -265,10 +265,10 @@
 .ye-screen-page-arrival { --ye-art-width:32%; --ye-art-gap:clamp(36px,4.6vw,90px); padding-left:clamp(20px,2.2vw,42px); }
 .ye-screen-page-arrival,.ye-screen-page-wheel { --ye-content-lift:18px; transform:translateY(calc(-1 * var(--ye-content-lift))); }
 .ye-screen-page-arrival .ye-screen-welcome-poster { transform:translateX(10px); }
-.ye-screen-page-arrival .ye-screen-heading { border:0; padding:0; margin-bottom:32px; }
-.ye-screen-page-arrival .ye-screen-welcome-title { width:min(100%,clamp(320px,34vw,560px)); margin:0 0 24px; }
+.ye-screen-page-arrival .ye-screen-heading { display:grid; grid-template-columns:minmax(0,min(36vw,610px)) minmax(0,1fr); gap:clamp(20px,1.8vw,36px); align-items:center; border:0; padding:0; margin-bottom:36px; }
+.ye-screen-page-arrival .ye-screen-welcome-title { width:100%; margin:0; }
 .ye-screen-welcome-title svg { display:block; width:100%; height:auto; }
-.ye-screen-page-arrival .ye-screen-subtitle { white-space:pre-line; }
+.ye-screen-page-arrival .ye-screen-subtitle { white-space:pre-line; font-size:clamp(20px,1.6vw,30px); line-height:1.65; margin:0; }
 .ye-screen-welcome-poster { -webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent); -webkit-mask-composite:source-in; mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent); mask-composite:intersect; }
 .ye-screen-welcome-poster>img { display:block; width:100%; height:auto; }
 
@@ -336,8 +336,8 @@
  .ye-screen-page-with-art { --ye-art-width:340px; --ye-art-gap:32px; }
  .ye-screen-page-imagine { --ye-art-width:310px; }
  .ye-screen-page-arrival { --ye-art-width:32%; }
- .ye-screen-page-arrival .ye-screen-heading { margin-bottom:24px; }
- .ye-screen-page-arrival .ye-screen-welcome-title { width:350px; margin-bottom:18px; }
+ .ye-screen-page-arrival .ye-screen-heading { grid-template-columns:minmax(0,min(30vw,410px)) minmax(0,1fr); margin-bottom:24px; }
+ .ye-screen-page-arrival .ye-screen-welcome-title { width:100%; margin:0; }
  .ye-screen-writing-start { font-size:18px; margin-bottom:16px!important; }
  .ye-screen-writing-groups { gap:13px; }
  .ye-screen-writing-topic { padding:18px 16px; }
@@ -351,6 +351,7 @@
  .ye-screen-main { padding-left:32px; padding-right:32px; }
  .ye-screen-page-with-art { --ye-art-width:300px; --ye-art-gap:30px; }
  .ye-screen-page-arrival { --ye-art-width:32%; }
+ .ye-screen-page-arrival .ye-screen-heading { grid-template-columns:minmax(0,34vw) minmax(0,1fr); }
  .ye-screen-writing-groups { column-gap:12px; }
  .ye-screen-writing-topic { padding:18px 14px; }
  .ye-screen-writing-topic h2 { font-size:20px; }
@@ -363,7 +364,8 @@
  .ye-screen-page { font-size:20px; }
  .ye-screen-page-with-art { --ye-art-width:250px; --ye-art-gap:25px; }
  .ye-screen-page-arrival { --ye-art-width:32%; }
- .ye-screen-page-arrival .ye-screen-welcome-title { width:min(100%,350px); }
+ .ye-screen-page-arrival .ye-screen-heading { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:18px; }
+ .ye-screen-page-arrival .ye-screen-subtitle { font-size:17px; }
  .ye-screen-writing-groups { grid-template-columns:1fr 1fr; gap:25px; }
  .ye-screen-writing-topic { padding:20px; }
  .ye-screen-wheel-questions { grid-template-columns:1fr; gap:15px; }
@@ -384,7 +386,8 @@
  .ye-screen-page-with-art { grid-template-columns:1fr; gap:25px; }
  .ye-screen-page-with-art>.ye-screen-side-art { grid-column:1; }
  .ye-screen-side-art { width:65%; max-width:260px; margin:auto; padding:0!important; }
- .ye-screen-page-arrival .ye-screen-subtitle { white-space:normal; }
+ .ye-screen-page-arrival .ye-screen-heading { grid-template-columns:1fr; gap:18px; }
+ .ye-screen-page-arrival .ye-screen-subtitle { white-space:pre-line; font-size:19px; }
  .ye-screen-page-arrival .ye-screen-side-art { width:85%; max-width:320px; }
  .ye-screen-season-questions,.ye-screen-writing-groups { grid-template-columns:1fr; }
  .ye-screen-writing-topic .ye-screen-questions { font-size:18px; line-height:1.55; }

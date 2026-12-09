@@ -20,6 +20,7 @@ async page => {
   check(poster.width/welcome.width>.3&&poster.width/welcome.width<.35,'Poster occupies about one third of the welcome page');
   check(await page.locator('.ye-screen-welcome-poster').evaluate(el=>getComputedStyle(el).maskImage.includes('linear-gradient')),'Welcome poster has feathered edges');
   check(await page.locator('.ye-screen-subtitle').evaluate(el=>el.innerText.split('\n').length)===3,'Welcome subtitle is split into three lines');
+  check(await page.locator('.ye-screen-heading').evaluate(el=>{const t=el.querySelector('h1').getBoundingClientRect(),s=el.querySelector('.ye-screen-subtitle').getBoundingClientRect();return s.left>=t.right+16&&Math.abs(s.top+s.height/2-t.top-t.height/2)<2;}),'Three-line description sits to the right of the handwritten title');
   check(await page.locator('main ol,main .ye-screen-panel').count()===0,'Arrival uses bullets and open sections');
   check(await page.locator('[data-ye-action="next"],[data-ye-action="previous"],[data-ye-action="reveal"]').count()===0,'No paging buttons or hidden prompt controls');
   check((await page.locator('[data-ye-host-menu] summary').innerText())==='环节','Floating label says 环节');
