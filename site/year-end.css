@@ -288,6 +288,8 @@
 .ye-screen-image-copy { display:flex; flex-direction:column; gap:clamp(18px,1.5vw,30px); }
 .ye-screen-breath { width:clamp(190px,18vw,340px); display:block; margin:0 auto 22px; }
 .ye-screen-sense { max-width:1300px; margin:auto; }
+.ye-screen-page-sense { transform:translateY(clamp(-36px,-2vw,-24px)); }
+.ye-screen-page-sense .ye-screen-share { text-align:center; margin-top:clamp(36px,3vw,56px)!important; }
 .ye-screen-page-sense .ye-screen-core,.ye-screen-page-poem .ye-screen-core,.ye-screen-page-closing .ye-screen-core { text-align:center; }
 .ye-screen-page-sense .ye-screen-hint,.ye-screen-page-poem .ye-screen-hint { text-align:center; }
 .ye-screen-poem { max-width:1400px; margin:auto; }

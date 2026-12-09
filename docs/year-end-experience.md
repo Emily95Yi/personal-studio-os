@@ -116,6 +116,8 @@ PDF 以 3 倍逻辑分辨率在本机绘制，使用设备中文／日文字体�
 
 正文用连续短语组织逗号后的可换行位置。较拥挤的第三幕改为右侧上下两组竖向列表，生命之轮回看的每个区域内也改为竖排；全屏新年期待改为三条横向整行区域。03引导问题取消底色，保留左侧色条。感官练习等重复副标题、四季区域标签及指定冗余指示已移除；诗歌卡行动改为“将卡牌背面的诗歌分享给大家”。
 
+感知当下页将“先不急着回想过去……”移到核心问题正下方；结束后的物品分享提示居中，并与行动列表拉开36–56px。该页整体上移24–36px。“直觉涂鸦”阶段标签已去掉，导航使用“把感受留在纸上”；欢迎页树叶便签指示只保留写下期待与贴白板。
+
 Host偏好版本为7，原Host专用localStorage键及既有位置、Topic、自定义维度名称继续保留。轮播设置仅保留自动播放开关和时长，旧idleSeconds忽略。静态缓存提升至v13。
 
 ### 参加者端与手帐待同步差异
@@ -132,7 +134,7 @@ Host偏好版本为7，原Host专用localStorage键及既有位置、Topic、自
 
 ### 验收
 
-119项Node测试、192组普通／全屏显示检查、65项Host交互和10项离线／模式兼容检查通过。1920×1080全屏下，13个已调整页面的正文短语无内部折行。最新验证结果及17张截图见`deliverables/year-end-host-polish/`；V2初版截图保留在`deliverables/year-end-host-v2/`。浏览器脚本为`scripts/year-end-host-qa.js`、`scripts/year-end-host-offline-qa.js`，原完整体验回归脚本为`scripts/year-end-browser-qa.js`。只在隔离localhost测试会话运行，未部署生产。
+119项Node测试、192组普通／全屏显示检查、65项Host交互和10项离线／模式兼容检查通过。1920×1080全屏下，13个已调整页面的正文短语无内部折行。最新验证结果及19张截图见`deliverables/year-end-host-polish/`；V2初版截图保留在`deliverables/year-end-host-v2/`。浏览器脚本为`scripts/year-end-host-qa.js`、`scripts/year-end-host-offline-qa.js`，原完整体验回归脚本为`scripts/year-end-browser-qa.js`。只在隔离localhost测试会话运行，未部署生产。
 
 ### 欢迎页海报素材与处理提示词
 

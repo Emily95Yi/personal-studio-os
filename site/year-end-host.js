@@ -51,6 +51,7 @@ export function hostNotes(draft) {
 export function hostPage(draft) {
   const step=current(draft);
   if(step.kind==='arrival')return welcomePage(step);
+  const senseIntro=step.kind==='sense'&&step.hint?`<p class="ye-screen-hint ye-screen-sense-intro">${copy(step.hint)}</p>`:'';
   const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
   let body='';
   if(step.kind==='sense')body=`<div class="ye-screen-sense">${breath()}${actions(step.actions)}${share(step)}</div>`;
@@ -68,7 +69,7 @@ export function hostPage(draft) {
   if(step.kind==='poem')body=`<div class="ye-screen-poem">${actions(step.actions)}</div>`;
   if(step.kind==='journal')body=`${actions(step.actions)}<div class="ye-screen-journal-entry"><button type="button" data-ye-action="qr">${qrIcon}<span>打开参加者二维码</span></button></div>`;
   const writing=step.group==='05';
-  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${step.hint?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:''}</article>`;
+  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}${senseIntro}<div class="ye-screen-body">${body}</div>${step.hint&&step.kind!=='sense'?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:''}</article>`;
 }
 export function hostWheel(names = [],variant='define') {
   const sectors = dimensions.map((d,i)=>{
