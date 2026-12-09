@@ -1,0 +1,153 @@
+{
+  "verifiedAt": "2026-12-09T08:37:00.196317+00:00",
+  "nodeTests": {
+    "passed": 119,
+    "failed": 0
+  },
+  "host": {
+    "checked": 192,
+    "checks": [
+      "19 Host states and all five writing topics fit four viewports in normal and full-screen modes",
+      "Seven main groups preserve the welcome and journal separately",
+      "Arrow keys and Space navigate substages",
+      "Six optional custom dimensions",
+      "Preset dimension examples stay outside projection",
+      "Dimension editing does not change slides",
+      "Host dimensions and position survive reload",
+      "Four seasonal cards can share a zone",
+      "Supplement shows waiting zones with no fixed draw limit",
+      "Observation shows no concrete card imagery",
+      "Sharing and listening are separate",
+      "Resonance pairs own and other participants cards",
+      "All six personal reflection questions remain visible",
+      "imagine-first has the updated abstract card roles",
+      "Story does not impose real images",
+      "imagine-new has the updated abstract card roles",
+      "Story does not impose real images",
+      "imagine-next has the updated abstract card roles",
+      "Story does not impose real images",
+      "Inspiration/obstacle and angel have distinct visual roles",
+      "Autoplay defaults to 35 seconds without mouse-idle recovery",
+      "All five Topics always appear",
+      "Only the current entire question group is accessible",
+      "Only the current entire question group is accessible",
+      "Only the current entire question group is accessible",
+      "Only the current entire question group is accessible",
+      "Only the current entire question group is accessible",
+      "Seventeen questions retained with Host-only image exploration wording",
+      "Clicking settings pauses autoplay",
+      "Retired idle-resume control removed",
+      "Explicit Continue resumes playback when settings close",
+      "Continuous mouse movement does not pause playback and Topic 05 wraps to 01",
+      "Hovering the section menu does not pause playback",
+      "Topic click immediately selects the requested group and pauses",
+      "Click pause never resumes merely because the mouse is idle",
+      "A click on the projection text pauses autoplay",
+      "Body click pause keeps the selected group",
+      "Next group control takes priority",
+      "Previous group control takes priority",
+      "Explicit Pause remains paused after closing controls",
+      "Autoplay can be disabled",
+      "Topic clicks still work when autoplay is off",
+      "Enabling autoplay is an explicit playback action",
+      "Mouse scrolling neither pauses nor exits writing",
+      "Keyboard Topic selection is manual and stays paused",
+      "Topic End shortcut",
+      "Topic Home shortcut",
+      "Leaving writing cancels its player",
+      "Re-entering writing starts autoplay by default",
+      "Reload starts automatic playback with saved duration and Topic",
+      "Live reduced motion stops progress animation",
+      "Reduced motion skips question fades",
+      "Requested copy removed from sense",
+      "Requested copy removed from draw",
+      "Requested copy removed from seasons",
+      "Requested copy removed from imagine-first",
+      "Requested copy removed from poem",
+      "Poem sharing instruction replaced",
+      "Sharing allows four minutes per person",
+      "Wheel guidance uses left color bars without a fill on wheel-observe",
+      "Wheel guidance uses left color bars without a fill on wheel-resonate",
+      "Wheel guidance uses left color bars without a fill on wheel-reflect",
+      "Full-screen notes remain protected",
+      "Other stages retain wheel transitions",
+      "No uncaught browser errors"
+    ],
+    "problems": [],
+    "errors": []
+  },
+  "offline": {
+    "checks": [
+      "All five writing Topics restore offline",
+      "Selected writing Topic restores offline",
+      "Autoplay settings restore offline",
+      "New player module runs offline",
+      "Custom host dimension restores offline",
+      "New title and poster images and nickname instruction restore offline",
+      "Public sensing remains introduction only",
+      "public keeps its existing personal wheel and record slots",
+      "participant keeps its existing personal wheel and record slots",
+      "Host revision uses static resources without private API requests"
+    ],
+    "requests": 18
+  },
+  "visual": {
+    "screenshots": 17,
+    "wrapping": [
+      {
+        "id": "sense",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "draw",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "seasons",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "wheel-observe",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "wheel-share",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "wheel-resonate",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "wheel-reflect",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "imagine-first",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "imagine-new",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "imagine-next",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "future",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "poem",
+        "internallyWrappedClauses": []
+      },
+      {
+        "id": "writing",
+        "internallyWrappedClauses": []
+      }
+    ]
+  },
+  "personalRecordSchemaChanged": false,
+  "deployed": false
+}

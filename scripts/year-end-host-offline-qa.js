@@ -12,7 +12,7 @@ async page => {
     await page.reload();await page.locator('[data-ye-host-page="writing"]').waitFor();
     check(await page.locator('[data-ye-writing-topic]').count()===5,'All five writing Topics restore offline');
     check(await page.locator('[data-ye-writing-topic="3"]').getAttribute('aria-selected')==='true','Selected writing Topic restores offline');
-    const preferences=await page.evaluate(()=>JSON.parse(localStorage.getItem('yiqiyihui-host-position')).hostWritingSettings);check(preferences.enabled&&preferences.durationSeconds===35&&preferences.idleSeconds===5,'Autoplay settings restore offline');
+    const preferences=await page.evaluate(()=>JSON.parse(localStorage.getItem('yiqiyihui-host-position')).hostWritingSettings);check(preferences.enabled&&preferences.durationSeconds===35&&!('idleSeconds' in preferences),'Autoplay settings restore offline');
     check(await page.locator('[data-ye-writing-status]').innerText()==='自动轮播','New player module runs offline');
     await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-host-menu] [data-ye-step="wheel-define"]').click();
     check(await page.locator('[data-ye-host-dimension="0"]').inputValue()==='自己的节奏','Custom host dimension restores offline');

@@ -5,6 +5,7 @@ import { eventConfig, deck, steps, hostSteps, writingGroups, availableSteps, dra
 import { newDraft, migrateDraft, record, draftKey } from '../site/year-end-store.js';
 import { publicExperienceList, shell, stepView, journalData, journalView } from '../site/year-end-view.js';
 import { wrapText } from '../site/year-end-export.js';
+const plain=html=>html.replace(/<[^>]*>/g,'');
 
 test('shared deck has 36 stable cards, group uniqueness is configurable, and no draw is implicit',()=>{
   assert.equal(deck.cards.length,36);assert.equal(new Set(deck.cards.map(c=>c.cardId)).size,36);
@@ -54,9 +55,9 @@ test('Host wheel leaves six dimensions blank and distinguishes classification, s
   d.currentStepId='wheel-classify';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,4);assert.equal((html.match(/data-zone="0"/g)||[]).length,2);assert.match(html,/同一个维度可以放入多张/);
   d.currentStepId='wheel-supplement';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(html,/六个区域分别至少有一张/);assert.doesNotMatch(html,/2–4|完成率|百分比/);
   d.currentStepId='wheel-observe';assert.doesNotMatch(stepView(d,'host',{}),/<svg|<img/);
-  d.currentStepId='wheel-share';assert.match(stepView(d,'host',{}),/每人3分钟|不打断、不解读、不评价、不提供建议/);
-  d.currentStepId='wheel-resonate';for(const s of ['来自自己的图卡','来自他人的图卡','一张卡，一句话'])assert.ok(stepView(d,'host',{}).includes(s));
-  d.currentStepId='wheel-reflect';for(const g of hostSteps.find(s=>s.id===d.currentStepId).exploration)for(const q of g.questions)assert.ok(stepView(d,'host',{}).includes(q));
+  d.currentStepId='wheel-share';assert.match(stepView(d,'host',{}),/每人4分钟|不打断、不解读、不评价、不提供建议/);
+  d.currentStepId='wheel-resonate';for(const s of ['来自自己的图卡','来自他人的图卡','一张卡，一句话'])assert.ok(plain(stepView(d,'host',{})).includes(s));
+  d.currentStepId='wheel-reflect';for(const g of hostSteps.find(s=>s.id===d.currentStepId).exploration)for(const q of g.questions)assert.ok(plain(stepView(d,'host',{})).includes(q));
 });
 test('Host migration preserves old positions, custom dimensions and the selected writing topic',()=>{
   const mappings={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-define','04':'imagine-first','04-new':'imagine-new','05':'writing','06':'future','07':'poem'};
@@ -65,13 +66,13 @@ test('Host migration preserves old positions, custom dimensions and the selected
   for(const [old,id] of Object.entries({'wheel-open':'wheel-define','wheel-review':'wheel-reflect','wheel-focus':'wheel-resonate','imagine-compose':'imagine-next','writing-all':'writing'}))assert.equal(restoreHostState({hostLayoutVersion:5,currentStepId:old}).currentStepId,id);
   const saved=restoreHostState({hostLayoutVersion:5,currentStepId:'writing-2',hostDimensionNames:['自己的维度']});
   assert.equal(saved.currentStepId,'writing');assert.equal(saved.hostWritingTopic,2);assert.equal(saved.hostDimensionNames[0],'自己的维度');assert.equal(restoreHostState({hostLayoutVersion:6,currentStepId:'missing'}).currentStepId,'welcome');
-  assert.deepEqual(restoreHostState({hostLayoutVersion:6,currentStepId:'writing',hostWritingTopic:4,hostWritingSettings:{enabled:false,durationSeconds:40,idleSeconds:8}}).hostWritingSettings,{enabled:false,durationSeconds:40,idleSeconds:8});
+  assert.deepEqual(restoreHostState({hostLayoutVersion:6,currentStepId:'writing',hostWritingTopic:4,hostWritingSettings:{enabled:false,durationSeconds:40}}).hostWritingSettings,{enabled:false,durationSeconds:40});
 });
 test('Host writing has five stable tabs, all seventeen questions and only a local wording change',()=>{
   const d={...newDraft('host'),...restoreHostState(),currentStepId:'writing',hostWritingTopic:3},html=stepView(d,'host',{});
   assert.equal((html.match(/role="tab"/g)||[]).length,5);assert.equal((html.match(/role="tabpanel"/g)||[]).length,5);assert.equal((html.match(/inert aria-hidden="true"/g)||[]).length,4);
-  for(const group of writingGroups)for(const q of group.optional)assert.ok(html.includes(q.replace('图像重组','图卡探索')));
-  assert.match(html,/从那里开始写吧/);assert.match(html,/以下五个方向可供自由选择，不必逐一作答/);assert.doesNotMatch(html,/writing-start|writing-all|共同起点|可以继续正在进行的书写/);
+  for(const group of writingGroups)for(const q of group.optional)assert.ok(plain(html).includes(q.replace('图像重组','图卡探索')));
+  assert.match(html,/从那里开始写吧/);assert.match(plain(html),/以下五个方向可供自由选择，不必逐一作答/);assert.doesNotMatch(html,/writing-start|writing-all|共同起点|可以继续正在进行的书写/);
   assert.ok(writingGroups[3].optional[0].includes('图像重组'));
 });
 test('Host imagination shows two story cards and distinct situation/quality roles with open outcomes',()=>{
@@ -79,7 +80,7 @@ test('Host imagination shows two story cards and distinct situation/quality role
   for(const [i,id] of ['imagine-first','imagine-new','imagine-next'].entries()){
     d.currentStepId=id;const step=hostSteps.find(s=>s.id===id),html=stepView(d,'host',{});
     assert.match(html,new RegExp('data-ye-card-count="'+[1,2,4][i]+'"'));assert.doesNotMatch(html,/year-end-card-|year-end-thumb-|第三张卡|重构场景|图像重组/);
-    for(const q of step.optional)assert.ok(html.includes(q));
+    for(const q of step.optional)assert.ok(plain(html).includes(q));
   }
   d.currentStepId='imagine-next';for(const text of ['灵感卡／障碍卡','新的情境','天使卡','内在品质','不一定走向更好的结局'])assert.ok(stepView(d,'host',{}).includes(text));
 });
@@ -98,4 +99,11 @@ test('public directory requires both release switch and production deck, while d
 test('PDF line wrapping preserves every Unicode code point, paragraph and final blank line',()=>{
   const ctx={measureText:s=>({width:Array.from(s).length})};const original='中文日本語abc😀\n\n第二段\n';
   const wrapped=wrapText(ctx,original,3);assert.equal(wrapped.filter(Boolean).join(''),original.replaceAll('\n',''));assert.equal(wrapped.at(-1),'');assert.ok(wrapped.includes(''));
+});
+
+test('Host copy removes requested labels and uses accent strips for wheel prompts',()=>{
+  const d={...newDraft('host'),...restoreHostState()};
+  for(const step of hostSteps){d.currentStepId=step.id;const html=stepView(d,'host',{});assert.doesNotMatch(plain(html),/若该维度有多张图卡|再次观察图卡，想象自己走进画面中的场景|此刻的你，有没有想做的事情|感官练习|为四季留下片段|可选的探索方向|愿意的话，可以分享诗句|按照自己的意愿分享/);assert.doesNotMatch(html,/>诗歌分享(?: ·|<)/);if(step.group==='03')assert.doesNotMatch(html,/is-colored/);}
+  d.currentStepId='poem';assert.match(plain(stepView(d,'host',{})),/将卡牌背面的诗歌分享给大家/);
+  d.currentStepId='wheel-reflect';assert.match(stepView(d,'host',{}),/is-accent/);
 });
