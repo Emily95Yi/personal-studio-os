@@ -84,14 +84,14 @@ PDF 以 3 倍逻辑分辨率在本机绘制，使用设备中文／日文字体�
 
 ## 主持人页面（当前）
 
-主持人使用大标题、分割线和开放的正文区域，图像探索页不显示小标题。四季回忆的五个长问题、生命之轮下方的三个问题分别使用柔和色块；自由书写按五个主题分别使用色块。单个提问与操作说明保留开放排版。所有引导与问题使用圆点，环节编号只保留在悬浮导航中。标题和正文组成的完整内容在顶部工具栏下方垂直居中，短页面上下留白均衡。小高度视口通过收紧间距适配；超出屏幕的内容仍可自然滚动，不裁切文字。
+主持人使用大标题、分割线和开放的正文区域，图像探索页不显示小标题。四季回忆的五个长问题、生命之轮下方的三个问题分别使用柔和色块；自由书写按五个主题分别使用色块。单个提问与操作说明保留开放排版。所有引导与问题使用圆点，环节编号只保留在悬浮导航中。标题和正文组成的完整内容在顶部工具栏下方居中；欢迎页和生命之轮在此基础上稍向上移动，常规高度18px、较矮视口6px，其余页面上下留白均衡。小高度视口通过收紧间距适配；超出屏幕的内容仍可自然滚动，不裁切文字。
 
 | 环节 | 排列与插图 |
 |---|---|
-| 01 欢迎与入场 | 左侧使用用户提供的独立手写标题图，欢迎语分三行；右侧海报占正文32%，边缘羽化；无原树叶插图与分割线；四条指示包含在空白卡上写昵称 |
+| 01 欢迎与入场 | 手写标题显示为藏蓝，左侧内容增加20–42px留白并上移；欢迎语三行；右侧约1/3海报略右移，活动说明放大填入原标题区域，边缘羽化；保留昵称等四条指示 |
 | 02 平静放松 | 单列依次展示四段引导，分割线后显示物品分享说明 |
-| 03.1 四季回忆 | 删除重复的总提问；左侧五个提问以浅色块按上三下二排列；右侧四季插图放大并跨越标题和正文区域 |
-| 03.2 生命之轮 | 左侧标题与摆卡指引，右侧放大裸圆形；分割线只在文字列内显示；下行保留三个色块问题与分享说明，删除重复总提问；六维可留白 |
+| 03.1 四季回忆 | 五个浅色块提问按单列竖向排列；去除标题下方和提问上方的分割线；右侧四季插图保留 |
+| 03.2 生命之轮 | 整页稍上移；左侧标题与摆卡指引、右侧放大裸圆形；下行三个色块问题改为竖向排列，为“停下来看看”和分享说明保留空间；六维可留白 |
 | 04.1 图像里的新可能 | 展开已有图卡，行动说明分两行，之后留出间隔再展示左对齐提问；不显示小标题；右侧叠卡插图跨越标题和正文 |
 | 04.2 图像里的新可能 | 随机抽卡的说明与目的分三行；字号加大，行动和提问之间留出间隔；不显示小标题；右侧叠卡插图跨越标题和正文 |
 | 05 自由书写 | 五个主题各一个浅色块，用满正文宽度；17个原始问题完整展示；移除信封插图 |
@@ -100,18 +100,18 @@ PDF 以 3 倍逻辑分辨率在本机绘制，使用设备中文／日文字体�
 
 四季回忆的内部 stepId 为 `03`，生命之轮为 `03-wheel`。图像探索的两页为 `04` 和 `04-new`，显示编号04.1 / 04.2，悬浮环节菜单中显示各自的小标题。原有04偏好仍进入第一部分，新增页可正常保存当前位置。`hostSteps` 管理文案，`site/year-end-host.js` 管理布局与内嵌SVG插图。插图参考用户提供的纸质手帐，用本地矢量图形呈现。当前 `hostLayoutVersion: 4`，保留旧版页面偏好与自定义维度名称；个人草稿和其他模式的数据结构不变。
 
-左侧偏下的悬浮标签为「环节」，鼠标移入展开、移开关闭，浮层向上展开并限制高度。向下滚轮淡出当前内容、淡入下一环节，向上返回，两页图像探索也依次切换。滚轮惯性尾段不会连续跨越多个环节；弹窗、维度输入框与菜单内的滚动不触发环节切换。较短视口中的长内容先正常滚动，读到底部后下一次手势再切换，避免跳过文字。菜单或键盘选择可覆盖尚未完成的滚轮切换。系统减少动态效果开启时直接切换。静态缓存版本为v8，包含欢迎页的标题图与海报图。
+右上角固定悬浮「环节」，鼠标移入展开、移开关闭，浮层向下、向左展开并限制高度。顶部参加者入口改为无边框二维码图标，保留可访问名称和原二维码弹窗。向下滚轮淡出当前内容、淡入下一环节，向上返回，两页图像探索也依次切换。滚轮惯性尾段不会连续跨越多个环节；弹窗、维度输入框与菜单内的滚动不触发环节切换。较短视口中的长内容先正常滚动，读到底部后下一次手势再切换，避免跳过文字。菜单或键盘选择可覆盖尚未完成的滚轮切换。系统减少动态效果开启时直接切换。静态缓存版本为v9，包含欢迎页的标题图与海报图。
 
-验收：111项Node测试、91项主持人浏览器检查、7项离线/模式兼容检查通过。九页均在1440×900、1280×720、1920×1080下完整显示并垂直居中。05完整显示全部17题，字体分别约18.7px、16.5px、23px。欢迎页另完成7项尺寸与实际全屏检查：三个尺寸下右侧海报占32%，欢迎语恰好三行，四条指示全部可见；标题与海报断网后仍可正常解码。验证了其余插图、五个书写色块、图像探索的分行与左对齐、滚轮淡入淡出与惯性保护、短视口长文先滚动、末尾不循环、减少动态效果和其他体验模式兼容。脚本为 `scripts/year-end-host-qa.js` 与 `scripts/year-end-host-offline-qa.js`，需使用独立localhost会话。最新欢迎页截图在 `deliverables/year-end-welcome-v7/`；其他环节的参考截图保留在 `deliverables/year-end-host-v6/`。
+验收：111项Node测试、97项主持人浏览器检查、7项离线/模式兼容检查及4项实际全屏/菜单检查通过。九页在1440×900、1280×720、1920×1080下均完整显示，欢迎页和生命之轮按设定上移后仍不遮挡顶部工具栏。五组书写问题、图像探索问题和其余插图完整保留。验证了右上角下拉菜单、图标打开参加者二维码、藏蓝色标题滤镜、欢迎页左侧留白、四季/生命之轮的单列色块列表、轮盘名称保存、滚轮淡入淡出与惯性保护、短视口长文先滚动和减少动态效果。新版海报及标题断网后仍可正常解码。脚本为 `scripts/year-end-host-qa.js` 与 `scripts/year-end-host-offline-qa.js`，需使用独立localhost会话。最新修改页与全屏截图在 `deliverables/year-end-host-v8/`。
 
 ### 欢迎页海报素材与处理提示词
 
-- 标题图：`site/year-end-welcome-title.png`。原样复制用户提供的 `/Users/zhangyi/Downloads/一期一会内观之路/03_海报/2026-下/留一点时间给自己 (2).png`，保留手写笔触；在页面中以SVG视窗 `20 460 1050 640` 显示标题区域，白色纸面以multiply融入背景，没有重新生成文字。
-- 海报图：`site/year-end-welcome-poster.png`。使用内置 **imagegen** 编辑工具（非CLI），以用户提供的 `留一点时间给自己v1.png` 为编辑目标，仅移除重复的大标题。输出1086×1448，保留活动信息、品牌标记与原海报图像。
+- 标题图：`site/year-end-welcome-title.png`。原样复制用户提供的 `/Users/zhangyi/Downloads/一期一会内观之路/03_海报/2026-下/留一点时间给自己 (2).png`，保留原始笔触；页面中用SVG视窗 `20 460 1050 640` 显示标题区域，通过颜色矩阵将墨迹呈现为藏蓝色 `#183b68`，纸面亮度转为透明度，不重新生成文字。
+- 海报图：`site/year-end-welcome-poster.png`。使用内置 **imagegen** 编辑工具（非CLI），在已去除重复大标题的海报上，把“投射图卡 DeepTalk／自由书写／自我对话”放大移到原标题位置，去除原小字副本；输出1086×1448。
 - 羽化由CSS双向渐变遮罩完成，随海报比例缩放。原始附件不修改。
 
 内置imagegen最终使用的提示词：
 
 ```text
-Use case: precise-object-edit. Edit target: the supplied event poster, not a new illustration. Primary request: remove ONLY the oversized two-line blue brush-letter headline reading “留一点时间 / 给自己” across the upper left and middle. Seamlessly fill that vacated area with the same very pale paper and faint collage background that already surrounds it. Preserve the entire rest of the poster as closely as possible: both top-right logos, all top-right event details (12.26 13:15–16:45, 2000日元/人, 人数上限7人, @月画廊), the smaller “图卡DEEPTALK / 自由书写 / 自我对话”, the small 年末梳理 cloud, the original hand-drawn blue seated person, cup, window, journal, pen, and all photo/image-card collages. Keep their existing positions, proportions, colors and line textures. Keep the original portrait aspect ratio. Do not add, replace, reword or move other text or elements. Do not make a new headline. Do not add a frame or shadow. The removed headline is being placed separately elsewhere on a webpage, so this poster needs that main headline completely absent. Opaque light background; feathering will be implemented separately with CSS.
+Use case: text-localization / precise-object-edit. Edit target: this supplied event poster. The large original main headline was removed in a prior edit, leaving an empty upper-left area. Replace that empty area with the poster's existing activity-description text, enlarged and moved into a clear three-line headline block. Exact text, verbatim and in this order: line 1 “投射图卡 DeepTalk”; line 2 “自由书写”; line 3 “自我对话”. Use the same friendly bold, slightly angled blue lettering style as the existing smaller description, enlarged approximately 1.8–2×. Place the new block in the upper left around x=70–650, y=175–475 on the original 1086×1448 canvas, so it fills the former headline area while staying completely clear of the top-right event details. Remove the old smaller duplicate description currently at the upper-middle right, filling its former location with the same pale paper/collage background. Preserve the original two logos, event details (12.26 13:15–16:45, 2000日元/人, 人数上限7人, @月画廊), 年末梳理 cloud, blue person/cup/window/journal/pen line drawing, and all illustrated cards, their positions and original colors as closely as possible. Keep the original 3:4 portrait aspect ratio. Do not restore the “留一点时间给自己” headline. Do not add other text or elements. Keep the pale paper background; no frame or shadow.
 ```
