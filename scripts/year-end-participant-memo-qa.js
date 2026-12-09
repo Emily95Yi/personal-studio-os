@@ -1,4 +1,11 @@
 async page => {
+  const shift=async(p,direction)=>{
+    const ids=['01','02','03','04','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
+    if(!next)throw new Error('No adjacent participant section');
+    await p.locator('main').focus();await p.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await p.waitForTimeout(240);await p.mouse.move(2,120);await p.mouse.wheel(0,direction*120);
+    await p.locator(next==='collection'?'.yp-collection':`[data-yp-step="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
+  };
+
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Use a fresh isolated localhost session.');
   const fresh=await page.evaluate(async()=>{const store=await import('./year-end-store.js');return !Object.keys((await store.loadDraft('participant')).records).length&&!(await store.loadPhotos('participant')).length;});
   if(!fresh)throw new Error('Existing participant records found. No data was changed; use a new isolated browser.');
@@ -8,7 +15,7 @@ async page => {
   await page.reload();await page.locator('.yp-shell').waitFor();await page.setViewportSize({width:390,height:844});if(await page.locator('[data-ye-action="start"]').count()){await page.locator('[data-ye-action="start"]').click();await page.locator('[data-yp-step]').waitFor();}
   const save=()=>page.locator('[data-ye-save][data-state="saved"]').waitFor();
   const current=async()=>{await page.locator('[data-yp-step],.yp-collection').waitFor();return page.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection');};
-  const go=async target=>{const ids=['01','02','03','04','05','06','collection'];while(await current()!==target){const delta=ids.indexOf(target)-ids.indexOf(await current());await page.locator(`[data-ye-action="${delta>0?'next':'previous'}"]`).click();await page.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);}await save();};
+  const go=async target=>{const ids=['01','02','03','04','05','06','collection'];while(await current()!==target){const delta=ids.indexOf(target)-ids.indexOf(await current());await shift(page,delta>0?1:-1);}await save();};
   const memo=async(slot,text)=>{await page.locator(`[data-ye-memo="${slot}"]`).fill(text);await save();};
   await go('01');
   check(await page.locator('.ye-sidebar,[data-ye-step],details').count()===0,'Memo pages have no directory or collapsible guidance');

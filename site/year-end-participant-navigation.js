@@ -5,7 +5,7 @@ export function participantGestureAtEdge(direction,{top,height,viewport}){
 export function createParticipantNavigation({app,enabled,target,navigate,revision,onError}){
   let transitioning=false,wheelTotal=0,lastWheelAt=0,needsRest=false,touch=null;
   const interactive=element=>element?.closest?.('input,textarea,select,button,a,label,[contenteditable="true"]');
-  const allowed=(event,touchGesture=false)=>enabled()&&app.querySelector('[data-yp-step]')&&!app.querySelector('dialog[open]')&&!(touchGesture?event.target?.closest?.('button,a,label,select,input[type="file"],input[type="range"],[contenteditable="true"]'):interactive(event.target))&&!interactive(document.activeElement);
+  const allowed=(event,touchGesture=false)=>enabled()&&app.querySelector('[data-yp-step],.yp-collection')&&!app.querySelector('dialog[open]')&&!(touchGesture?event.target?.closest?.('button,a,label,select,input[type="file"],input[type="range"],[contenteditable="true"]'):interactive(event.target))&&!interactive(document.activeElement);
   const metrics=()=>{const el=document.scrollingElement??document.documentElement;return {top:el.scrollTop,height:el.scrollHeight,viewport:innerHeight};};
   async function move(delta){
     const id=target(delta);if(!id||transitioning||!enabled())return;

@@ -1,4 +1,11 @@
 async page => {
+  const shift=async(p,direction)=>{
+    const ids=['01','02','03','04','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
+    if(!next)throw new Error('No adjacent participant section');
+    await p.locator('main').focus();await p.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await p.waitForTimeout(240);await p.mouse.move(2,120);await p.mouse.wheel(0,direction*120);
+    await p.locator(next==='collection'?'.yp-collection':`[data-yp-step="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
+  };
+
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Run only in an isolated localhost preview.');
   const requests=[],checks=[],report=await page.evaluate(()=>JSON.parse(document.documentElement.dataset.hostQAReport||'null'));
   page.on('request',r=>{if(r.url().startsWith('http'))requests.push({url:r.url(),method:r.method()});});
@@ -26,7 +33,7 @@ async page => {
       const address=mode==='public'?'#/experience/year-end-2026':'#/workshop/year-end-2026/participant';
       await other.goto('http://127.0.0.1:4181/'+address);await other.locator('[data-ye-action="start"]').click();
       if(mode==='public')check(await other.locator('textarea,input[type="file"]').count()===0,'Public sensing remains introduction only');
-      if(mode==='participant'){await other.locator('[data-ye-action="next"]').click();await other.locator('[data-ye-action="next"]').click();check(await other.locator('[data-ye-participant-dimension]').count()===6,'Participant keeps six independent custom dimensions');}
+      if(mode==='participant'){await shift(other,1);await shift(other,1);check(await other.locator('[data-ye-participant-dimension]').count()===6,'Participant keeps six independent custom dimensions');}
       else{await other.locator('[data-ye-step="03"]').click();check(await other.locator('[data-ye-dimension]').count()===6&&await other.locator('[data-ye-host-dimension]').count()===0,'Public keeps its existing personal wheel and record slots');}
     }
   } finally { await context.close(); }

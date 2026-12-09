@@ -18,7 +18,7 @@
         "scrollWidth": 375,
         "scrollHeight": 667,
         "headerBottom": 116.109375,
-        "footer": 578,
+        "footer": 622,
         "inputs": [
           {
             "font": "16px",
@@ -53,7 +53,7 @@
         "width": 375,
         "height": 667,
         "scrollWidth": 375,
-        "scrollHeight": 717,
+        "scrollHeight": 673,
         "headerBottom": 116.109375,
         "footer": 628.109375,
         "inputs": [
@@ -98,7 +98,7 @@
         "width": 375,
         "height": 667,
         "scrollWidth": 375,
-        "scrollHeight": 1248,
+        "scrollHeight": 1204,
         "headerBottom": 116.109375,
         "footer": 1159.109375,
         "inputs": [
@@ -217,7 +217,7 @@
         "scrollWidth": 375,
         "scrollHeight": 667,
         "headerBottom": 116.109375,
-        "footer": 578,
+        "footer": 622,
         "inputs": [
           {
             "font": "16px",
@@ -254,7 +254,7 @@
         "scrollWidth": 375,
         "scrollHeight": 667,
         "headerBottom": 116.109375,
-        "footer": 578,
+        "footer": 622,
         "inputs": [
           {
             "font": "16px",
@@ -275,7 +275,7 @@
         "scrollWidth": 375,
         "scrollHeight": 667,
         "headerBottom": 116.109375,
-        "footer": 578,
+        "footer": 622,
         "inputs": [
           {
             "font": "16px",
@@ -509,7 +509,7 @@
         "scrollWidth": 390,
         "scrollHeight": 844,
         "headerBottom": 117.34375,
-        "footer": 755,
+        "footer": 799,
         "inputs": [
           {
             "font": "16px",
@@ -546,7 +546,7 @@
         "scrollWidth": 390,
         "scrollHeight": 844,
         "headerBottom": 117.34375,
-        "footer": 755,
+        "footer": 799,
         "inputs": [
           {
             "font": "16px",
@@ -589,7 +589,7 @@
         "width": 390,
         "height": 844,
         "scrollWidth": 390,
-        "scrollHeight": 1249,
+        "scrollHeight": 1205,
         "headerBottom": 117.34375,
         "footer": 1160.34375,
         "inputs": [
@@ -708,7 +708,7 @@
         "scrollWidth": 390,
         "scrollHeight": 844,
         "headerBottom": 117.34375,
-        "footer": 755,
+        "footer": 799,
         "inputs": [
           {
             "font": "16px",
@@ -745,7 +745,7 @@
         "scrollWidth": 390,
         "scrollHeight": 844,
         "headerBottom": 117.34375,
-        "footer": 755,
+        "footer": 799,
         "inputs": [
           {
             "font": "16px",
@@ -766,7 +766,7 @@
         "scrollWidth": 390,
         "scrollHeight": 844,
         "headerBottom": 117.34375,
-        "footer": 755,
+        "footer": 799,
         "inputs": [
           {
             "font": "16px",
@@ -1000,7 +1000,7 @@
         "scrollWidth": 393,
         "scrollHeight": 852,
         "headerBottom": 117.578125,
-        "footer": 763,
+        "footer": 807,
         "inputs": [
           {
             "font": "16px",
@@ -1037,7 +1037,7 @@
         "scrollWidth": 393,
         "scrollHeight": 852,
         "headerBottom": 117.578125,
-        "footer": 763,
+        "footer": 807,
         "inputs": [
           {
             "font": "16px",
@@ -1080,7 +1080,7 @@
         "width": 393,
         "height": 852,
         "scrollWidth": 393,
-        "scrollHeight": 1250,
+        "scrollHeight": 1206,
         "headerBottom": 117.578125,
         "footer": 1160.578125,
         "inputs": [
@@ -1199,7 +1199,7 @@
         "scrollWidth": 393,
         "scrollHeight": 852,
         "headerBottom": 117.578125,
-        "footer": 763,
+        "footer": 807,
         "inputs": [
           {
             "font": "16px",
@@ -1236,7 +1236,7 @@
         "scrollWidth": 393,
         "scrollHeight": 852,
         "headerBottom": 117.578125,
-        "footer": 763,
+        "footer": 807,
         "inputs": [
           {
             "font": "16px",
@@ -1257,7 +1257,7 @@
         "scrollWidth": 393,
         "scrollHeight": 852,
         "headerBottom": 117.578125,
-        "footer": 763,
+        "footer": 807,
         "inputs": [
           {
             "font": "16px",
@@ -1491,7 +1491,7 @@
         "scrollWidth": 430,
         "scrollHeight": 932,
         "headerBottom": 124.65625,
-        "footer": 843,
+        "footer": 887,
         "inputs": [
           {
             "font": "16px",
@@ -1528,7 +1528,7 @@
         "scrollWidth": 430,
         "scrollHeight": 932,
         "headerBottom": 124.65625,
-        "footer": 843,
+        "footer": 887,
         "inputs": [
           {
             "font": "16px",
@@ -1571,7 +1571,7 @@
         "width": 430,
         "height": 932,
         "scrollWidth": 430,
-        "scrollHeight": 1257,
+        "scrollHeight": 1213,
         "headerBottom": 124.65625,
         "footer": 1167.65625,
         "inputs": [
@@ -1690,7 +1690,7 @@
         "scrollWidth": 430,
         "scrollHeight": 932,
         "headerBottom": 124.65625,
-        "footer": 843,
+        "footer": 887,
         "inputs": [
           {
             "font": "16px",
@@ -1727,7 +1727,7 @@
         "scrollWidth": 430,
         "scrollHeight": 932,
         "headerBottom": 124.65625,
-        "footer": 843,
+        "footer": 887,
         "inputs": [
           {
             "font": "16px",
@@ -1748,7 +1748,7 @@
         "scrollWidth": 430,
         "scrollHeight": 932,
         "headerBottom": 124.65625,
-        "footer": 843,
+        "footer": 887,
         "inputs": [
           {
             "font": "16px",
@@ -2091,7 +2091,8 @@
       "longMarker": true,
       "customName": true,
       "fixedName": false
-    }
+    },
+    "note": "Storage/photo/offline PDF regression from the preceding UI iteration; current swipe-only navigation covered by gestureAndInterface and mobileLayout."
   },
   "emptyExports": [
     {
@@ -2181,9 +2182,10 @@
     "System file sharing, download/save confirmation",
     "Storage quota and browser data eviction on real devices"
   ],
-  "revision": "Participant navigation and photo-entry V2",
+  "revision": "Swipe-only participant section navigation",
   "gestureAndInterface": {
     "checks": [
+      "Activity has no previous or next buttons",
       "Activity has no ellipsis menu or clear-data control",
       "Host title appears without a section number",
       "Section title uses a visible color strip",
@@ -2205,6 +2207,7 @@
       "Photo entries use small borderless text with icons",
       "Activity photo entries obey the shared two-photo limit",
       "Activity photos appear in the same organizer section",
+      "Organizer can return to the final Memo through reverse touch alone",
       "Organizer title sits beside the logo",
       "Only the organizer exposes the clear-all-data action",
       "Organizer photo buttons sit to the right of section titles",

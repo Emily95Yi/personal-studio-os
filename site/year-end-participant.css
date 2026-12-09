@@ -105,3 +105,4 @@
 .yp-shell { overscroll-behavior-y:contain; }
 html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 .yp-collection-heading h2>span { display:block; }
+.yp-is-collection .yp-bottom-nav { justify-content:flex-end; }

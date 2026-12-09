@@ -1,4 +1,11 @@
 async page => {
+  const shift=async(p,direction)=>{
+    const ids=['01','02','03','04','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
+    if(!next)throw new Error('No adjacent participant section');
+    await p.locator('main').focus();await p.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await p.waitForTimeout(240);await p.mouse.move(2,120);await p.mouse.wheel(0,direction*120);
+    await p.locator(next==='collection'?'.yp-collection':`[data-yp-step="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
+  };
+
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Run only in the isolated localhost preview.');
   const empty=await page.evaluate(async()=>{const s=await import('./year-end-store.js');for(const mode of ['public','participant'])if(Object.keys((await s.loadDraft(mode)).records).length)return false;return true;});
   if(!empty)throw new Error('Existing records found. Use a new isolated browser session; records were not modified.');
@@ -80,10 +87,10 @@ async page => {
   await page.context().setOffline(false);await page.locator('[data-ye-action="close-dialog"]').click();
   await page.goto('http://127.0.0.1:4181/#/workshop/year-end-2026/participant');await page.locator('[data-ye-root]').waitFor();
   if(await page.locator('[data-ye-action="start"]').count())await page.locator('[data-ye-action="start"]').click();
-  await page.locator('[data-ye-action="next"]').click();await page.locator('[data-yp-step="02"]').waitFor();await save();check((await page.locator('[data-ye-memo="season-spring"]').inputValue())==='','Participant draft is isolated from public draft');
+  await shift(page,1);await page.locator('[data-yp-step="02"]').waitFor();await save();check((await page.locator('[data-ye-memo="season-spring"]').inputValue())==='','Participant draft is isolated from public draft');
   check(await page.locator('[data-ye-action="gallery"],[data-ye-action="draw"]').count()===0,'Participant does not expose online cards');
   await page.locator('[data-ye-memo="season-spring"]').fill('线下独立记录');await save();
-  while(!await page.locator('.yp-collection').count()){await page.locator('[data-ye-action="next"]').click();await page.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);}await page.locator('.yp-collection').waitFor();check(await page.locator('[data-yp-section]').count()===6&&await page.locator('[data-ye-import]').count()===12,'Workshop collection groups photos by six main sections');
+  while(!await page.locator('.yp-collection').count()){await shift(page,1);}await page.locator('.yp-collection').waitFor();check(await page.locator('[data-yp-section]').count()===6&&await page.locator('[data-ye-import]').count()===12,'Workshop collection groups photos by six main sections');
   await page.goto('http://127.0.0.1:4181/#/workshop/year-end-2026/host');await page.locator('[data-ye-root]').waitFor();
   if(await page.locator('[data-ye-action="start"]').count())await page.locator('[data-ye-action="start"]').click();
   await page.setViewportSize({width:1440,height:1000});await page.locator('[data-ye-host-menu]').hover();await page.locator('[data-ye-host-menu] [data-ye-step="imagine-first"]').click();

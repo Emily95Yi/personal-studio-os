@@ -1,4 +1,11 @@
 async page => {
+  const shift=async(p,direction)=>{
+    const ids=['01','02','03','04','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
+    if(!next)throw new Error('No adjacent participant section');
+    await p.locator('main').focus();await p.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await p.waitForTimeout(240);await p.mouse.move(2,120);await p.mouse.wheel(0,direction*120);
+    await p.locator(next==='collection'?'.yp-collection':`[data-yp-step="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
+  };
+
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Isolated localhost only');
   await page.reload();await page.locator('.yp-shell').waitFor();
   const results=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -8,12 +15,12 @@ async page => {
   const settled=()=>page.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
   const current=()=>page.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection');
   for(const [width,height] of [[375,667],[390,844],[393,852],[430,932]]){
-    await page.setViewportSize({width,height});while(await current()!=='01'){await page.locator('[data-ye-action="previous"]').click();await settled();}
+    await page.setViewportSize({width,height});while(await current()!=='01'){await shift(page,-1);}
     for(const id of ['01','02','03','04','05','06','collection']){
       if(id==='collection')await page.locator('.yp-collection').waitFor();else await page.locator(`[data-yp-step="${id}"]`).waitFor();
       const value=await page.evaluate(measure);results.push({id,failed:value.scrollWidth>width||value.outside.length>0||value.inputs.some(input=>parseFloat(input.font)<16||input.bg!=='rgb(255, 255, 255)'||input.scrollHeight>input.clientHeight+2),...value});
       await page.screenshot({path:`deliverables/year-end-participant-memo/${width}-${id}.png`,fullPage:true});
-      if(id!=='collection'){await page.locator('[data-ye-action="next"]').click();await settled();}
+      if(id!=='collection'){await shift(page,1);}
     }
   }
   return {checked:results.length,problems:results.filter(r=>r.failed),results,errors};
