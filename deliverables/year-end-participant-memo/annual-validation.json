@@ -1,0 +1,129 @@
+{
+  "checks": [
+    "Annual page uses one complete Memo and the requested title",
+    "No season markers or separate seasonal fields remain",
+    "Old seasonal content merges in order with raw paragraphs preserved",
+    "Annual Memo fills the page at 375×667",
+    "Annual Memo fills the page at 390×844",
+    "Annual Memo fills the page at 393×852",
+    "Annual Memo fills the page at 430×932",
+    "Annual Memo fills the page at 568×320",
+    "Annual Memo fills the page at 844×390",
+    "Edited annual Memo restores after reload without repeated migration",
+    "Organizer has one annual Memo and sixteen total Memos",
+    "Local PDF reads the unified annual record",
+    "Original seasonal source records remain intact"
+  ],
+  "layouts": [
+    {
+      "width": 375,
+      "height": 667,
+      "sw": 375,
+      "sh": 667,
+      "box": {
+        "x": 16,
+        "y": 92.9375,
+        "width": 343,
+        "height": 518.0625,
+        "top": 92.9375,
+        "right": 359,
+        "bottom": 611,
+        "left": 16
+      },
+      "font": "16px"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "sw": 390,
+      "sh": 844,
+      "box": {
+        "x": 16,
+        "y": 94.171875,
+        "width": 358,
+        "height": 693.828125,
+        "top": 94.171875,
+        "right": 374,
+        "bottom": 788,
+        "left": 16
+      },
+      "font": "16px"
+    },
+    {
+      "width": 393,
+      "height": 852,
+      "sw": 393,
+      "sh": 852,
+      "box": {
+        "x": 16,
+        "y": 94.40625,
+        "width": 361,
+        "height": 701.59375,
+        "top": 94.40625,
+        "right": 377,
+        "bottom": 796,
+        "left": 16
+      },
+      "font": "16px"
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "sw": 430,
+      "sh": 932,
+      "box": {
+        "x": 18,
+        "y": 97.484375,
+        "width": 394,
+        "height": 778.515625,
+        "top": 97.484375,
+        "right": 412,
+        "bottom": 876,
+        "left": 18
+      },
+      "font": "16px"
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "sw": 568,
+      "sh": 320,
+      "box": {
+        "x": 18,
+        "y": 80,
+        "width": 532,
+        "height": 192,
+        "top": 80,
+        "right": 550,
+        "bottom": 272,
+        "left": 18
+      },
+      "font": "16px"
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "sw": 844,
+      "sh": 390,
+      "box": {
+        "x": 60,
+        "y": 80,
+        "width": 724,
+        "height": 262,
+        "top": 80,
+        "right": 784,
+        "bottom": 342,
+        "left": 60
+      },
+      "font": "16px"
+    }
+  ],
+  "exportResult": {
+    "memo": "整理页补充\nANNUAL-REVIEW-END",
+    "title": "回望这一年",
+    "records": 1,
+    "pages": 2,
+    "original": "原春季记录\n"
+  },
+  "date": "2026-12-11"
+}

@@ -8,7 +8,7 @@ export function participantDefaults(){return {participantMemoVersion,participant
 export function participantGroupForSlot(slot){
   if(photoSlots.has(slot))return slot.slice(-2);
   if(['arrival','closing','present'].includes(slot)||slot.startsWith('warmup-'))return '01';
-  if(slot.startsWith('season'))return '02';
+  if(slot.startsWith('season')||slot==='year-review')return '02';
   if(slot.startsWith('wheel-'))return '03';
   if(slot.startsWith('scene-')||slot==='composition-overall')return '04';
   if(slot==='writing'||slot.startsWith('writing-'))return '05';
@@ -17,7 +17,7 @@ export function participantGroupForSlot(slot){
 // Only participant drafts migrate. Keep every original record and unknown property.
 export function migrateParticipantDraft(value){
   if(value.participantMemoVersion>participantMemoVersion)throw new Error('这份现场记录来自较新版本，请更新页面后再打开。');
-  const draft=structuredClone(value),legacy=!value.participantMemoVersion||value.participantMemoVersion<participantMemoVersion;
+  const draft=structuredClone(value),legacy=!value.participantMemoVersion||value.participantMemoVersion<2;
   draft.records??={};
   draft.participantDimensionNames=Array.from({length:6},(_,i)=>{
     const explicit=value.participantDimensionNames?.[i];if(typeof explicit==='string')return explicit;
@@ -40,6 +40,13 @@ export function migrateParticipantDraft(value){
       for(const [slot,source] of sources){pieces.push((source.title||('旧版'+(target==='writing'?'自由书写':'新年期待')+' · '+slot))+'\n'+source.memo);draft.participantMergedSlots.push(slot);}
       record.memo=pieces.join('\n\n');
     }
+  }
+  if(!value.participantMemoVersion||value.participantMemoVersion<3){
+    const sources=['season-spring','season-summer','season-autumn','season-winter','seasons-overall'];
+    const pieces=typeof draft.records['year-review']?.memo==='string'&&draft.records['year-review'].memo!==''?[draft.records['year-review'].memo]:[];
+    for(const slot of sources){const memo=draft.records[slot]?.memo;if(typeof memo==='string'&&memo!=='')pieces.push(memo);}
+    if(pieces.length){draft.records['year-review']={...draft.records['year-review'],slotId:'year-review',memo:pieces.join('\n\n'),photoIds:draft.records['year-review']?.photoIds??[]};}
+    draft.participantMergedSlots=[...new Set([...(draft.participantMergedSlots??[]),...sources])];
   }
   draft.participantMemoVersion=participantMemoVersion;
   if(draft.currentStepId==='00')draft.currentStepId='01';

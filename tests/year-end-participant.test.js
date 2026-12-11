@@ -11,8 +11,8 @@ const rec=(memo='',photoIds=[])=>({memo,photoIds});
 const legacy=records=>({key:'legacy',mode:'participant',schemaVersion:1,currentStepId:'07',started:true,records,selectedCards:{},drawnCards:{},composition:[],extra:{keep:'原样'}});
 
 test('fresh participant has six blank optional dimension names, six memo pages and one collection page',()=>{
- const draft=newDraft('participant');assert.equal(draft.participantMemoVersion,2);assert.deepEqual(draft.participantDimensionNames,Array(6).fill(''));assert.deepEqual(participantSteps.map(s=>s.id),['01','02','03','04','05','06','collection']);
- assert.deepEqual(participantSections.map(s=>s.fields.length),[3,4,7,3,1,1]);assert.equal(availableSteps('public').at(-1).id,'07');
+ const draft=newDraft('participant');assert.equal(draft.participantMemoVersion,3);assert.deepEqual(draft.participantDimensionNames,Array(6).fill(''));assert.deepEqual(participantSteps.map(s=>s.id),['01','02','03','04','05','06','collection']);
+ assert.deepEqual(participantSections.map(s=>s.fields.length),[3,1,7,3,1,1]);assert.equal(availableSteps('public').at(-1).id,'07');
  for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.equal((html.match(/<textarea/g)||[]).length,section.id==='03'?6:section.id==='04'?1:section.fields.length);assert.doesNotMatch(page,/ye-sidebar|data-ye-step=|<details|<canvas|任选提问|重构场景|图像重组/);}
 });
 test('old fixed dimensions and original Unicode records migrate additively and idempotently',()=>{
@@ -38,9 +38,9 @@ test('old separated writing and future text merge with original headings and lin
  assert.equal(participantJournalData(migrated).records.filter(record=>record.memo.includes('第一段')).length,1);
 });
 test('collection and active pages read the same Memo and dimension-name fields without trimming',()=>{
- const draft=newDraft('participant');record(draft,'season-spring').memo='春天\n\n保留最后空行\n';draft.participantDimensionNames[0]='可以清空的名称';record(draft,'wheel-body').memo='多张实体图卡的记录';
+ const draft=newDraft('participant');record(draft,'year-review').memo='春天\n\n保留最后空行\n';draft.participantDimensionNames[0]='可以清空的名称';record(draft,'wheel-body').memo='多张实体图卡的记录';
  draft.currentStepId='02';assert.ok(stepView(draft,'participant',{}).includes('春天\n\n保留最后空行\n'));assert.ok(collectionView(draft).includes('春天\n\n保留最后空行\n'));
- draft.participantDimensionNames[0]='';record(draft,'season-spring').memo='整理页的修改\n';draft.currentStepId='03';assert.match(stepView(draft,'participant',{}),/value="" placeholder=""/);assert.equal(participantJournalData(draft).sections[2].records[0].name,'');assert.equal(participantJournalData(draft).sections[1].records[0].memo,'整理页的修改\n');
+ draft.participantDimensionNames[0]='';record(draft,'year-review').memo='整理页的修改\n';draft.currentStepId='03';assert.match(stepView(draft,'participant',{}),/value="" placeholder=""/);assert.equal(participantJournalData(draft).sections[2].records[0].name,'');assert.equal(participantJournalData(draft).sections[1].records[0].memo,'整理页的修改\n');
 });
 test('deleting a migrated photo clears its old references without resurrecting it or deleting a shared blob',()=>{
  const draft=migrateDraft(legacy({'season-spring':rec('', ['shared','spring']),writing:rec('', ['shared'])}),'participant');
@@ -49,12 +49,12 @@ test('deleting a migrated photo clears its old references without resurrecting i
 });
 test('fresh six-section export preserves blank names, all Memos, photos and stored old composition',()=>{
  const draft=newDraft('participant');for(const section of participantSections){for(const field of section.fields)record(draft,field.slot).memo=field.slot+'\n完整原文';record(draft,section.photoSlot).photoIds=[section.id+'a',section.id+'b'];}
- draft.participantDimensionNames[2]='日本語の名前😀';draft.composition=[{cardId:'reflection-01',x:.2,y:.4,rotation:8,scale:.3,zIndex:1}];const data=participantJournalData(draft);assert.equal(data.sections.length,6);assert.equal(data.records.filter(r=>r.memo).length,19);assert.equal(data.records.flatMap(r=>r.photoIds).length,12);assert.equal(data.sections[2].records[0].name,'');assert.equal(data.sections[2].records[2].title,'日本語の名前😀');assert.deepEqual(data.composition,draft.composition);
+ draft.participantDimensionNames[2]='日本語の名前😀';draft.composition=[{cardId:'reflection-01',x:.2,y:.4,rotation:8,scale:.3,zIndex:1}];const data=participantJournalData(draft);assert.equal(data.sections.length,6);assert.equal(data.records.filter(r=>r.memo).length,16);assert.equal(data.records.flatMap(r=>r.photoIds).length,12);assert.equal(data.sections[2].records[0].name,'');assert.equal(data.sections[2].records[2].title,'日本語の名前😀');assert.deepEqual(data.composition,draft.composition);
 });
 
 test('participant uses Host titles, quiet accents and local photo actions without a settings directory',()=>{
  const draft=newDraft('participant');draft.started=true;
- for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.ok(page.includes(hostGroups.find(group=>group.id===section.id).title));assert.match(page,new RegExp('yp-tone-'+section.id));assert.doesNotMatch(page,/data-ye-action="settings"|data-ye-action="clear-all"|data-ye-action="previous"|data-ye-action="next"|ye-step-number/);assert.equal((html.match(/data-ye-import=/g)||[]).length,2);assert.ok(html.indexOf('yp-step-photos')>html.lastIndexOf('</textarea>'));}
+ for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.ok(page.includes(section.id==='02'?'回望这一年':hostGroups.find(group=>group.id===section.id).title));assert.match(page,new RegExp('yp-tone-'+section.id));assert.doesNotMatch(page,/data-ye-action="settings"|data-ye-action="clear-all"|data-ye-action="previous"|data-ye-action="next"|ye-step-number/);assert.equal((html.match(/data-ye-import=/g)||[]).length,2);assert.ok(html.indexOf('yp-step-photos')>html.lastIndexOf('</textarea>'));}
  draft.currentStepId='collection';const html=collectionView(draft),page=shell(draft,'participant',html,{view:'step'});assert.match(page,/yp-brand-title">整理我的年度手帐/);assert.doesNotMatch(page,/清除所有数据|data-ye-action="offline"|记录仅保存在此设备/);const preview=shell(draft,'participant',journalView(draft),{view:'journal'});assert.match(preview,/我的年度梳理手帐/);assert.equal((preview.match(/data-ye-action="clear-all"/g)||[]).length,1);assert.doesNotMatch(page,/data-ye-action="previous"|data-ye-action="next"/);assert.doesNotMatch(html,/<label[^>]*>自由书写<|<label[^>]*>新年期待</);assert.equal((html.match(/yp-photo-add-compact/g)||[]).length,6);assert.equal((html.match(/class="yp-dimension-example"/g)||[]).length,1);assert.doesNotMatch(html,/<small class="yp-dimension-example"/);
 });
 test('participant swipe boundaries preserve normal long-page scrolling in both directions',()=>{
@@ -86,4 +86,11 @@ test('three story stages progressively reveal one Memo and read-only filled hist
  const draft=newDraft('participant');draft.currentStepId='04';record(draft,'scene-0').memo='原有故事';record(draft,'scene-1').memo='未知的变化';
  for(const [index,sub] of ['0','participant:story-1','participant:story-2'].entries()){draft.currentSubStepId=sub;const html=stepView(draft,'participant',{});assert.equal((html.match(/<textarea/g)||[]).length,1);assert.match(html,new RegExp('data-ye-memo="scene-'+index+'"'));assert.equal((html.match(/data-yp-reference-slot=/g)||[]).length,index);}
  assert.equal(journalData(draft).sections[3].records.length,3);assert.equal(journalData(draft).sections[2].records.at(-1).title,'回看自己的生命之轮，此刻的你想到了什么？');
+});
+
+test('annual review merges old season Memos once without disturbing v2 photos, names or stage positions',()=>{
+ const source={...newDraft('participant'),participantMemoVersion:2,currentStepId:'04',currentSubStepId:'participant:story-2',records:{'season-spring':rec('春天原文\n'), 'season-summer':rec('夏天\n\n段落'),'season-autumn':rec('秋天'),'season-winter':rec('冬天'),'seasons-overall':rec('整体补充'),'year-review':rec('已有年度记录'),'participant-photos-02':rec('', ['b','a']),'writing-0':rec('已合并的文字'),writing:rec('已合并的文字')},participantMergedSlots:['writing-0']};
+ const migrated=migrateDraft(source,'participant');assert.equal(migrated.records['year-review'].memo,'已有年度记录\n\n春天原文\n\n\n夏天\n\n段落\n\n秋天\n\n冬天\n\n整体补充');assert.deepEqual(migrated.records['participant-photos-02'].photoIds,['b','a']);assert.deepEqual(migrated.participantDimensionNames,Array(6).fill(''));assert.equal(migrated.currentSubStepId,'participant:story-2');assert.equal(migrated.records.writing.memo,'已合并的文字');assert.deepEqual(migrateDraft(migrated,'participant'),migrated);assert.equal(source.records['season-spring'].memo,'春天原文\n');
+ const cleared=structuredClone(migrated);cleared.records['year-review'].memo='';assert.equal(migrateDraft(cleared,'participant').records['year-review'].memo,'');const html=collectionView(migrated);assert.equal((html.match(/data-ye-memo="year-review"/g)||[]).length,1);assert.doesNotMatch(html,/data-ye-memo="season-/);const records=participantJournalData(migrated).sections[1].records;assert.equal(records.length,1);assert.equal(records[0].id,'year-review');
+ migrated.currentStepId='02';const view=stepView(migrated,'participant',{});assert.equal((view.match(/<textarea/g)||[]).length,1);assert.doesNotMatch(view,/yp-season-dot|<label[^>]*>春|<label[^>]*>夏/);
 });

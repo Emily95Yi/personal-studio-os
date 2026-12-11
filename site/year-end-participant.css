@@ -198,3 +198,5 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 @media(orientation:landscape) and (max-height:550px) {
   .yp-progressive .yp-reference.yp-reference-photos { max-height:calc(var(--yp-viewport-height,100svh)*.48); align-self:center; }
 }
+/* Annual recall is one continuous Memo in every screen orientation. */
+.yp-is-step .yp-memos[data-yp-step="02"] { display:flex; flex-direction:column; }

@@ -9,5 +9,5 @@ async page => {
   if(Object.keys(after.participant.records).length||after.photos||after.participant.participantDimensionNames.some(Boolean))throw new Error('Participant data was not fully cleared');
   if(JSON.stringify(before.publicDraft)!==JSON.stringify(after.publicDraft))throw new Error('Public draft must remain independent');
   if(after.pdfReference)throw new Error('In-memory export reference must be released');
-  return {checks:['Manual clear removes all nineteen Memos, names and twelve local photos','Public draft remains unchanged','Cleared page retains no in-memory PDF reference'],errors:[]};
+  return {checks:['Manual clear removes all sixteen Memos, names and twelve local photos','Public draft remains unchanged','Cleared page retains no in-memory PDF reference'],errors:[]};
 }
