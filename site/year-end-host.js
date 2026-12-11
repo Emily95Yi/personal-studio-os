@@ -1,28 +1,37 @@
 import { escapeHtml as esc } from './html.js';
 import { hostSteps, dimensions } from './year-end-config.js';
-import { hostGroups } from './year-end-host-config.js';
+import { hostGroups, hostWheelDefaults } from './year-end-host-config.js';
 import { normalizeWritingSettings } from './year-end-host-player.js';
 
-export const HOST_LAYOUT_VERSION = 8;
+export const HOST_LAYOUT_VERSION = 9;
 export function restoreHostState(saved = {}) {
   const previous={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-open','04':'imagine-first','04-new':'imagine-new','05':'writing-start','06':'future','07':'poem'};
   const original={'00':'welcome','01':'sense','02':'seasons','03':'wheel-open','04':'imagine-first','05':'writing-start','06':'future','07':'poem'};
   const old=saved?.hostLayoutVersion>=5 ? saved.currentStepId : (saved?.hostLayoutVersion>=2 ? previous : original)[saved?.currentStepId??'00'];
   const replacements={'wheel-open':'wheel-define','wheel-review':'wheel-reflect','wheel-focus':'wheel-resonate','imagine-compose':'imagine-next','writing-start':'writing','writing-all':'writing'};
   const topic=/^writing-([0-4])$/.exec(old??'');
-  const id=topic?'writing':replacements[old]??old;
-  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:id==='draw'&&saved?.hostExpressionRevealed===true?'warmup:time':'0',hostLayoutVersion:HOST_LAYOUT_VERSION,
+  const id=old==='wheel-supplement'?'wheel-classify':topic?'writing':replacements[old]??old;
+  const names=Array.isArray(saved?.hostDimensionNames)&&(saved.hostLayoutVersion>=9||saved.hostDimensionNames.some(name=>typeof name==='string'&&name.trim()))?saved.hostDimensionNames:hostWheelDefaults;
+  const wheelPhase=old==='wheel-supplement'?1:saved?.hostWheelPhase===1?1:0;
+  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:id==='wheel-classify'?'wheel:placement:'+wheelPhase:id==='draw'&&saved?.hostExpressionRevealed===true?'warmup:time':'0',hostLayoutVersion:HOST_LAYOUT_VERSION,
     hostExpressionRevealed:saved?.hostExpressionRevealed===true,
     hostWritingTopic:topic?Number(topic[1]):Math.max(0,Math.min(4,Math.trunc(Number(saved?.hostWritingTopic)||0))),
     hostWritingSettings:normalizeWritingSettings(saved?.hostWritingSettings),
-    hostDimensionNames:Array.from({length:6},(_,i)=>typeof saved?.hostDimensionNames?.[i]==='string'?saved.hostDimensionNames[i].slice(0,32):''),
+    hostDimensionNames:Array.from({length:6},(_,i)=>typeof names[i]==='string'?names[i].slice(0,32):''),
+    hostWheelPhase:wheelPhase,
+    hostKeywordPositions:saved?.hostKeywordPositions&&typeof saved.hostKeywordPositions==='object'?saved.hostKeywordPositions:{},
+    hostTimers:saved?.hostTimers&&typeof saved.hostTimers==='object'?saved.hostTimers:{},
   };
 }
 // Both expression prompts are visible immediately; each navigation gesture changes page.
 export function hostMoveTarget(draft,delta) {
   if(delta!==1&&delta!==-1)return null;
+  if(draft.currentStepId==='wheel-classify'){
+    if(delta===1&&draft.hostWheelPhase!==1)return {id:'wheel-classify',wheelPhase:1};
+    if(delta===-1&&draft.hostWheelPhase===1)return {id:'wheel-classify',wheelPhase:0};
+  }
   const next=hostSteps[hostSteps.findIndex(step=>step.id===draft.currentStepId)+delta];
-  return next?{id:next.id,reveal:next.id==='draw'}:null;
+  return next?{id:next.id,...(next.id==='wheel-classify'?{wheelPhase:delta<0?1:0}:{reveal:next.id==='draw'})}:null;
 }
 const text=value=>esc(value??'').replaceAll('\n','<br>');
 // Keep clauses together when a column has room; only a clause wider than the column may wrap internally.
@@ -69,8 +78,10 @@ export function hostPage(draft) {
   if(step.kind==='warmup-meet')body=`<p class="ye-screen-warmup-lead">${esc(step.lead)}</p><div class="ye-screen-introductions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.question)}</h2><p>${copy(d.description)}</p></section>`).join('')}</div><p class="ye-screen-warmup-time">${esc(step.shareTime)}</p><div class="ye-screen-warmup-listening" aria-label="倾听提示">${step.listening.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
   if(step.kind==='year-instructions')body=`<div class="ye-year-instructions">${step.actions.map(line=>`<p>${esc(line)}</p>`).join('')}</div><div class="ye-year-keywords" aria-label="唤醒记忆的关键词">${step.perspectives.map(([label],i)=>`<span class="ye-year-keyword ye-tone-${i%4}">${esc(label)}</span>`).join('')}</div>`;
   if(step.kind==='year-questions')body=`<div class="ye-year-compact-instructions">${step.compact.map(line=>`<p>${esc(line)}</p>`).join('')}</div><div class="ye-year-question-layout"><div class="ye-screen-year-perspectives">${step.perspectives.map(([label,prompt])=>`<div class="ye-screen-year-row"><h2>${esc(label)}</h2><p>${copy(prompt)}</p></div>`).join('')}</div><aside class="ye-year-extensions" aria-label="更多记忆线索">${step.extensions.map((word,i)=>`<span class="ye-tone-${i%4}">${esc(word)}</span>`).join('')}</aside></div>`;
-  if(step.kind==='wheel')body=`<div class="ye-screen-illustrated is-wheel"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,step.wheelVariant)}</div><div>${section(step.wheelVariant==='define'?'写下自己的维度':step.wheelVariant==='classify'?'重新归类四季图卡':'为留白带来新的图像',actions(step.actions))}${share(step)}</div></div>`;
-  if(step.kind==='reflection')body=actions(step.actions)+questions(step.optional,{accent:true});
+  if(step.kind==='wheel-define')body=`<div class="ye-wheel-define-layout"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'define')}</div><div class="ye-wheel-definition-copy"><div class="ye-wheel-definition-guidance">${step.actions.map(line=>`<p>${copy(line)}</p>`).join('')}</div><div class="ye-wheel-dimensions" aria-label="六个可调整的默认维度">${draft.hostDimensionNames.map((name,i)=>`<label class="ye-tone-${i%5}"><span>${i+1}</span><input type="text" data-ye-host-dimension="${i}" value="${esc(name)}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false"></label>`).join('')}</div></div></div><div class="ye-wheel-keywords" data-ye-keyword-cloud aria-label="可拖动的维度参考词">${step.keywords.map((word,i)=>`<button type="button" data-ye-wheel-keyword="${i}" class="ye-tone-${i%5}" aria-label="${esc(word)}，可拖动或用方向键移动">${esc(word)}</button>`).join('')}</div>`;
+  if(step.kind==='wheel-placement')body=`<div class="ye-wheel-placement-layout ${draft.hostWheelPhase===1?'is-supplement':''}" data-ye-wheel-placement data-phase="${draft.hostWheelPhase===1?1:0}"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'placement')}</div><div>${actions(step.actions)}<div class="ye-wheel-phase-controls" aria-label="图卡放置示意"><button type="button" data-ye-action="host-wheel-phase" data-phase="0" aria-pressed="${draft.hostWheelPhase!==1}">放入上一轮的卡</button><button type="button" data-ye-action="host-wheel-phase" data-phase="1" aria-pressed="${draft.hostWheelPhase===1}">抽卡补全</button></div></div></div>`;
+  if(step.kind==='wheel-global')body=`<div class="ye-wheel-global-guidance">${step.actions.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
+  if(step.kind==='reflection')body=actions(step.actions)+questions(step.optional??[],{accent:true});
   if(step.kind==='sharing')body=`<div class="ye-screen-sharing"><div>${section('轮流向大家介绍',actions(step.actions))}<p class="ye-screen-share"><strong>${esc(step.shareTime)}</strong></p></div>${section('一起倾听',questions(step.listening))}</div>`;
   if(step.kind==='resonance')body=`<div class="ye-screen-resonance">${step.sources.map((s,i)=>`<section class="ye-tone-${i}"><h2>${esc(s.title)}</h2><p>${copy(s.action)}</p></section>`).join('')}</div><div class="ye-screen-resonance-questions">${questions(step.optional)}</div>`;
   if(step.kind==='wheel-reflection')body=`<p class="ye-screen-reflect-guidance">${copy(step.guidance)}</p><div class="ye-screen-reflect-regions">${step.exploration.map(g=>section(g.title,questions(g.questions,{accent:true}))).join('')}</div>`;
@@ -81,7 +92,7 @@ export function hostPage(draft) {
   if(step.kind==='poem')body=`<div class="ye-screen-poem">${actions(step.actions)}</div>`;
   if(step.kind==='journal')body=`${actions(step.actions)}<div class="ye-screen-journal-entry"><button type="button" data-ye-action="qr">${qrIcon}<span>打开参加者二维码</span></button></div>`;
   const writing=step.group==='05';
-  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.kind==='warmup-sense'?breath():''}${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${step.hint?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:''}</article>`;
+  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.kind==='warmup-sense'?breath():''}${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${step.hint?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:''}${step.timerSeconds?hostTimer(step):''}</article>`;
 }
 export function hostWheel(names = [],variant='define') {
   const sectors = dimensions.map((d,i)=>{
@@ -90,8 +101,15 @@ export function hostWheel(names = [],variant='define') {
   }).join('');
   const positions=[[218,70,0,-6],[270,70,0,8],[245,267,2,-4],[83,177,4,7]];
   const waiting=[[320,170,1,5],[133,285,3,-6],[137,69,5,4]];
-  const cards=variant==='define'?'':positions.map(([x,y,zone,r])=>`<rect data-ye-wheel-card="existing" data-zone="${zone}" x="${x}" y="${y}" width="40" height="57" rx="4" transform="rotate(${r} ${x+20} ${y+28})" fill="#fffdf9" stroke="#899f97" stroke-width="1.5"/>`).join('')+(variant==='supplement'?waiting.map(([x,y,zone,r])=>`<rect data-ye-wheel-card="waiting" data-zone="${zone}" x="${x}" y="${y}" width="40" height="57" rx="4" transform="rotate(${r} ${x+20} ${y+28})" fill="none" stroke="#708e85" stroke-width="1.5" stroke-dasharray="5 4"/>`).join(''):'');
-  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'可自由命名的六区域生命之轮':variant==='classify'?'四张四季图卡进入六个区域，同一区域可放入多张':'已有图卡与等待补充图卡的区域'}">${sectors}${cards}</svg>${variant==='define'?Array.from({length:6},(_,i)=>`<input type="text" data-ye-host-dimension="${i}" value="${esc(names[i] ?? '')}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false">`).join(''):''}</div>`;
+  const card=([x,y,zone,r],kind)=>`<g class="ye-wheel-card-${kind}"><rect data-ye-wheel-card="${kind}" data-zone="${zone}" x="${x}" y="${y}" width="40" height="57" rx="4" transform="rotate(${r} ${x+20} ${y+28})" fill="${kind==='existing'?'#fffdf9':'#f8f0df'}" stroke="#899f97" stroke-width="1.5"/></g>`;
+  const cards=variant==='define'?'':positions.map(p=>card(p,'existing')).join('')+waiting.map(p=>card(p,'waiting')).join('');
+  const labels=dimensions.map((_,i)=>{const angle=(-60+i*60)*Math.PI/180;return `<text x="${200+112*Math.cos(angle)}" y="${200+112*Math.sin(angle)}" class="ye-wheel-zone-label" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;}).join('');
+  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'六个可调整维度的生命之轮':'先放入四张回顾图卡，再抽卡补全六个区域'}">${sectors}${labels}${cards}</svg></div>`;
+}
+
+function hostTimer(step){
+  const value=String(Math.floor(step.timerSeconds/60)).padStart(2,'0')+':'+String(step.timerSeconds%60).padStart(2,'0');
+  return `<div class="ye-host-timer" aria-label="手动计时"><span class="ye-host-timer-label">${step.timerSeconds===600?'本轮书写':'每人'}</span><output data-ye-host-timer aria-label="剩余时间">${value}</output><button type="button" data-ye-action="host-timer-toggle">开始</button><button type="button" data-ye-action="host-timer-reset">重置</button><span class="ye-host-timer-status" data-ye-timer-status role="status">尚未开始</span></div>`;
 }
 
 function welcomePage(step) {

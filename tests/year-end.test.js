@@ -1,3 +1,4 @@
+import { hostWheelDefaults, hostWheelKeywords, hostWheelSchedule } from '../site/year-end-host-config.js';
 import { restoreHostState, hostNotes, hostMoveTarget } from '../site/year-end-host.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -47,17 +48,23 @@ test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   d.currentStepId='welcome';for(const text of ['昵称','诗歌卡','喜欢的便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
   assert.deepEqual(availableSteps('participant').map(s=>s.id),['01','02','03','04','05','06','collection']);
 });
-test('Host wheel leaves six dimensions blank and distinguishes classification, supplement, sharing and reflection',()=>{
+test('Host wheel starts with editable defaults and preserves the seven-stage flow',()=>{
   const d={...newDraft('host'),...restoreHostState(),currentStepId:'wheel-define'};
-  let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.equal((html.match(/value=""/g)||[]).length,6);
-  assert.doesNotMatch(html,/身体与休息|工作与学习|关系与连接|兴趣与探索|随机抽取六张|随机抽取2–4张/);
-  d.hostDimensionNames[0]='自己的<维度>';assert.match(stepView(d,'host',{}),/自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});assert.match(hostNotes(d),/身体与休息/);
-  d.currentStepId='wheel-classify';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,4);assert.equal((html.match(/data-zone="0"/g)||[]).length,2);assert.match(html,/同一个维度可以放入多张/);
-  d.currentStepId='wheel-supplement';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(html,/六个区域分别至少有一张/);assert.doesNotMatch(html,/2–4|完成率|百分比/);
-  d.currentStepId='wheel-observe';assert.doesNotMatch(stepView(d,'host',{}),/<svg|<img/);
-  d.currentStepId='wheel-share';assert.match(stepView(d,'host',{}),/每人4分钟|不打断、不解读、不评价、不提供建议/);
-  d.currentStepId='wheel-resonate';for(const s of ['来自自己的图卡','来自他人的图卡','一张卡，一句话'])assert.ok(plain(stepView(d,'host',{})).includes(s));
-  d.currentStepId='wheel-reflect';for(const g of hostSteps.find(s=>s.id===d.currentStepId).exploration)for(const q of g.questions)assert.ok(plain(stepView(d,'host',{})).includes(q));
+  let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.deepEqual(d.hostDimensionNames,hostWheelDefaults);for(const word of hostWheelKeywords)assert.ok(html.includes(word));
+  d.hostDimensionNames[0]='自己的<维度>';assert.match(stepView(d,'host',{}),/自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
+  d.currentStepId='wheel-classify';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,4);assert.equal((html.match(/data-zone="0"/g)||[]).length,2);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/每个维度都放上至少一张卡/);assert.match(plain(html),/同一个维度可以放入多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
+  d.currentStepId='wheel-observe';html=stepView(d,'host',{});assert.doesNotMatch(html,/<svg|<img/);assert.equal((html.match(/<li/g)||[]).length,5);
+  d.currentStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/每人4分钟/);assert.match(stepView(d,'host',{}),/data-ye-host-timer/);
+  d.currentStepId='wheel-resonate';assert.match(plain(stepView(d,'host',{})),/其他人的分享中/);
+  d.currentStepId='wheel-reflect';for(const q of hostSteps.find(s=>s.id===d.currentStepId).actions)assert.ok(plain(stepView(d,'host',{})).includes(q));
+  d.currentStepId='wheel-echo';assert.match(plain(stepView(d,'host',{})),/刚才写下的话/);
+  assert.equal(hostWheelSchedule.reduce((n,[,minutes])=>n+minutes,0),70);
+});
+test('Host wheel migrations retain custom names and intentional blanks; placement reverses within one page',()=>{
+ assert.deepEqual(restoreHostState({hostLayoutVersion:8,hostDimensionNames:Array(6).fill('')}).hostDimensionNames,hostWheelDefaults);
+ const names=['自己的主题','','身体','','',''];assert.deepEqual(restoreHostState({hostLayoutVersion:8,hostDimensionNames:names}).hostDimensionNames,names);assert.deepEqual(restoreHostState({hostLayoutVersion:9,hostDimensionNames:Array(6).fill('')}).hostDimensionNames,Array(6).fill(''));
+ const saved=restoreHostState({hostLayoutVersion:8,currentStepId:'wheel-supplement'});assert.equal(saved.currentStepId,'wheel-classify');assert.equal(saved.hostWheelPhase,1);
+ assert.deepEqual(hostMoveTarget({currentStepId:'wheel-classify',hostWheelPhase:0},1),{id:'wheel-classify',wheelPhase:1});assert.deepEqual(hostMoveTarget({currentStepId:'wheel-classify',hostWheelPhase:1},-1),{id:'wheel-classify',wheelPhase:0});assert.deepEqual(hostMoveTarget({currentStepId:'wheel-observe'},-1),{id:'wheel-classify',wheelPhase:1});assert.deepEqual(hostMoveTarget({currentStepId:'wheel-classify',hostWheelPhase:1},1),{id:'wheel-observe',reveal:false});
 });
 test('Host migration preserves old positions, custom dimensions and the selected writing topic',()=>{
   const mappings={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-define','04':'imagine-first','04-new':'imagine-new','05':'writing','06':'future','07':'poem'};
@@ -105,7 +112,7 @@ test('Host copy removes requested labels and uses accent strips for wheel prompt
   const d={...newDraft('host'),...restoreHostState()};
   for(const step of hostSteps){d.currentStepId=step.id;const html=stepView(d,'host',{});assert.doesNotMatch(plain(html),/若该维度有多张图卡|再次观察图卡，想象自己走进画面中的场景|此刻的你，有没有想做的事情|感官练习|选一个颜色|画一个图案|为四季留下片段|可选的探索方向|愿意的话，可以分享诗句|按照自己的意愿分享/);assert.doesNotMatch(html,/>诗歌分享(?: ·|<)/);if(step.group==='03')assert.doesNotMatch(html,/is-colored/);}
   d.currentStepId='poem';assert.match(plain(stepView(d,'host',{})),/将卡牌背面的诗歌分享给大家/);
-  d.currentStepId='wheel-reflect';assert.match(stepView(d,'host',{}),/is-accent/);
+  d.currentStepId='wheel-reflect';assert.match(stepView(d,'host',{}),/ye-wheel-global-guidance/);
 });
 
 test('V3 warm-up separates all guided text from projection and shares only after both drawings',()=>{
@@ -141,7 +148,7 @@ test('Host annual recall uses nine open perspectives and simplified question hea
 
 test('Host annual recall progresses from instructions through questions to shared-memory follow-up',()=>{
  assert.deepEqual(hostMoveTarget({currentStepId:'seasons'},1),{id:'seasons-questions',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-questions'},1),{id:'seasons-echo',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-echo'},1),{id:'wheel-define',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-echo'},-1),{id:'seasons-questions',reveal:false});
- const d={...restoreHostState(),currentStepId:'seasons'},intro=stepView(d,'host',{});assert.equal((intro.match(/class="ye-year-keyword /g)||[]).length,9);assert.equal((intro.match(/<div class="ye-year-instructions">/g)||[]).length,1);assert.doesNotMatch(intro,/ye-screen-year-row|不必记得完整/);assert.match(plain(intro),/选择3～4张/);
+ const d={...restoreHostState(),currentStepId:'seasons'},intro=stepView(d,'host',{});assert.equal((intro.match(/class="ye-year-keyword /g)||[]).length,9);assert.equal((intro.match(/<div class="ye-year-instructions">/g)||[]).length,1);assert.doesNotMatch(intro,/ye-screen-year-row|不必记得完整/);assert.match(plain(intro),/选择4张/);
  d.currentStepId='seasons-questions';const questions=stepView(d,'host',{});assert.match(questions,/ye-year-compact-instructions/);assert.equal((questions.match(/class="ye-screen-year-row"/g)||[]).length,9);assert.equal(hostSteps.find(s=>s.id===d.currentStepId).compact.length,4);for(const word of hostSteps.find(s=>s.id===d.currentStepId).extensions)assert.ok(plain(questions).includes(word));d.currentStepId='seasons-echo';assert.match(plain(stepView(d,'host',{})),/刚才听见的故事，有没有唤醒一些属于自己的记忆？/);
  d.currentStepId='draw';assert.doesNotMatch(plain(stepView(d,'host',{})),/此刻的天气|时间的线条|选择你想使用的颜色/);
 });

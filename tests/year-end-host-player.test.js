@@ -1,3 +1,4 @@
+import { createHostTimer } from '../site/year-end-host-timer.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWritingPlayer, normalizeWritingSettings } from '../site/year-end-host-player.js';
@@ -9,3 +10,11 @@ test('a body click pause retains the current elapsed time and never resumes on i
 test('dialogs block playback while explicit resume can take effect after closing',()=>{const {clock,player}=fixture();player.enter();player.pause();player.setBlocked('dialog',true);player.resume();clock.tick(80000);assert.equal(clock.pending(),0);player.setBlocked('dialog',false);clock.tick(34999);assert.equal(player.snapshot().topic,0);clock.tick(1);assert.equal(player.snapshot().topic,1);});
 test('autoplay switch and duration work; entering again starts automatically and leaving frees timers',()=>{const {clock,player}=fixture();player.enter();player.configure({enabled:false,durationSeconds:40});clock.tick(90000);assert.equal(player.snapshot().topic,0);player.select(2);clock.tick(90000);assert.equal(player.snapshot().topic,2);player.configure({enabled:true});clock.tick(39999);assert.equal(player.snapshot().topic,2);clock.tick(1);assert.equal(player.snapshot().topic,3);player.pause();player.leave();assert.equal(clock.pending(),0);player.enter(1);assert.equal(player.snapshot().paused,false);assert.equal(player.snapshot().durationSeconds,40);player.destroy();assert.equal(clock.pending(),0);});
 test('retired idle preference is ignored, and invalid settings clamp safely',()=>{assert.deepEqual(normalizeWritingSettings({enabled:false,durationSeconds:0,idleSeconds:100}),{enabled:false,durationSeconds:5});assert.deepEqual(normalizeWritingSettings(null),{enabled:true,durationSeconds:35});assert.deepEqual(normalizeWritingSettings({durationSeconds:'no'}),{enabled:true,durationSeconds:35});});
+
+
+test('manual Host countdown stays idle until started, pauses precisely and resets without navigation',()=>{
+ const clock=fakeClock(),updates=[],timer=createHostTimer({clock,onUpdate:s=>updates.push(s)});timer.enter(240);clock.tick(10000);assert.equal(timer.snapshot().remainingMs,240000);assert.equal(clock.pending(),0);timer.start();clock.tick(1250);timer.pause();assert.equal(timer.snapshot().remainingMs,238750);clock.tick(30000);assert.equal(timer.snapshot().remainingMs,238750);timer.start();clock.tick(750);assert.equal(timer.snapshot().remainingMs,238000);timer.reset();assert.equal(timer.snapshot().remainingMs,240000);assert.equal(timer.snapshot().running,false);assert.equal(clock.pending(),0);
+});
+test('Host countdown completes silently at zero and leaving or restoring never starts it automatically',()=>{
+ const clock=fakeClock(),timer=createHostTimer({clock});timer.enter(60,{remainingMs:1250});assert.equal(timer.snapshot().running,false);timer.start();clock.tick(1250);assert.equal(timer.snapshot().remainingMs,0);assert.equal(timer.snapshot().running,false);assert.equal(clock.pending(),0);timer.enter(240);timer.start();clock.tick(375);timer.leave();const saved=timer.snapshot();assert.equal(saved.remainingMs,239625);clock.tick(90000);timer.enter(240,saved);assert.equal(timer.snapshot().remainingMs,239625);assert.equal(timer.snapshot().running,false);timer.start();timer.destroy();assert.equal(clock.pending(),0);
+});

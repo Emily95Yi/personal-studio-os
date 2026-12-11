@@ -1,9 +1,10 @@
 import { participantSections, participantPhotoLimit, participantPages, participantMoveTarget } from './year-end-participant-config.js';
 import { removeParticipantPhoto } from './year-end-participant-model.js';
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
+import { createHostTimer } from './year-end-host-timer.js';
 import { createWritingPlayer } from './year-end-host-player.js';
 import { restoreHostState, HOST_LAYOUT_VERSION, hostNotes, hostMoveTarget } from './year-end-host.js';
-import { eventConfig, seasons, dimensions, deck, steps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
+import { eventConfig, seasons, dimensions, deck, steps, hostSteps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
 import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
 import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
 import { shell, welcome, stepView, collectionView, journalView, journalData, cardImage, privacyText, button } from './year-end-view.js';
@@ -21,7 +22,7 @@ const participantNavigation=mode==='participant'?createParticipantNavigation({ap
 let editingPhoto, gallerySlot, gallerySelection, lastPdfUrl, toastTimer, drag;
 let navigationRevision = 0, hostTransitioning = false, hostWheelTotal = 0, lastHostWheelAt = 0, hostWheelNeedsRest = false;
 let offlineMessage = '可提前准备离线资源';
-let hostControlsTimer, hostWritingPlayer, hostWritingProgress;
+let hostControlsTimer, hostWritingPlayer, hostWritingProgress, hostTimer, hostTimerId=null, hostKeywordDrag=null, hostTimerSavedSecond=null;
 const hostMotionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 hostMotionPreference.addEventListener('change',()=>{if(isHostWriting())updateHostWriting(hostWritingPlayer.snapshot());});
 const isHostWriting=()=>mode==='host'&&draft?.currentStepId==='writing';
@@ -50,6 +51,40 @@ function writingControls(){
   const value=hostWritingPlayer.snapshot();
   return `<section class="ye-host-writing-settings"><h3>自由书写轮播</h3><label><input type="checkbox" data-ye-writing-setting="enabled" ${value.enabled?'checked':''}> 自动播放</label><div class="ye-host-writing-buttons">${button('上一组','host-writing-previous')}${button(value.paused?'继续轮播':'暂停轮播','host-writing-pause',value.enabled?'':'disabled')}${button('下一组','host-writing-next')}</div><div class="ye-host-writing-times"><label>每组停留（秒）<input type="number" min="5" max="600" step="1" value="${value.durationSeconds}" data-ye-writing-setting="durationSeconds"></label></div><p class="ye-soft-note">点击画面或Topic会暂停轮播，点击“继续轮播”后恢复。鼠标移动和滚动不会暂停。</p></section>`;
 }
+function updateHostTimer(value){
+  if(!hostTimerId||!draft)return;
+  draft.hostTimers[hostTimerId]={remainingMs:value.remainingMs};
+  const seconds=Math.ceil(value.remainingMs/1000),minute=Math.floor(seconds/60);
+  const output=app.querySelector('[data-ye-host-timer]');
+  if(output)output.textContent=String(minute).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+  const toggle=app.querySelector('[data-ye-action="host-timer-toggle"]');
+  if(toggle){toggle.textContent=value.running?'暂停':value.remainingMs===value.durationMs?'开始':'继续';toggle.disabled=value.remainingMs===0;}
+  const status=app.querySelector('[data-ye-timer-status]'),statusText=value.running?'计时中':seconds===0?'时间到了，按现场节奏收尾':value.remainingMs===value.durationMs?'尚未开始':'已暂停';if(status&&status.textContent!==statusText)status.textContent=statusText;
+  if(hostTimerSavedSecond!==seconds||!value.running){hostTimerSavedSecond=seconds;void persist();}
+}
+function syncHostTimer(){
+  if(mode!=='host'||!hostTimer)return;
+  const step=hostSteps.find(s=>s.id===draft.currentStepId),nextId=step?.timerSeconds?step.id:null;
+  if(nextId===hostTimerId){if(nextId)updateHostTimer(hostTimer.snapshot());return;}
+  if(hostTimerId)hostTimer.leave();
+  hostTimerId=nextId;hostTimerSavedSecond=null;
+  if(nextId)hostTimer.enter(step.timerSeconds,draft.hostTimers[nextId]);
+}
+function setHostWheelPhase(phase){
+  if(mode!=='host'||draft.currentStepId!=='wheel-classify')return;
+  navigationRevision++;draft.hostWheelPhase=phase===1?1:0;draft.currentSubStepId='wheel:placement:'+draft.hostWheelPhase;
+  const layout=app.querySelector('[data-ye-wheel-placement]');if(layout){layout.classList.toggle('is-supplement',draft.hostWheelPhase===1);layout.dataset.phase=String(draft.hostWheelPhase);}
+  for(const button of app.querySelectorAll('[data-ye-action="host-wheel-phase"]'))button.setAttribute('aria-pressed',String(Number(button.dataset.phase)===draft.hostWheelPhase));
+  void persist();
+}
+function placeHostKeyword(key,x,y){
+  const cloud=app.querySelector('[data-ye-keyword-cloud]'),el=app.querySelector(`[data-ye-wheel-keyword="${key}"]`);if(!cloud||!el)return;
+  const px=Math.min(cloud.clientWidth-el.offsetLeft-el.offsetWidth,Math.max(-el.offsetLeft,(Number.isFinite(x)?x:0)*cloud.clientWidth));
+  const py=Math.min(cloud.clientHeight-el.offsetTop-el.offsetHeight,Math.max(-el.offsetTop,(Number.isFinite(y)?y:0)*cloud.clientHeight));
+  el.style.translate=`${px}px ${py}px`;draft.hostKeywordPositions[key]={x:px/cloud.clientWidth,y:py/cloud.clientHeight};
+}
+function syncHostKeywords(){if(mode!=='host')return;for(const [key,value] of Object.entries(draft?.hostKeywordPositions??{}))if(value&&typeof value==='object')placeHostKeyword(key,value.x,value.y);}
+window.addEventListener('resize',syncHostKeywords);
 function revealHostControls() {
   if(mode!=='host')return;
   app.classList.add('ye-host-controls-visible');clearTimeout(hostControlsTimer);
@@ -72,6 +107,7 @@ async function initialize() {
       Object.assign(draft, restoreHostState(saved));
       hostWritingPlayer?.destroy();
       hostWritingPlayer=createWritingPlayer({settings:draft.hostWritingSettings,onUpdate:updateHostWriting});
+      hostTimer?.destroy();hostTimerId=null;hostTimer=createHostTimer({onUpdate:updateHostTimer});
     } else {
       draft = await loadDraft(mode); try { await saveDraft(draft); } catch { failed=true; } photos = new Map((await loadPhotos(mode)).map(p=>[p.photoId,p]));
       for (const photo of photos.values()) await updatePhotoUrl(photo);
@@ -102,6 +138,7 @@ function render() {
   syncCompositionStyles();
   updateSaveStatus();
   syncHostWriting();
+  syncHostTimer();syncHostKeywords();
   if(mode==='participant'){app.querySelectorAll('textarea[data-ye-memo]').forEach(growParticipantMemo);window.scrollTo(0,participantScroll);syncParticipantViewport();}
 }
 function growParticipantMemo(input){if(input.closest('.yp-is-step')){input.style.height='';return;}input.style.height='auto';input.style.height=(input.scrollHeight+2)+'px';}
@@ -125,7 +162,7 @@ function updateSaveStatus() {
 }
 function persist() {
   if (mode === 'host') {
-    try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId, hostLayoutVersion: HOST_LAYOUT_VERSION, hostDimensionNames: draft.hostDimensionNames, hostWritingTopic:draft.hostWritingTopic, hostWritingSettings:draft.hostWritingSettings, hostExpressionRevealed:draft.hostExpressionRevealed })); } catch {}
+    try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId, hostLayoutVersion: HOST_LAYOUT_VERSION, hostDimensionNames: draft.hostDimensionNames, hostWritingTopic:draft.hostWritingTopic, hostWritingSettings:draft.hostWritingSettings, hostExpressionRevealed:draft.hostExpressionRevealed,hostWheelPhase:draft.hostWheelPhase,hostKeywordPositions:draft.hostKeywordPositions,hostTimers:draft.hostTimers })); } catch {}
     return Promise.resolve();
   }
   const snapshot = structuredClone(draft); pending++; updateSaveStatus();
@@ -156,6 +193,7 @@ function navigate(id, sub = '0') {
   if (busy) { toast('照片正在本机处理中，请稍等。'); return; }
   navigationRevision++;
   if(mode==='host'&&id==='draw')draft.hostExpressionRevealed=sub==='warmup:time';
+  if(mode==='host'&&id==='wheel-classify')draft.hostWheelPhase=sub==='wheel:placement:1'?1:0;
   const participantHome=mode==='participant'&&id==='welcome';
   draft.started = !participantHome; draft.currentStepId = participantHome?'01':id; draft.currentSubStepId = sub; state.view = 'step';
   if (id === '04') state.scene = 0;
@@ -172,8 +210,8 @@ function setHostExpression(revealed) {
 function move(delta) {
   if(mode==='host'){
     const next=hostMoveTarget(draft,delta);if(!next)return;
-    if(next.id===draft.currentStepId){setHostExpression(next.reveal);return;}
-    navigate(next.id,next.reveal?'warmup:time':'0');return;
+    if(next.id===draft.currentStepId){if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
+    navigate(next.id,next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0');return;
   }
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
   if(mode==='participant')return participantNavigation.move(delta);
@@ -182,7 +220,7 @@ function move(delta) {
 async function moveHostWithFade(delta) {
   const next=hostMoveTarget(draft,delta);
   if (!next || hostTransitioning) return;
-  if(next.id===draft.currentStepId){setHostExpression(next.reveal);return;}
+  if(next.id===draft.currentStepId){if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
   hostTransitioning = true;
   const revision = navigationRevision, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let outgoing, incoming;
@@ -195,7 +233,7 @@ async function moveHostWithFade(delta) {
     }
     // A menu or keyboard selection takes precedence over an unfinished wheel gesture.
     if (revision !== navigationRevision) return;
-    navigate(next.id,next.reveal?'warmup:time':'0');
+    navigate(next.id,next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0');
     const nextMain = app.querySelector('.ye-screen-main');
     nextMain?.setAttribute('aria-busy','true');
     if (!reduced && nextMain?.animate) {
@@ -211,7 +249,7 @@ async function moveHostWithFade(delta) {
 window.addEventListener('wheel', event=>{
   if (mode!=='host' || !draft?.started || event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY) || !event.deltaY) return;
   if (event.target.closest?.('[data-ye-host-menu], input, textarea, select') || app.querySelector('dialog[open]')) return;
-  if(isHostWriting()){event.preventDefault();return;}
+  if(isHostWriting()||hostKeywordDrag){event.preventDefault();return;}
   const amount = event.deltaY * (event.deltaMode===1 ? 18 : event.deltaMode===2 ? innerHeight : 1), direction = Math.sign(amount);
   const now = performance.now(), rest = now-lastHostWheelAt;
   const scroller = document.scrollingElement ?? document.documentElement;
@@ -325,6 +363,9 @@ async function action(name, el) {
   if (loadingError) return;
   if (name === 'close-dialog') { app.querySelector('dialog').close(); if(isHostWriting())hostWritingPlayer.setBlocked('dialog',false); editingPhoto=null; return; }
   if (name === 'settings') return settings();
+  if(name==='host-timer-toggle'&&mode==='host'&&hostTimerId){hostTimer.snapshot().running?hostTimer.pause():hostTimer.start();return;}
+  if(name==='host-timer-reset'&&mode==='host'&&hostTimerId){hostTimer.reset();return;}
+  if(name==='host-wheel-phase'&&mode==='host'){setHostWheelPhase(Number(el.dataset.phase));return;}
   if(name==='host-expression'&&mode==='host'){setHostExpression(true);return;}
   if (name === 'host-controls' && mode === 'host') { app.classList.toggle('ye-host-controls-pinned');revealHostControls();return; }
   if(name==='host-writing-pause'&&isHostWriting()){hostWritingPlayer.snapshot().paused?hostWritingPlayer.resume():hostWritingPlayer.pause();return;}
@@ -454,7 +495,7 @@ app.addEventListener('pointerover',e=>{ const menu=e.target.closest('[data-ye-ho
 app.addEventListener('pointerout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && e.pointerType==='mouse' && !menu.contains(e.relatedTarget)){menu.open=false;} });
 app.addEventListener('focusout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && !menu.contains(e.relatedTarget)){menu.open=false;} });
 app.addEventListener('close',e=>{if(e.target.matches('[data-ye-dialog]')&&isHostWriting())hostWritingPlayer.setBlocked('dialog',false);},true);
-window.addEventListener('pagehide',event=>{hostWritingPlayer?.destroy();if(!event.persisted)participantNavigation?.destroy();});
+window.addEventListener('pagehide',event=>{hostWritingPlayer?.destroy();hostTimer?.leave();hostTimer?.destroy();if(!event.persisted)participantNavigation?.destroy();});
 app.addEventListener('input',e=>{
   const el=e.target;
   if(mode==='host' && el.matches('[data-ye-host-dimension]')) { draft.hostDimensionNames[Number(el.dataset.yeHostDimension)]=el.value; void persist(); return; }
@@ -477,6 +518,18 @@ app.addEventListener('change',async e=>{
   }
 });
 app.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-ye-wheel-keyword]');if(mode!=='host'||!el||e.button!==0)return;
+  const key=el.dataset.yeWheelKeyword,cloud=el.closest('[data-ye-keyword-cloud]'),value=draft.hostKeywordPositions[key]??{x:0,y:0};
+  hostKeywordDrag={id:e.pointerId,el,key,cloud,startX:e.clientX,startY:e.clientY,x:value.x,y:value.y};
+  el.classList.add('is-dragging');el.setPointerCapture(e.pointerId);el.focus({preventScroll:true});e.preventDefault();
+});
+app.addEventListener('pointermove',e=>{
+  if(!hostKeywordDrag||hostKeywordDrag.id!==e.pointerId)return;
+  const d=hostKeywordDrag;placeHostKeyword(d.key,d.x+(e.clientX-d.startX)/d.cloud.clientWidth,d.y+(e.clientY-d.startY)/d.cloud.clientHeight);
+});
+function endHostKeywordDrag(e){if(!hostKeywordDrag||e.pointerId!==hostKeywordDrag.id)return;const {el,id}=hostKeywordDrag;hostKeywordDrag=null;el.classList.remove('is-dragging');if(el.hasPointerCapture(id))el.releasePointerCapture(id);void persist();}
+app.addEventListener('pointerup',endHostKeywordDrag);app.addEventListener('pointercancel',endHostKeywordDrag);
+app.addEventListener('pointerdown',e=>{
   const el=e.target.closest('[data-ye-composed]'); if(!el || mode!=='public' || !el.closest('.is-editable'))return;
   const idx=Number(el.dataset.yeComposed), canvas=el.closest('[data-ye-canvas]');
   state.selectedComposition=idx;
@@ -496,6 +549,8 @@ function endDrag(e) { if(!drag||e.pointerId!==drag.id)return; const {el,id}=drag
 app.addEventListener('pointerup',endDrag); app.addEventListener('pointercancel',endDrag);
 window.addEventListener('keydown',e=>{
   if(e.target.closest('dialog[open], textarea, input, select'))return;
+  const keyword=e.target.closest('[data-ye-wheel-keyword]');
+  if(mode==='host'&&keyword&&e.key.startsWith('Arrow')){e.preventDefault();const key=keyword.dataset.yeWheelKeyword,value=draft.hostKeywordPositions[key]??{x:0,y:0};placeHostKeyword(key,value.x+(e.key==='ArrowRight'?.015:e.key==='ArrowLeft'?-.015:0),value.y+(e.key==='ArrowDown'?.08:e.key==='ArrowUp'?-.08:0));void persist();return;}
   const composed=e.target.closest('[data-ye-composed]');
   if(composed && mode==='public' && e.key.startsWith('Arrow')) {
     e.preventDefault();const c=draft.composition[Number(composed.dataset.yeComposed)], d=e.shiftKey ? .05 : .01;

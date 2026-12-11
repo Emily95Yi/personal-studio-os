@@ -1,0 +1,38 @@
+async browserPage=>{
+ const context=await browserPage.context().browser().newContext({viewport:{width:1920,height:1080}}),page=await context.newPage();
+ try{await page.goto('http://127.0.0.1:4181/#/workshop/year-end-2026/host');
+ if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Isolated localhost only');
+ const errors=[],layouts=[],checks=[];page.on('pageerror',e=>errors.push(e.message));
+ const check=(ok,label)=>{if(!ok)throw new Error(label);checks.push(label);};
+ await page.reload();await page.locator('[data-ye-host-menu]').waitFor();
+ const select=async id=>{await page.locator('[data-ye-host-menu]').hover();await page.locator(`[data-ye-host-menu] [data-ye-step="${id}"]`).click();await page.locator(`[data-ye-host-page="${id}"]`).waitFor();await page.mouse.move(2,2);};
+ const ids=['wheel-define','wheel-classify','wheel-observe','wheel-share','wheel-resonate','wheel-reflect','wheel-echo'];
+ for(const full of [false,true]){
+  if(full)await page.evaluate(()=>document.documentElement.requestFullscreen());
+  for(const [width,height] of [[1920,1080],[1280,720],[1366,768],[1024,768]]){
+   await page.setViewportSize({width,height});
+   for(const id of ids){
+    await select(id);
+    for(const phase of id==='wheel-classify'?[0,1]:[0]){
+     if(phase)await page.locator('[data-ye-action="host-wheel-phase"][data-phase="1"]').click();
+     await page.waitForTimeout(850);
+     const metrics=await page.evaluate(()=>{const r=document.querySelector('main article').getBoundingClientRect();return {width:innerWidth,height:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,top:r.top,bottom:r.bottom,outside:[...document.querySelectorAll('main h1,main h2,main p,main li,main button,main input')].filter(el=>{const r=el.getBoundingClientRect();return r.left<0||r.right>innerWidth+1||r.top<0||r.bottom>innerHeight+1||el.clientWidth<el.scrollWidth-1;}).map(el=>({text:el.textContent.slice(0,32),value:el.value}))};});
+     const fits=metrics.sw<=width&&metrics.sh<=height&&metrics.top>=0&&metrics.bottom<=height+1&&!metrics.outside.length;
+     layouts.push({id,phase,full,fits,...metrics});await page.screenshot({path:`output/playwright/wheel-v4-${width}-${id}-${phase}-${full}.png`});if(!fits)throw new Error(JSON.stringify(layouts.at(-1)));
+    }
+   }
+  }
+ }
+ await page.evaluate(()=>document.exitFullscreen());await page.setViewportSize({width:1920,height:1080});await select('wheel-define');
+ check(JSON.stringify(await page.locator('[data-ye-host-dimension]').evaluateAll(nodes=>nodes.map(n=>n.value)))===JSON.stringify(['工作与学习','关系与连接','身体与健康','兴趣与探索','财富与物质生活','情绪与内在']),'Six editable defaults appear to the right of the wheel');
+ check(await page.locator('[data-ye-wheel-keyword]').count()===16,'Sixteen supplemental reference keywords appear below');
+ const keyword=page.locator('[data-ye-wheel-keyword="0"]'),box=await keyword.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+75,box.y+box.height/2+10,{steps:8});await page.mouse.up();const moved=await keyword.boundingBox();check(moved.x-box.x>60,'Reference keyword follows the mouse drag');
+ await page.locator('[data-ye-host-dimension="0"]').fill('我的主题');await page.locator('[data-ye-host-dimension="1"]').fill('');await page.reload();await page.locator('[data-ye-host-page="wheel-define"]').waitFor();check(await page.locator('[data-ye-host-dimension="0"]').inputValue()==='我的主题'&&await page.locator('[data-ye-host-dimension="1"]').inputValue()==='','Custom name and deliberate blank survive reload');check((await keyword.boundingBox()).x-box.x>60,'Dragged keyword position survives reload');
+ await select('wheel-classify');await page.evaluate(()=>document.querySelector('[data-ye-wheel-placement]').dataset.testIdentity='same');await page.mouse.wheel(0,120);await page.waitForTimeout(100);check(await page.locator('[data-ye-wheel-placement]').getAttribute('data-phase')==='1'&&await page.locator('[data-ye-wheel-placement]').getAttribute('data-test-identity')==='same','Wheel switches illustration phase without replacing the page');check(await page.locator('main').evaluate(el=>el.getAnimations().length)===0,'The page does not fade during placement');check(await page.locator('[data-ye-wheel-placement]').evaluate(el=>el.getAnimations({subtree:true}).length)>0,'Cards animate within the same wheel');
+ await page.waitForTimeout(900);await page.keyboard.press('ArrowLeft');check(await page.locator('[data-ye-wheel-placement]').getAttribute('data-phase')==='0','Reverse navigation restores first placement phase');await page.keyboard.press('ArrowRight');await page.reload();await page.locator('[data-ye-host-page="wheel-classify"]').waitFor();check(await page.locator('[data-ye-wheel-placement]').getAttribute('data-phase')==='1','Placement phase survives reload');await page.keyboard.press('ArrowRight');await page.locator('[data-ye-host-page="wheel-observe"]').waitFor();check(await page.locator('.ye-screen-questions li').count()===4,'Four observation questions appear together');
+ await select('wheel-share');check(await page.locator('[data-ye-host-timer]').textContent()==='04:00','Four-minute share timer starts idle');await page.locator('[data-ye-action="host-timer-toggle"]').click();await page.waitForTimeout(1300);await page.locator('[data-ye-action="host-timer-toggle"]').click();const paused=await page.locator('[data-ye-host-timer]').textContent();await page.waitForTimeout(1100);check(await page.locator('[data-ye-host-timer]').textContent()===paused&&paused!=='04:00','Share timer pauses and retains elapsed time');await select('wheel-resonate');check(await page.locator('[data-ye-host-timer]').textContent()==='01:00','First interaction has an independent one-minute timer');await select('wheel-share');check(await page.locator('[data-ye-host-timer]').textContent()===paused,'Returning to a timed page retains its paused time');await page.locator('[data-ye-action="host-timer-reset"]').click();check(await page.locator('[data-ye-host-timer]').textContent()==='04:00','Reset restores four minutes without starting');
+ await select('wheel-define');await page.evaluate(()=>{const key='yiqiyihui-host-position',s=JSON.parse(localStorage.getItem(key));s.currentStepId='wheel-share';s.hostTimers['wheel-share']={remainingMs:750};localStorage.setItem(key,JSON.stringify(s));});await page.reload();await page.locator('[data-ye-host-page="wheel-share"]').waitFor();await page.locator('[data-ye-action="host-timer-toggle"]').click();await page.waitForTimeout(1100);check(await page.locator('[data-ye-host-timer]').textContent()==='00:00'&&await page.locator('[data-ye-host-page="wheel-share"]').count()===1,'Expiry stays on the same speaker/page');await page.locator('[data-ye-action="host-timer-reset"]').click();await select('wheel-reflect');check(await page.locator('[data-ye-host-timer]').textContent()==='10:00','Whole-wheel writing has a ten-minute manual timer');await select('wheel-echo');check(await page.locator('[data-ye-host-timer]').textContent()==='01:00','Second interaction has a one-minute manual timer');
+ await select('writing');check(await page.locator('[data-ye-writing-topic]').count()===5,'Later writing topics remain intact');await page.locator('[data-ye-writing-topic="2"]').click();check(await page.locator('[data-ye-writing-topic="2"]').getAttribute('aria-selected')==='true','Writing manual selection still works');await select('wheel-define');
+ check(errors.length===0,'No browser runtime errors');return {layouts,checks,errors};
+}finally{await context.close();}
+}

@@ -575,3 +575,48 @@
  .ye-year-extensions { gap:12px 10px; }
  .ye-year-extensions span { font-size:14px; }
 }
+/* A flexible starting wheel, followed by one continuous card-placement page. */
+.ye-wheel-define-layout,.ye-wheel-placement-layout { display:grid; grid-template-columns:minmax(230px,.8fr) minmax(0,1.4fr); gap:clamp(28px,3.5vw,65px); align-items:center; }
+.ye-wheel-define-layout .ye-screen-wheel,.ye-wheel-placement-layout .ye-screen-wheel { width:min(100%,470px); }
+.ye-wheel-zone-label { fill:#6b8178; font-size:16px; }
+.ye-wheel-definition-copy { display:grid; gap:clamp(18px,1.3vw,25px); }
+.ye-wheel-definition-guidance { font-size:clamp(18px,1.25vw,24px); line-height:1.6; }
+.ye-wheel-definition-guidance p:nth-child(n+3) { margin-top:.65em!important; }
+.ye-wheel-dimensions { display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,.7vw,14px) 22px; }
+.ye-wheel-dimensions label { display:flex; align-items:center; min-width:0; gap:10px; }
+.ye-wheel-dimensions label>span { background:var(--ye-paper); color:#687d73; border-radius:50%; width:28px; height:28px; display:grid; place-items:center; font-size:14px; flex:none; }
+#app[data-space="experience"] .ye-wheel-dimensions input { width:100%; min-width:0; padding:5px 0; border:0; border-bottom:1px solid #dce3da; background:transparent; box-shadow:none; border-radius:0; color:#4f6763; font-size:clamp(18px,1.3vw,25px); }
+.ye-wheel-keywords { position:relative; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:clamp(10px,1vw,20px) clamp(16px,1.6vw,30px); min-height:110px; padding:12px 20px; }
+#app[data-space="experience"] .ye-wheel-keywords button { border:0; background:var(--ye-paper); border-radius:20px; min-height:0; padding:4px 12px; font-size:clamp(15px,1.1vw,21px); color:#6c8176; cursor:grab; user-select:none; touch-action:none; position:relative; }
+.ye-screen .ye-wheel-keywords button.is-dragging { cursor:grabbing; z-index:2; box-shadow:0 4px 12px #536c6920; }
+.ye-wheel-phase-controls { display:flex; gap:12px; margin-top:clamp(24px,2vw,38px); }
+#app[data-space="experience"] .ye-wheel-phase-controls button { border:0; background:transparent; color:#7e8d83; font-size:clamp(16px,1.2vw,23px); padding:6px 12px; }
+.ye-screen .ye-wheel-phase-controls button[aria-pressed="true"] { background:#e4ebd9; color:#4f6763; }
+.ye-wheel-card-waiting { opacity:0; transform:translateY(45px) scale(.92); transform-origin:center; transition:opacity .65s,transform .8s cubic-bezier(.2,.7,.2,1); }
+.is-supplement .ye-wheel-card-waiting { opacity:1; transform:translateY(0) scale(1); }
+.ye-wheel-card-existing { animation:ye-wheel-place .8s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ye-wheel-place { from { opacity:0; translate:-35px 25px; } to { opacity:1; translate:0 0; } }
+.ye-wheel-global-guidance { max-width:1500px; display:grid; gap:clamp(16px,1.4vw,27px); font-size:clamp(23px,1.7vw,33px); line-height:1.55; }
+.ye-host-timer { display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px; margin-top:6px; color:#718077; font-size:clamp(14px,1.05vw,20px); }
+.ye-host-timer output { font-size:clamp(24px,2vw,38px); font-variant-numeric:tabular-nums; line-height:1.3; color:#536c69; }
+.ye-screen .ye-host-timer button { border:0; min-height:32px; padding:4px 10px; background:transparent; font-size:inherit; }
+.ye-host-timer-status { font-size:.85em; }
+@media(max-height:800px) {
+ .ye-screen-page-wheel-define,.ye-screen-page-wheel-placement { gap:12px; }
+ .ye-wheel-define-layout,.ye-wheel-placement-layout { grid-template-columns:minmax(230px,.75fr) minmax(0,1.45fr); gap:28px; }
+ .ye-wheel-define-layout .ye-screen-wheel { max-width:310px; }
+ .ye-wheel-placement-layout .ye-screen-wheel { max-width:350px; }
+ .ye-wheel-definition-guidance { font-size:17px; line-height:1.45; }
+ .ye-wheel-definition-copy { gap:12px; }
+ #app[data-space="experience"] .ye-wheel-dimensions input { font-size:17px; padding:3px 0; }
+ .ye-wheel-keywords { min-height:96px; gap:10px 16px; padding:8px 12px; }
+ #app[data-space="experience"] .ye-wheel-keywords button { font-size:14px; padding:3px 10px; }
+ .ye-wheel-global-guidance { font-size:21px; line-height:1.45; gap:14px; }
+ .ye-screen-page-sharing .ye-screen-actions,.ye-screen-page-sharing .ye-screen-questions { font-size:21px; line-height:1.5; }
+ .ye-screen-page-sharing .ye-screen-questions { font-size:clamp(18px,1.65vw,21px); }
+ .ye-host-timer { gap:6px 14px; margin-top:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .ye-wheel-card-existing { animation:none; }
+ .ye-wheel-card-waiting { transition:none; }
+}
