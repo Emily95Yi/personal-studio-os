@@ -1,0 +1,773 @@
+{
+  "coordinateSystem": {
+    "width": 440,
+    "height": 320,
+    "origin": "center"
+  },
+  "groups": [
+    {
+      "id": "fragments",
+      "layers": [
+        {
+          "id": "bubble-0",
+          "role": "bubble",
+          "asset": "bubbles/blue",
+          "width": 48,
+          "pose": [
+            -130,
+            -40,
+            -8
+          ],
+          "start": [
+            -40.0,
+            -40.0
+          ],
+          "delay": 0.0,
+          "amplitude": 2.2,
+          "frequency": 0.58
+        },
+        {
+          "id": "bubble-1",
+          "role": "bubble",
+          "asset": "bubbles/purple",
+          "width": 32,
+          "pose": [
+            -65,
+            -93,
+            0
+          ],
+          "start": [
+            -131.363,
+            -51.119
+          ],
+          "delay": 0.196,
+          "amplitude": 3.3,
+          "frequency": 0.75
+        },
+        {
+          "id": "bubble-2",
+          "role": "bubble",
+          "asset": "bubbles/green",
+          "width": 63,
+          "pose": [
+            14,
+            -77,
+            8
+          ],
+          "start": [
+            21.868,
+            -138.763
+          ],
+          "delay": 0.028,
+          "amplitude": 4.4,
+          "frequency": 0.92
+        },
+        {
+          "id": "bubble-3",
+          "role": "bubble",
+          "asset": "bubbles/pink",
+          "width": 38,
+          "pose": [
+            103,
+            -44,
+            -8
+          ],
+          "start": [
+            157.76,
+            5.203
+          ],
+          "delay": 0.224,
+          "amplitude": 5.5,
+          "frequency": 1.09
+        },
+        {
+          "id": "bubble-4",
+          "role": "bubble",
+          "asset": "bubbles/yellow",
+          "width": 30,
+          "pose": [
+            -154,
+            38,
+            0
+          ],
+          "start": [
+            -242.624,
+            27.202
+          ],
+          "delay": 0.056,
+          "amplitude": 2.2,
+          "frequency": 1.26
+        },
+        {
+          "id": "bubble-5",
+          "role": "bubble",
+          "asset": "bubbles/sky",
+          "width": 68,
+          "pose": [
+            -71,
+            24,
+            8
+          ],
+          "start": [
+            4.937,
+            -9.278
+          ],
+          "delay": 0.252,
+          "amplitude": 3.3,
+          "frequency": 0.58
+        },
+        {
+          "id": "bubble-6",
+          "role": "bubble",
+          "asset": "bubbles/apricot",
+          "width": 43,
+          "pose": [
+            10,
+            -6,
+            -8
+          ],
+          "start": [
+            -13.363,
+            53.875
+          ],
+          "delay": 0.084,
+          "amplitude": 4.4,
+          "frequency": 0.75
+        },
+        {
+          "id": "bubble-7",
+          "role": "bubble",
+          "asset": "bubbles/lavender",
+          "width": 54,
+          "pose": [
+            86,
+            34,
+            0
+          ],
+          "start": [
+            44.517,
+            -21.021
+          ],
+          "delay": 0.28,
+          "amplitude": 5.5,
+          "frequency": 0.92
+        },
+        {
+          "id": "bubble-8",
+          "role": "bubble",
+          "asset": "bubbles/blue",
+          "width": 26,
+          "pose": [
+            145,
+            72,
+            8
+          ],
+          "start": [
+            229.54,
+            93.267
+          ],
+          "delay": 0.112,
+          "amplitude": 2.2,
+          "frequency": 1.09
+        },
+        {
+          "id": "bubble-9",
+          "role": "bubble",
+          "asset": "bubbles/purple",
+          "width": 39,
+          "pose": [
+            -94,
+            88,
+            -8
+          ],
+          "start": [
+            -177.19,
+            111.658
+          ],
+          "delay": 0.308,
+          "amplitude": 3.3,
+          "frequency": 1.26
+        },
+        {
+          "id": "bubble-10",
+          "role": "bubble",
+          "asset": "bubbles/green",
+          "width": 44,
+          "pose": [
+            -15,
+            99,
+            0
+          ],
+          "start": [
+            23.144,
+            42.844
+          ],
+          "delay": 0.14,
+          "amplitude": 4.4,
+          "frequency": 0.58
+        },
+        {
+          "id": "bubble-11",
+          "role": "bubble",
+          "asset": "bubbles/pink",
+          "width": 24,
+          "pose": [
+            52,
+            98,
+            8
+          ],
+          "start": [
+            78.939,
+            157.158
+          ],
+          "delay": 0.336,
+          "amplitude": 5.5,
+          "frequency": 0.75
+        }
+      ]
+    },
+    {
+      "id": "life-wheel",
+      "layers": [
+        {
+          "id": "petal-0",
+          "role": "petal",
+          "asset": "petals/blue",
+          "width": 105,
+          "pose": [
+            0,
+            0,
+            0
+          ],
+          "start": [
+            0.0,
+            -53.0,
+            -18
+          ],
+          "sequence": 0
+        },
+        {
+          "id": "petal-1",
+          "role": "petal",
+          "asset": "petals/purple",
+          "width": 105,
+          "pose": [
+            0,
+            0,
+            60
+          ],
+          "start": [
+            45.899,
+            -26.5,
+            78
+          ],
+          "sequence": 1
+        },
+        {
+          "id": "petal-2",
+          "role": "petal",
+          "asset": "petals/green",
+          "width": 105,
+          "pose": [
+            0,
+            0,
+            120
+          ],
+          "start": [
+            45.899,
+            26.5,
+            102
+          ],
+          "sequence": 2
+        },
+        {
+          "id": "petal-3",
+          "role": "petal",
+          "asset": "petals/yellow",
+          "width": 105,
+          "pose": [
+            0,
+            0,
+            180
+          ],
+          "start": [
+            0.0,
+            53.0,
+            198
+          ],
+          "sequence": 3
+        },
+        {
+          "id": "petal-4",
+          "role": "petal",
+          "asset": "petals/apricot",
+          "width": 105,
+          "pose": [
+            0,
+            0,
+            240
+          ],
+          "start": [
+            -45.899,
+            26.5,
+            222
+          ],
+          "sequence": 4
+        },
+        {
+          "id": "petal-5",
+          "role": "petal",
+          "asset": "petals/pink",
+          "width": 105,
+          "pose": [
+            0,
+            0,
+            300
+          ],
+          "start": [
+            -45.899,
+            -26.5,
+            318
+          ],
+          "sequence": 5
+        },
+        {
+          "id": "flower-heart",
+          "role": "heart",
+          "asset": "petals/heart",
+          "width": 31,
+          "pose": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "layers": [
+        {
+          "id": "card-sun",
+          "role": "card",
+          "sequence": 0,
+          "asset": "cards/sun",
+          "width": 108,
+          "pose": [
+            -96,
+            0,
+            -12
+          ]
+        },
+        {
+          "id": "card-plant",
+          "role": "card",
+          "sequence": 2,
+          "asset": "cards/plant",
+          "width": 108,
+          "pose": [
+            97,
+            4,
+            12
+          ]
+        },
+        {
+          "id": "card-sea",
+          "role": "card",
+          "sequence": 1,
+          "asset": "cards/sea",
+          "width": 108,
+          "pose": [
+            0,
+            -14,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "layers": [
+        {
+          "id": "paper",
+          "role": "paper",
+          "asset": "note/paper",
+          "width": 370,
+          "pose": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "writing-0",
+          "role": "writing",
+          "sequence": 0,
+          "asset": "note/writing-1",
+          "width": 133,
+          "anchor": [
+            0,
+            0.5
+          ],
+          "pose": [
+            -144,
+            -62,
+            -1
+          ]
+        },
+        {
+          "id": "writing-1",
+          "role": "writing",
+          "sequence": 1,
+          "asset": "note/writing-2",
+          "width": 143,
+          "anchor": [
+            0,
+            0.5
+          ],
+          "pose": [
+            -144,
+            -32,
+            0
+          ]
+        },
+        {
+          "id": "writing-2",
+          "role": "writing",
+          "sequence": 2,
+          "asset": "note/writing-3",
+          "width": 128,
+          "anchor": [
+            0,
+            0.5
+          ],
+          "pose": [
+            -144,
+            -2,
+            -1
+          ]
+        },
+        {
+          "id": "writing-3",
+          "role": "writing",
+          "sequence": 3,
+          "asset": "note/writing-4",
+          "width": 139,
+          "anchor": [
+            0,
+            0.5
+          ],
+          "pose": [
+            -144,
+            28,
+            0
+          ]
+        },
+        {
+          "id": "writing-4",
+          "role": "writing",
+          "sequence": 4,
+          "asset": "note/writing-5",
+          "width": 105,
+          "anchor": [
+            0,
+            0.5
+          ],
+          "pose": [
+            -144,
+            58,
+            -1
+          ]
+        },
+        {
+          "id": "collage-0",
+          "role": "collage",
+          "sequence": 0,
+          "asset": "note/pink-circle",
+          "width": 57,
+          "pose": [
+            45,
+            -55,
+            -8
+          ]
+        },
+        {
+          "id": "collage-1",
+          "role": "collage",
+          "sequence": 1,
+          "asset": "note/blue-paper",
+          "width": 97,
+          "pose": [
+            92,
+            -1,
+            14
+          ]
+        },
+        {
+          "id": "collage-2",
+          "role": "collage",
+          "sequence": 2,
+          "asset": "note/yellow-circle",
+          "width": 43,
+          "pose": [
+            15,
+            -2,
+            -8
+          ]
+        },
+        {
+          "id": "collage-3",
+          "role": "collage",
+          "sequence": 3,
+          "asset": "note/purple-paper",
+          "width": 84,
+          "pose": [
+            94,
+            56,
+            -10
+          ]
+        },
+        {
+          "id": "collage-4",
+          "role": "collage",
+          "sequence": 4,
+          "asset": "note/leaf",
+          "width": 81,
+          "pose": [
+            40,
+            46,
+            -12
+          ]
+        },
+        {
+          "id": "collage-5",
+          "role": "collage",
+          "sequence": 5,
+          "asset": "note/tape",
+          "width": 76,
+          "pose": [
+            92,
+            82,
+            -6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sow-and-grow",
+      "layers": [
+        {
+          "id": "dandelion-body",
+          "role": "dandelion-body",
+          "asset": "dandelion/body",
+          "width": 132.6,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "pose": [
+            -113.05,
+            60.775,
+            0
+          ]
+        },
+        {
+          "id": "dandelion-head",
+          "role": "dandelion-head",
+          "asset": "dandelion/head",
+          "width": 154.7,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "pose": [
+            -99.4,
+            -46.15,
+            0
+          ]
+        },
+        {
+          "id": "seed-0",
+          "role": "seed",
+          "sequence": 0,
+          "asset": "dandelion/seed-1",
+          "width": 28,
+          "pose": [
+            23,
+            -119,
+            -20
+          ],
+          "delay": 0.0,
+          "bend": [
+            30,
+            -125
+          ]
+        },
+        {
+          "id": "seed-1",
+          "role": "seed",
+          "sequence": 1,
+          "asset": "dandelion/seed-2",
+          "width": 32,
+          "pose": [
+            107,
+            -95,
+            20
+          ],
+          "delay": 0.1,
+          "bend": [
+            39,
+            -117
+          ]
+        },
+        {
+          "id": "seed-2",
+          "role": "seed",
+          "sequence": 2,
+          "asset": "dandelion/seed-3",
+          "width": 28,
+          "pose": [
+            158,
+            -37,
+            -20
+          ],
+          "delay": 0.2,
+          "bend": [
+            48,
+            -109
+          ]
+        },
+        {
+          "id": "seed-3",
+          "role": "seed",
+          "sequence": 3,
+          "asset": "dandelion/seed-4",
+          "width": 32,
+          "pose": [
+            44,
+            -34,
+            20
+          ],
+          "delay": 0.3,
+          "bend": [
+            57,
+            -101
+          ]
+        },
+        {
+          "id": "seed-4",
+          "role": "seed",
+          "sequence": 4,
+          "asset": "dandelion/seed-5",
+          "width": 28,
+          "pose": [
+            98,
+            4,
+            -20
+          ],
+          "delay": 0.4,
+          "bend": [
+            66,
+            -93
+          ]
+        },
+        {
+          "id": "seed-5",
+          "role": "seed",
+          "sequence": 5,
+          "asset": "dandelion/seed-6",
+          "width": 32,
+          "pose": [
+            19,
+            -73,
+            20
+          ],
+          "delay": 0.5,
+          "bend": [
+            75,
+            -85
+          ]
+        },
+        {
+          "id": "sprout-stem",
+          "role": "stem",
+          "asset": "sprout/stem",
+          "width": 73,
+          "anchor": [
+            0.34,
+            0.96
+          ],
+          "pose": [
+            95,
+            107,
+            0
+          ]
+        },
+        {
+          "id": "leaf-0",
+          "role": "leaf",
+          "sequence": 0,
+          "asset": "sprout/leaf-left-bottom",
+          "width": 88,
+          "anchor": [
+            0.9026,
+            0.89781
+          ],
+          "pose": [
+            85.088,
+            70,
+            0
+          ]
+        },
+        {
+          "id": "leaf-1",
+          "role": "leaf",
+          "sequence": 1,
+          "asset": "sprout/leaf-left-top",
+          "width": 60,
+          "anchor": [
+            0.89516,
+            0.84783
+          ],
+          "pose": [
+            93.032,
+            9,
+            0
+          ]
+        },
+        {
+          "id": "leaf-2",
+          "role": "leaf",
+          "sequence": 2,
+          "asset": "sprout/leaf-left-top",
+          "width": 68,
+          "anchor": [
+            0.89516,
+            0.84783
+          ],
+          "pose": [
+            85.64,
+            32,
+            110
+          ]
+        },
+        {
+          "id": "leaf-3",
+          "role": "leaf",
+          "sequence": 3,
+          "asset": "sprout/leaf-left-bottom",
+          "width": 38,
+          "anchor": [
+            0.9026,
+            0.89781
+          ],
+          "pose": [
+            122.952,
+            -37,
+            110
+          ]
+        }
+      ]
+    }
+  ]
+}
