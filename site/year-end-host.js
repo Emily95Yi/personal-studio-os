@@ -47,7 +47,7 @@ export function hostCards(count=1) {
   return `<svg class="ye-screen-card-diagram" viewBox="0 0 500 680" role="img" aria-label="${poses.length}张抽象图卡的组合示意" data-ye-card-count="${poses.length}">${poses.map(([x,y,r],i)=>`<rect x="${x}" y="${y}" width="230" height="310" rx="18" transform="rotate(${r} ${x+115} ${y+155})" fill="${['#e4ebd9','#f2e7ce'][i]}" stroke="#d6ddd2" stroke-width="2"/>`).join('')}</svg>`;
 }
 const storyRoles=()=>`<div class="ye-screen-story-roles" role="img" aria-label="原有故事与新图卡上方并列，新的情境与内在品质下方并列" data-ye-card-count="4">${[
-  ['原有故事图卡','故事起点'],['新抽取的图卡','新的联想'],['灵感卡／障碍卡','新的情境'],['天使卡','内在品质'],
+  ['第一张图卡','故事起点'],['第二张图卡','新的联想'],['第三张图卡','灵感或阻碍'],['天使卡','内在品质'],
 ].map(([name,role],i)=>`<div class="ye-screen-story-card ye-tone-${i}" data-ye-card-role="${i}"><strong>${name}</strong><span>${role}</span></div>`).join('')}</div>`;
 const breath=()=>'<svg class="ye-screen-breath" viewBox="0 0 400 100" aria-hidden="true"><path d="M15 68C90 68 96 25 172 25s83 43 158 43h55" fill="none" stroke="#b8d0d1" stroke-width="3"/><path d="M15 83c75 0 81-43 157-43s83 43 158 43h55" fill="none" stroke="#e1d9ea" stroke-width="2"/></svg>';
 function writingBody(step,draft) {
@@ -87,7 +87,7 @@ export function hostPage(draft) {
   if(step.kind==='resonance')body=`<div class="ye-screen-resonance">${step.sources.map((s,i)=>`<section class="ye-tone-${i}"><h2>${esc(s.title)}</h2><p>${copy(s.action)}</p></section>`).join('')}</div><div class="ye-screen-resonance-questions">${questions(step.optional)}</div>`;
   if(step.kind==='wheel-reflection')body=`<p class="ye-screen-reflect-guidance">${copy(step.guidance)}</p><div class="ye-screen-reflect-regions">${step.exploration.map(g=>section(g.title,questions(g.questions,{accent:true}))).join('')}</div>`;
   if(step.kind==='imagine')body=`<div class="ye-screen-illustrated is-imagine">${hostCards(step.cardCount)}<div class="ye-screen-image-copy">${section('',actions(step.actions))}${section('',questions(step.optional))}</div></div>`;
-  if(step.kind==='story-next')body=`<div class="ye-screen-illustrated is-imagine is-story">${storyRoles()}<div class="ye-screen-image-copy"><p class="ye-screen-story-context">${copy(step.context)}</p>${section('',actions(step.actions))}${section('',questions(step.optional))}</div></div>`;
+  if(step.kind==='story-next')body=`<div class="ye-screen-illustrated is-imagine is-story">${storyRoles()}<div class="ye-screen-image-copy">${step.context?`<p class="ye-screen-story-context">${copy(step.context)}</p>`:''}${section('',actions(step.actions))}${section('',questions(step.optional))}</div></div>`;
   if(step.kind==='writing')body=writingBody(step,draft);
   if(step.kind==='future')body=`<div class="ye-screen-future-directions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.title)}</h2><p>${copy(d.question)}</p></section>`).join('')}</div><div class="ye-screen-future-action">${step.actions.map(p=>`<p>${copy(p)}</p>`).join('')}</div>`;
   if(step.kind==='poem')body=`<div class="ye-screen-poem">${actions(step.actions)}</div>`;

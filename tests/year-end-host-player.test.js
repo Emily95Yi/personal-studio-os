@@ -1,7 +1,7 @@
 import { createHostTimer } from '../site/year-end-host-timer.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createWritingPlayer, normalizeWritingSettings } from '../site/year-end-host-player.js';
+import { createWritingPlayer, normalizeWritingSettings, writingWheelTarget } from '../site/year-end-host-player.js';
 function fakeClock(){let now=0,serial=0;const tasks=new Map();return {now:()=>now,setTimeout(fn,delay){const id=++serial;tasks.set(id,{at:now+delay,fn});return id;},clearTimeout:id=>tasks.delete(id),pending:()=>tasks.size,tick(ms){const end=now+ms;while(true){const next=[...tasks].sort((a,b)=>a[1].at-b[1].at)[0];if(!next||next[1].at>end)break;now=next[1].at;tasks.delete(next[0]);next[1].fn();}now=end;}};}
 const fixture=settings=>{const clock=fakeClock(),updates=[],player=createWritingPlayer({clock,settings,onUpdate:s=>updates.push(s)});return {clock,updates,player};};
 test('writing starts automatically, dwells 35 seconds, wraps five groups and cancels on leave',()=>{const {clock,player}=fixture();player.enter();assert.equal(player.snapshot().durationSeconds,35);for(let i=1;i<=5;i++){clock.tick(34999);assert.equal(player.snapshot().topic,(i-1)%5);assert.equal(clock.pending(),1);clock.tick(1);assert.equal(player.snapshot().topic,i%5);}player.leave();assert.equal(clock.pending(),0);clock.tick(100000);assert.equal(player.snapshot().topic,0);});
@@ -17,4 +17,12 @@ test('manual Host countdown stays idle until started, pauses precisely and reset
 });
 test('Host countdown completes silently at zero and leaving or restoring never starts it automatically',()=>{
  const clock=fakeClock(),timer=createHostTimer({clock});timer.enter(60,{remainingMs:1250});assert.equal(timer.snapshot().running,false);timer.start();clock.tick(1250);assert.equal(timer.snapshot().remainingMs,0);assert.equal(timer.snapshot().running,false);assert.equal(clock.pending(),0);timer.enter(240);timer.start();clock.tick(375);timer.leave();const saved=timer.snapshot();assert.equal(saved.remainingMs,239625);clock.tick(90000);timer.enter(240,saved);assert.equal(timer.snapshot().remainingMs,239625);assert.equal(timer.snapshot().running,false);timer.start();timer.destroy();assert.equal(clock.pending(),0);
+});
+
+
+test('wheel selection restarts an active dwell and cancels its almost-due old timer',()=>{
+ const {clock,player}=fixture();player.enter(1);clock.tick(34999);const target=writingWheelTarget(player.snapshot(),1);assert.deepEqual(target,{topic:2});player.select(target.topic,{user:false});assert.equal(player.snapshot().running,true);assert.equal(player.snapshot().elapsedMs,0);assert.equal(clock.pending(),1);clock.tick(1);assert.equal(player.snapshot().topic,2);clock.tick(34998);assert.equal(player.snapshot().topic,2);clock.tick(1);assert.equal(player.snapshot().topic,3);
+});
+test('wheel navigation respects manual pause and has page boundaries instead of wrapping',()=>{
+ const {clock,player}=fixture();player.enter(2);clock.tick(13000);player.pause();player.select(writingWheelTarget(player.snapshot(),-1).topic,{user:false});assert.equal(player.snapshot().topic,1);assert.equal(player.snapshot().paused,true);assert.equal(player.snapshot().elapsedMs,0);assert.equal(clock.pending(),0);clock.tick(50000);assert.equal(player.snapshot().topic,1);assert.deepEqual(writingWheelTarget({topic:0},-1),{pageDelta:-1});assert.deepEqual(writingWheelTarget({topic:4},1),{pageDelta:1});assert.deepEqual(writingWheelTarget({topic:4},-1),{topic:3});assert.equal(writingWheelTarget({topic:2},0),null);
 });

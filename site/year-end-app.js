@@ -2,7 +2,7 @@ import { participantSections, participantPhotoLimit, participantPages, participa
 import { removeParticipantPhoto } from './year-end-participant-model.js';
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
 import { createHostTimer } from './year-end-host-timer.js';
-import { createWritingPlayer } from './year-end-host-player.js';
+import { createWritingPlayer, writingWheelTarget } from './year-end-host-player.js';
 import { restoreHostState, HOST_LAYOUT_VERSION, hostNotes, hostMoveTarget } from './year-end-host.js';
 import { eventConfig, seasons, dimensions, deck, steps, hostSteps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
 import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
@@ -49,7 +49,7 @@ function syncHostWriting(){
 function writingControls(){
   if(!isHostWriting())return '';
   const value=hostWritingPlayer.snapshot();
-  return `<section class="ye-host-writing-settings"><h3>自由书写轮播</h3><label><input type="checkbox" data-ye-writing-setting="enabled" ${value.enabled?'checked':''}> 自动播放</label><div class="ye-host-writing-buttons">${button('上一组','host-writing-previous')}${button(value.paused?'继续轮播':'暂停轮播','host-writing-pause',value.enabled?'':'disabled')}${button('下一组','host-writing-next')}</div><div class="ye-host-writing-times"><label>每组停留（秒）<input type="number" min="5" max="600" step="1" value="${value.durationSeconds}" data-ye-writing-setting="durationSeconds"></label></div><p class="ye-soft-note">点击画面或Topic会暂停轮播，点击“继续轮播”后恢复。鼠标移动和滚动不会暂停。</p></section>`;
+  return `<section class="ye-host-writing-settings"><h3>自由书写轮播</h3><label><input type="checkbox" data-ye-writing-setting="enabled" ${value.enabled?'checked':''}> 自动播放</label><div class="ye-host-writing-buttons">${button('上一组','host-writing-previous')}${button(value.paused?'继续轮播':'暂停轮播','host-writing-pause',value.enabled?'':'disabled')}${button('下一组','host-writing-next')}</div><div class="ye-host-writing-times"><label>每组停留（秒）<input type="number" min="5" max="600" step="1" value="${value.durationSeconds}" data-ye-writing-setting="durationSeconds"></label></div><p class="ye-soft-note">点击画面或Topic会暂停轮播，点击“继续轮播”后恢复。滚轮立即切换Topic并重新计时；首尾继续滚动可离开本页。鼠标移动不会暂停。</p></section>`;
 }
 function updateHostTimer(value){
   if(!hostTimerId||!draft)return;
@@ -228,6 +228,7 @@ async function moveHostWithFade(delta,targetId=null) {
     }
     // A menu or keyboard selection takes precedence over an unfinished wheel gesture.
     if (revision !== navigationRevision) return;
+    if(next.id==='writing')draft.hostWritingTopic=delta>0?0:4;
     navigate(next.id,next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0');
     const nextMain = app.querySelector(selector);
     nextMain?.setAttribute('aria-busy','true');
@@ -244,12 +245,12 @@ async function moveHostWithFade(delta,targetId=null) {
 window.addEventListener('wheel', event=>{
   if (mode!=='host' || !draft?.started || event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY) || !event.deltaY) return;
   if (event.target.closest?.('[data-ye-host-menu], input, textarea, select') || app.querySelector('dialog[open]')) return;
-  if(isHostWriting()||hostKeywordDrag){event.preventDefault();return;}
+  if(hostKeywordDrag){event.preventDefault();return;}
   const amount = event.deltaY * (event.deltaMode===1 ? 18 : event.deltaMode===2 ? innerHeight : 1), direction = Math.sign(amount);
   const now = performance.now(), rest = now-lastHostWheelAt;
   const scroller = document.scrollingElement ?? document.documentElement;
   const canScroll = direction>0 ? scroller.scrollTop+innerHeight<scroller.scrollHeight-3 : scroller.scrollTop>3;
-  if (canScroll && !hostTransitioning) {
+  if (canScroll && !hostTransitioning && !isHostWriting()) {
     lastHostWheelAt=now; hostWheelTotal=0; hostWheelNeedsRest=true;
     return;
   }
@@ -262,7 +263,16 @@ window.addEventListener('wheel', event=>{
   hostWheelTotal+=amount;
   if (Math.abs(hostWheelTotal)<72) return;
   hostWheelTotal=0; hostWheelNeedsRest=true;
-  void moveHostWithFade(direction).catch(error=>toast(readableError(error),true));
+  const writing=isHostWriting();
+  if(writing){
+    const target=writingWheelTarget(hostWritingPlayer.snapshot(),direction);
+    if(target.topic!==undefined){hostWritingPlayer.select(target.topic,{user:false});return;}
+    // Hold a due autoplay tick while the boundary gesture leaves this page.
+    hostWritingPlayer.setBlocked('wheel-navigation',true);
+  }
+  void moveHostWithFade(direction).catch(error=>toast(readableError(error),true)).finally(()=>{
+    if(writing&&isHostWriting())hostWritingPlayer.setBlocked('wheel-navigation',false);
+  });
 }, {passive:false});
 function changeSub(kind, value) {
   state[kind] = value;

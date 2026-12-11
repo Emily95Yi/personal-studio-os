@@ -90,7 +90,7 @@ test('Host imagination shows two story cards and distinct situation/quality role
     assert.doesNotMatch(plain(html),/进入想象：故事还有另一种可能|第[一二三]幕/);assert.ok(html.includes('<h1>'+step.prompt+'</h1>'));assert.match(html,/图卡联想 · 随机性与想象力/);
     for(const q of step.optional)assert.ok(plain(html).includes(q));
   }
-  d.currentStepId='imagine-next';for(const text of ['灵感卡／障碍卡','新的情境','天使卡','内在品质','不一定走向更好的结局'])assert.ok(stepView(d,'host',{}).includes(text));
+  d.currentStepId='imagine-next';for(const text of ['第三张图卡','灵感或阻碍','天使卡','内在品质'])assert.ok(stepView(d,'host',{}).includes(text));
   d.currentStepId='imagine-first';assert.match(plain(stepView(d,'host',{})),/回看眼前的图卡，选择一张此刻最想多停留一会儿的卡/);assert.doesNotMatch(plain(stepView(d,'host',{})),/选择一个此刻想深入探索的维度/);
 });
 test('journals retain all raw content and transform values, accept blank drafts and escape user HTML',()=>{
@@ -153,4 +153,12 @@ test('Host annual recall progresses from instructions through questions to share
  const d={...restoreHostState(),currentStepId:'seasons'},intro=stepView(d,'host',{});assert.equal((intro.match(/class="ye-year-keyword /g)||[]).length,9);assert.equal((intro.match(/<div class="ye-year-instructions">/g)||[]).length,1);assert.doesNotMatch(intro,/ye-screen-year-row|不必记得完整/);assert.match(plain(intro),/选择4张/);
  d.currentStepId='seasons-questions';const questions=stepView(d,'host',{});assert.match(questions,/ye-year-compact-instructions/);assert.equal((questions.match(/class="ye-screen-year-row"/g)||[]).length,9);assert.equal(hostSteps.find(s=>s.id===d.currentStepId).compact.length,4);for(const word of hostSteps.find(s=>s.id===d.currentStepId).extensions)assert.ok(plain(questions).includes(word));d.currentStepId='seasons-echo';assert.match(plain(stepView(d,'host',{})),/刚才听见的故事，有没有唤醒一些属于自己的记忆？/);
  d.currentStepId='draw';assert.doesNotMatch(plain(stepView(d,'host',{})),/此刻的天气|时间的线条|选择你想使用的颜色/);
+});
+
+
+test('Host restores three reflection questions before the closing invitation and uses revised card prompts',()=>{
+ const d={...restoreHostState(),currentStepId:'wheel-reflect'},html=plain(stepView(d,'host',{})),restored=['这一年，你把最多的时间、心力和注意力给了什么？','有什么曾经对你很重要的东西，现在变得没那么重要了？又有什么变得更加重要了？','有没有某个不同于自己的观察角度，让你重新留意到自己的生活？'];
+ for(const q of restored)assert.ok(html.includes(q)&&html.indexOf(q)<html.indexOf('记下此刻有所觉察的内容。'));
+ d.currentStepId='imagine-new';let view=plain(stepView(d,'host',{}));for(const q of ['抽取第二张图卡','观察这张新卡带来新感受和联想，以及与第一张卡的关系','你觉得这张卡想进入故事里告诉你什么？'])assert.ok(view.includes(q));assert.equal(hostSteps.find(s=>s.id===d.currentStepId).optional.length,4);
+ d.currentStepId='imagine-next';view=plain(stepView(d,'host',{}));for(const q of ['抽取第三张图卡和天使卡','留意其中让你感到意外、好奇或有所触动的地方','天使卡带来的内在品质，会带来什么变化？','此刻，你注意到了自己有怎样的需要或愿望？'])assert.ok(view.includes(q));assert.equal(hostSteps.find(s=>s.id===d.currentStepId).optional.length,4);assert.doesNotMatch(view,/如果这份灵感或阻碍成为故事的一部分/);
 });

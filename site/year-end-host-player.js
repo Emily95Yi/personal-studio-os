@@ -7,6 +7,13 @@ export function normalizeWritingSettings(value = {}) {
     durationSeconds:number(value.durationSeconds,hostWritingDefaults.durationSeconds,5,600)};
 }
 
+// Wheel navigation is finite; automatic playback can still cycle through all topics.
+export function writingWheelTarget({topic=0}={},delta,count=5) {
+  if(delta!==1&&delta!==-1)return null;
+  const next=topic+delta;
+  return next<0||next>=count?{pageDelta:delta}:{topic:next};
+}
+
 // One cancellable timer belongs to this Host-only player; no personal records are involved.
 export function createWritingPlayer({settings={},count=5,onUpdate=()=>{},clock={now:()=>performance.now(),setTimeout:(fn,ms)=>setTimeout(fn,ms),clearTimeout:id=>clearTimeout(id)}}={}) {
   let preferences=normalizeWritingSettings(settings),active=false,paused=false,topic=0,timer=null,running=false,startedAt=0,elapsed=0;
