@@ -1,145 +1,39 @@
 {
-  "date": "2026-12-09",
-  "revision": "Welcome return, screen-height Memo allocation and preview-only clearing",
-  "environment": "Isolated localhost Chrome profiles with synthetic records only",
+  "date": "2026-12-11",
+  "revision": "Wheel reflection and story stages, plus Host sensing copy cleanup",
+  "environment": "Isolated localhost profiles with synthetic records only",
   "nodeTests": {
-    "tests": 132,
-    "passed": 132,
+    "tests": 135,
+    "passed": 135,
     "failed": 0
   },
-  "screenFit": {
+  "stages": {
     "checks": [
-      "Welcome offers a bottom swipe-start cue",
-      "Welcome notes use readable separate paragraphs and line breaks",
-      "Offline controls and repeated device-only footer are removed",
-      "Real touch starts the first section from welcome",
-      "Reverse touch from section one returns to welcome",
-      "Returning through welcome preserves the Memo",
-      "Logo also returns to workshop welcome",
-      "Memo survives reload without offline preparation",
-      "Dimension examples appear once below the main title",
-      "No repeated examples under individual dimension names",
-      "Activity uses compact photo thumbnails to preserve writing space",
-      "Long Memo scrolls within its fixed screen allocation",
-      "Seventy page layouts fit ten phone, landscape, tablet and wide-screen sizes",
-      "Organizer has no clear-all control",
-      "Organizer keeps one example note under the wheel heading",
-      "Organizer expands and preserves the full long Memo",
-      "Clear-all appears only on the annual-journal preview",
-      "Preview contains the entire long Memo",
-      "Canceling clear preserves the record",
-      "Explicit clearing from preview removes the isolated fixture",
+      "Wheel first stage has six editable dimensions and no reflection input",
+      "An empty wheel creates no blank reference fields",
+      "Wheel summary omits all unfilled dimensions",
+      "Prior entries are read-only text, with just the new reflection input",
+      "Reflection uses the requested full question",
+      "Reload restores both the wheel substage and raw Memo",
+      "Returning to edit refreshes the condensed summary",
+      "A first-stage photo replaces the text reference in wheel reflection",
+      "Photo preserves its aspect ratio inside an approximately half-screen reference area",
+      "Reference photo opens the existing local preview",
+      "A real touch gesture on the reference photo advances exactly one stage",
+      "Story first stage shows only the original-story Memo",
+      "An empty earlier story does not leave a blank reference heading",
+      "Second story stage shows its Memo and a read-only first story",
+      "Third story stage keeps the two filled earlier stories as reference",
+      "Story stage and all saved content survive reload",
+      "Story photos also become the read-only reference for following stages",
+      "Both preserved wheel photos remain available without duplication",
+      "Fifty staged layouts fit ten screen ratios with undistorted reference photos",
+      "Organizer retains all nineteen editable Memos",
+      "Journal data keeps the reflection and all three complete stories",
       "No uncaught browser errors"
     ],
     "layouts": [
       {
-        "id": "welcome",
-        "viewport": {
-          "width": 375,
-          "height": 667
-        },
-        "fits": true,
-        "width": 375,
-        "height": 667,
-        "scrollWidth": 375,
-        "scrollHeight": 667,
-        "areas": [],
-        "cue": {
-          "x": 118.5,
-          "y": 559.578125,
-          "width": 138,
-          "height": 70.75,
-          "top": 559.578125,
-          "right": 256.5,
-          "bottom": 630.328125,
-          "left": 118.5
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 375,
-          "height": 667
-        },
-        "fits": true,
-        "width": 375,
-        "height": 667,
-        "scrollWidth": 375,
-        "scrollHeight": 667,
-        "areas": [
-          {
-            "top": 115.828125,
-            "bottom": 258.953125,
-            "height": 143.125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 291.84375,
-            "bottom": 434.984375,
-            "height": 143.140625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 467.875,
-            "bottom": 611,
-            "height": 143.125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 375,
-          "height": 667
-        },
-        "fits": true,
-        "width": 375,
-        "height": 667,
-        "scrollWidth": 375,
-        "scrollHeight": 667,
-        "areas": [
-          {
-            "top": 115.828125,
-            "bottom": 214.953125,
-            "height": 99.125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 247.84375,
-            "bottom": 346.96875,
-            "height": 99.125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 379.859375,
-            "bottom": 478.984375,
-            "height": 99.125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 511.875,
-            "bottom": 611,
-            "height": 99.125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
         "id": "03",
         "viewport": {
           "width": 375,
@@ -150,62 +44,94 @@
         "height": 667,
         "scrollWidth": 375,
         "scrollHeight": 667,
-        "areas": [
+        "inputs": [
           {
             "top": 152.9375,
-            "bottom": 233.78125,
-            "height": 80.84375,
-            "font": "16px",
+            "bottom": 274.71875,
+            "height": 121.78125,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
             "top": 152.9375,
-            "bottom": 233.78125,
-            "height": 80.84375,
-            "font": "16px",
+            "bottom": 274.71875,
+            "height": 121.78125,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 275.78125,
-            "bottom": 356.625,
-            "height": 80.84375,
-            "font": "16px",
+            "top": 316.71875,
+            "bottom": 438.515625,
+            "height": 121.796875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 275.78125,
-            "bottom": 356.625,
-            "height": 80.84375,
-            "font": "16px",
+            "top": 316.71875,
+            "bottom": 438.515625,
+            "height": 121.796875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 398.625,
-            "bottom": 479.46875,
-            "height": 80.84375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 398.625,
-            "bottom": 479.46875,
-            "height": 80.84375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 510.359375,
+            "top": 480.515625,
             "bottom": 602.3125,
-            "height": 91.953125,
-            "font": "16px",
+            "height": 121.796875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
+          },
+          {
+            "top": 480.515625,
+            "bottom": 602.3125,
+            "height": 121.796875,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "03-reflection",
+        "viewport": {
+          "width": 375,
+          "height": 667
+        },
+        "fits": true,
+        "width": 375,
+        "height": 667,
+        "scrollWidth": 375,
+        "scrollHeight": 667,
+        "inputs": [
+          {
+            "top": 455.59375,
+            "bottom": 645,
+            "height": 189.40625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.75,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 92.9375,
+            "bottom": 413.09375
           }
         ]
       },
@@ -220,35 +146,21 @@
         "height": 667,
         "scrollWidth": 375,
         "scrollHeight": 667,
-        "areas": [
+        "inputs": [
           {
-            "top": 115.828125,
-            "bottom": 258.953125,
-            "height": 143.125,
-            "font": "16px",
+            "top": 123.4375,
+            "bottom": 598.3125,
+            "height": 474.875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 291.84375,
-            "bottom": 434.984375,
-            "height": 143.140625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 467.875,
-            "bottom": 611,
-            "height": 143.125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "font": 16
           }
-        ]
+        ],
+        "images": [],
+        "references": []
       },
       {
-        "id": "05",
+        "id": "04-1",
         "viewport": {
           "width": 375,
           "height": 667
@@ -258,19 +170,31 @@
         "height": 667,
         "scrollWidth": 375,
         "scrollHeight": 667,
-        "areas": [
+        "inputs": [
+          {
+            "top": 455.59375,
+            "bottom": 609,
+            "height": 153.40625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 92.9375,
-            "bottom": 611,
-            "height": 518.0625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 413.09375
           }
         ]
       },
       {
-        "id": "06",
+        "id": "04-2",
         "viewport": {
           "width": 375,
           "height": 667
@@ -280,121 +204,26 @@
         "height": 667,
         "scrollWidth": 375,
         "scrollHeight": 667,
-        "areas": [
+        "inputs": [
+          {
+            "top": 455.59375,
+            "bottom": 609,
+            "height": 153.40625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 92.9375,
-            "bottom": 611,
-            "height": 518.0625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "welcome",
-        "viewport": {
-          "width": 390,
-          "height": 844
-        },
-        "fits": true,
-        "width": 390,
-        "height": 844,
-        "scrollWidth": 390,
-        "scrollHeight": 844,
-        "areas": [],
-        "cue": {
-          "x": 126,
-          "y": 729.5,
-          "width": 138,
-          "height": 70.75,
-          "top": 729.5,
-          "right": 264,
-          "bottom": 800.25,
-          "left": 126
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 390,
-          "height": 844
-        },
-        "fits": true,
-        "width": 390,
-        "height": 844,
-        "scrollWidth": 390,
-        "scrollHeight": 844,
-        "areas": [
-          {
-            "top": 117.0625,
-            "bottom": 318.78125,
-            "height": 201.71875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 351.671875,
-            "bottom": 553.390625,
-            "height": 201.71875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 586.28125,
-            "bottom": 788,
-            "height": 201.71875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 390,
-          "height": 844
-        },
-        "fits": true,
-        "width": 390,
-        "height": 844,
-        "scrollWidth": 390,
-        "scrollHeight": 844,
-        "areas": [
-          {
-            "top": 117.0625,
-            "bottom": 260.125,
-            "height": 143.0625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 293.015625,
-            "bottom": 436.09375,
-            "height": 143.078125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 468.984375,
-            "bottom": 612.046875,
-            "height": 143.0625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 644.9375,
-            "bottom": 788,
-            "height": 143.0625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 413.09375
           }
         ]
       },
@@ -409,62 +238,94 @@
         "height": 844,
         "scrollWidth": 390,
         "scrollHeight": 844,
-        "areas": [
+        "inputs": [
           {
             "top": 154.171875,
-            "bottom": 275.859375,
-            "height": 121.6875,
-            "font": "16px",
+            "bottom": 330.421875,
+            "height": 176.25,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
             "top": 154.171875,
-            "bottom": 275.859375,
-            "height": 121.6875,
-            "font": "16px",
+            "bottom": 330.421875,
+            "height": 176.25,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 317.859375,
-            "bottom": 439.546875,
-            "height": 121.6875,
-            "font": "16px",
+            "top": 372.421875,
+            "bottom": 548.671875,
+            "height": 176.25,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 317.859375,
-            "bottom": 439.546875,
-            "height": 121.6875,
-            "font": "16px",
+            "top": 372.421875,
+            "bottom": 548.671875,
+            "height": 176.25,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 481.546875,
-            "bottom": 603.234375,
-            "height": 121.6875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 481.546875,
-            "bottom": 603.234375,
-            "height": 121.6875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 634.125,
+            "top": 590.671875,
             "bottom": 766.921875,
-            "height": 132.796875,
-            "font": "16px",
+            "height": 176.25,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
+          },
+          {
+            "top": 590.671875,
+            "bottom": 766.921875,
+            "height": 176.25,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "03-reflection",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "fits": true,
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "inputs": [
+          {
+            "top": 541.78125,
+            "bottom": 822,
+            "height": 280.21875,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.75,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 94.171875,
+            "bottom": 499.28125
           }
         ]
       },
@@ -479,35 +340,21 @@
         "height": 844,
         "scrollWidth": 390,
         "scrollHeight": 844,
-        "areas": [
+        "inputs": [
           {
-            "top": 117.0625,
-            "bottom": 318.78125,
-            "height": 201.71875,
-            "font": "16px",
+            "top": 124.671875,
+            "bottom": 762.921875,
+            "height": 638.25,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 351.671875,
-            "bottom": 553.390625,
-            "height": 201.71875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 586.28125,
-            "bottom": 788,
-            "height": 201.71875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "font": 16
           }
-        ]
+        ],
+        "images": [],
+        "references": []
       },
       {
-        "id": "05",
+        "id": "04-1",
         "viewport": {
           "width": 390,
           "height": 844
@@ -517,19 +364,31 @@
         "height": 844,
         "scrollWidth": 390,
         "scrollHeight": 844,
-        "areas": [
+        "inputs": [
+          {
+            "top": 541.78125,
+            "bottom": 786,
+            "height": 244.21875,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 94.171875,
-            "bottom": 788,
-            "height": 693.828125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 499.28125
           }
         ]
       },
       {
-        "id": "06",
+        "id": "04-2",
         "viewport": {
           "width": 390,
           "height": 844
@@ -539,121 +398,26 @@
         "height": 844,
         "scrollWidth": 390,
         "scrollHeight": 844,
-        "areas": [
+        "inputs": [
+          {
+            "top": 541.78125,
+            "bottom": 786,
+            "height": 244.21875,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 94.171875,
-            "bottom": 788,
-            "height": 693.828125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "welcome",
-        "viewport": {
-          "width": 393,
-          "height": 852
-        },
-        "fits": true,
-        "width": 393,
-        "height": 852,
-        "scrollWidth": 393,
-        "scrollHeight": 852,
-        "areas": [],
-        "cue": {
-          "x": 127.5,
-          "y": 737.171875,
-          "width": 138,
-          "height": 70.75,
-          "top": 737.171875,
-          "right": 265.5,
-          "bottom": 807.921875,
-          "left": 127.5
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 393,
-          "height": 852
-        },
-        "fits": true,
-        "width": 393,
-        "height": 852,
-        "scrollWidth": 393,
-        "scrollHeight": 852,
-        "areas": [
-          {
-            "top": 117.296875,
-            "bottom": 321.59375,
-            "height": 204.296875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 354.484375,
-            "bottom": 558.796875,
-            "height": 204.3125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 591.6875,
-            "bottom": 796,
-            "height": 204.3125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 393,
-          "height": 852
-        },
-        "fits": true,
-        "width": 393,
-        "height": 852,
-        "scrollWidth": 393,
-        "scrollHeight": 852,
-        "areas": [
-          {
-            "top": 117.296875,
-            "bottom": 262.296875,
-            "height": 145,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 295.1875,
-            "bottom": 440.203125,
-            "height": 145.015625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 473.09375,
-            "bottom": 618.09375,
-            "height": 145,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 650.984375,
-            "bottom": 796,
-            "height": 145.015625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 499.28125
           }
         ]
       },
@@ -668,62 +432,94 @@
         "height": 852,
         "scrollWidth": 393,
         "scrollHeight": 852,
-        "areas": [
+        "inputs": [
           {
             "top": 154.40625,
-            "bottom": 277.890625,
-            "height": 123.484375,
-            "font": "16px",
+            "bottom": 333.0625,
+            "height": 178.65625,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
             "top": 154.40625,
-            "bottom": 277.890625,
-            "height": 123.484375,
-            "font": "16px",
+            "bottom": 333.0625,
+            "height": 178.65625,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 319.890625,
-            "bottom": 443.390625,
-            "height": 123.5,
-            "font": "16px",
+            "top": 375.0625,
+            "bottom": 553.71875,
+            "height": 178.65625,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 319.890625,
-            "bottom": 443.390625,
-            "height": 123.5,
-            "font": "16px",
+            "top": 375.0625,
+            "bottom": 553.71875,
+            "height": 178.65625,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 485.390625,
-            "bottom": 608.875,
-            "height": 123.484375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 485.390625,
-            "bottom": 608.875,
-            "height": 123.484375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 639.765625,
+            "top": 595.71875,
             "bottom": 774.375,
-            "height": 134.609375,
-            "font": "16px",
+            "height": 178.65625,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
+          },
+          {
+            "top": 595.71875,
+            "bottom": 774.375,
+            "height": 178.65625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "03-reflection",
+        "viewport": {
+          "width": 393,
+          "height": 852
+        },
+        "fits": true,
+        "width": 393,
+        "height": 852,
+        "scrollWidth": 393,
+        "scrollHeight": 852,
+        "inputs": [
+          {
+            "top": 545.859375,
+            "bottom": 830,
+            "height": 284.140625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.75,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 94.40625,
+            "bottom": 503.359375
           }
         ]
       },
@@ -738,35 +534,21 @@
         "height": 852,
         "scrollWidth": 393,
         "scrollHeight": 852,
-        "areas": [
+        "inputs": [
           {
-            "top": 117.296875,
-            "bottom": 321.59375,
-            "height": 204.296875,
-            "font": "16px",
+            "top": 124.90625,
+            "bottom": 770.375,
+            "height": 645.46875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 354.484375,
-            "bottom": 558.796875,
-            "height": 204.3125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 591.6875,
-            "bottom": 796,
-            "height": 204.3125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "font": 16
           }
-        ]
+        ],
+        "images": [],
+        "references": []
       },
       {
-        "id": "05",
+        "id": "04-1",
         "viewport": {
           "width": 393,
           "height": 852
@@ -776,19 +558,31 @@
         "height": 852,
         "scrollWidth": 393,
         "scrollHeight": 852,
-        "areas": [
+        "inputs": [
+          {
+            "top": 545.859375,
+            "bottom": 794,
+            "height": 248.140625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 94.40625,
-            "bottom": 796,
-            "height": 701.59375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 503.359375
           }
         ]
       },
       {
-        "id": "06",
+        "id": "04-2",
         "viewport": {
           "width": 393,
           "height": 852
@@ -798,121 +592,26 @@
         "height": 852,
         "scrollWidth": 393,
         "scrollHeight": 852,
-        "areas": [
+        "inputs": [
+          {
+            "top": 545.859375,
+            "bottom": 794,
+            "height": 248.140625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 94.40625,
-            "bottom": 796,
-            "height": 701.59375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "welcome",
-        "viewport": {
-          "width": 430,
-          "height": 932
-        },
-        "fits": true,
-        "width": 430,
-        "height": 932,
-        "scrollWidth": 430,
-        "scrollHeight": 932,
-        "areas": [],
-        "cue": {
-          "x": 146,
-          "y": 813.984375,
-          "width": 138,
-          "height": 70.75,
-          "top": 813.984375,
-          "right": 284,
-          "bottom": 884.734375,
-          "left": 146
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 430,
-          "height": 932
-        },
-        "fits": true,
-        "width": 430,
-        "height": 932,
-        "scrollWidth": 430,
-        "scrollHeight": 932,
-        "areas": [
-          {
-            "top": 120.375,
-            "bottom": 350.3125,
-            "height": 229.9375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 383.203125,
-            "bottom": 613.15625,
-            "height": 229.953125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 646.046875,
-            "bottom": 876,
-            "height": 229.953125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 430,
-          "height": 932
-        },
-        "fits": true,
-        "width": 430,
-        "height": 932,
-        "scrollWidth": 430,
-        "scrollHeight": 932,
-        "areas": [
-          {
-            "top": 120.375,
-            "bottom": 284.609375,
-            "height": 164.234375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 317.5,
-            "bottom": 481.75,
-            "height": 164.25,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 514.640625,
-            "bottom": 678.875,
-            "height": 164.234375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 711.765625,
-            "bottom": 876,
-            "height": 164.234375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 503.359375
           }
         ]
       },
@@ -927,62 +626,94 @@
         "height": 932,
         "scrollWidth": 430,
         "scrollHeight": 932,
-        "areas": [
+        "inputs": [
           {
             "top": 157.484375,
-            "bottom": 300.109375,
-            "height": 142.625,
-            "font": "16px",
+            "bottom": 361.65625,
+            "height": 204.171875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
             "top": 157.484375,
-            "bottom": 300.109375,
-            "height": 142.625,
-            "font": "16px",
+            "bottom": 361.65625,
+            "height": 204.171875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 342.109375,
-            "bottom": 484.734375,
-            "height": 142.625,
-            "font": "16px",
+            "top": 403.65625,
+            "bottom": 607.828125,
+            "height": 204.171875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 342.109375,
-            "bottom": 484.734375,
-            "height": 142.625,
-            "font": "16px",
+            "top": 403.65625,
+            "bottom": 607.828125,
+            "height": 204.171875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 526.734375,
-            "bottom": 669.359375,
-            "height": 142.625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 526.734375,
-            "bottom": 669.359375,
-            "height": 142.625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 700.25,
+            "top": 649.828125,
             "bottom": 854,
-            "height": 153.75,
-            "font": "16px",
+            "height": 204.171875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
+          },
+          {
+            "top": 649.828125,
+            "bottom": 854,
+            "height": 204.171875,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "03-reflection",
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "fits": true,
+        "width": 430,
+        "height": 932,
+        "scrollWidth": 430,
+        "scrollHeight": 932,
+        "inputs": [
+          {
+            "top": 587.34375,
+            "bottom": 910,
+            "height": 322.65625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.75,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 97.484375,
+            "bottom": 544.84375
           }
         ]
       },
@@ -997,35 +728,21 @@
         "height": 932,
         "scrollWidth": 430,
         "scrollHeight": 932,
-        "areas": [
+        "inputs": [
           {
-            "top": 120.375,
-            "bottom": 350.3125,
-            "height": 229.9375,
-            "font": "16px",
+            "top": 127.984375,
+            "bottom": 850,
+            "height": 722.015625,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 383.203125,
-            "bottom": 613.15625,
-            "height": 229.953125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 646.046875,
-            "bottom": 876,
-            "height": 229.953125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "font": 16
           }
-        ]
+        ],
+        "images": [],
+        "references": []
       },
       {
-        "id": "05",
+        "id": "04-1",
         "viewport": {
           "width": 430,
           "height": 932
@@ -1035,19 +752,31 @@
         "height": 932,
         "scrollWidth": 430,
         "scrollHeight": 932,
-        "areas": [
+        "inputs": [
+          {
+            "top": 587.34375,
+            "bottom": 874,
+            "height": 286.65625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 97.484375,
-            "bottom": 876,
-            "height": 778.515625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 544.84375
           }
         ]
       },
       {
-        "id": "06",
+        "id": "04-2",
         "viewport": {
           "width": 430,
           "height": 932
@@ -1057,121 +786,26 @@
         "height": 932,
         "scrollWidth": 430,
         "scrollHeight": 932,
-        "areas": [
+        "inputs": [
+          {
+            "top": 587.34375,
+            "bottom": 874,
+            "height": 286.65625,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 97.484375,
-            "bottom": 876,
-            "height": 778.515625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "welcome",
-        "viewport": {
-          "width": 320,
-          "height": 568
-        },
-        "fits": true,
-        "width": 320,
-        "height": 568,
-        "scrollWidth": 320,
-        "scrollHeight": 568,
-        "areas": [],
-        "cue": {
-          "x": 91,
-          "y": 464.53125,
-          "width": 138,
-          "height": 70.75,
-          "top": 464.53125,
-          "right": 229,
-          "bottom": 535.28125,
-          "left": 91
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 320,
-          "height": 568
-        },
-        "fits": true,
-        "width": 320,
-        "height": 568,
-        "scrollWidth": 320,
-        "scrollHeight": 568,
-        "areas": [
-          {
-            "top": 106.890625,
-            "bottom": 224,
-            "height": 117.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 252.890625,
-            "bottom": 370,
-            "height": 117.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 398.890625,
-            "bottom": 516,
-            "height": 117.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 320,
-          "height": 568
-        },
-        "fits": true,
-        "width": 320,
-        "height": 568,
-        "scrollWidth": 320,
-        "scrollHeight": 568,
-        "areas": [
-          {
-            "top": 106.890625,
-            "bottom": 187.5,
-            "height": 80.609375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 216.390625,
-            "bottom": 297,
-            "height": 80.609375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 325.890625,
-            "bottom": 406.5,
-            "height": 80.609375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 435.390625,
-            "bottom": 516,
-            "height": 80.609375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 544.84375
           }
         ]
       },
@@ -1186,62 +820,94 @@
         "height": 568,
         "scrollWidth": 320,
         "scrollHeight": 568,
-        "areas": [
+        "inputs": [
           {
             "top": 137.1875,
-            "bottom": 203.203125,
-            "height": 66.015625,
-            "font": "16px",
+            "bottom": 237.53125,
+            "height": 100.34375,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
             "top": 137.1875,
-            "bottom": 203.203125,
-            "height": 66.015625,
-            "font": "16px",
+            "bottom": 237.53125,
+            "height": 100.34375,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 240.203125,
-            "bottom": 306.21875,
-            "height": 66.015625,
-            "font": "16px",
+            "top": 274.53125,
+            "bottom": 374.890625,
+            "height": 100.359375,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 240.203125,
-            "bottom": 306.21875,
-            "height": 66.015625,
-            "font": "16px",
+            "top": 274.53125,
+            "bottom": 374.890625,
+            "height": 100.359375,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 343.21875,
-            "bottom": 409.234375,
-            "height": 66.015625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 343.21875,
-            "bottom": 409.234375,
-            "height": 66.015625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 438.125,
+            "top": 411.890625,
             "bottom": 512.25,
-            "height": 74.125,
-            "font": "16px",
+            "height": 100.359375,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
+          },
+          {
+            "top": 411.890625,
+            "bottom": 512.25,
+            "height": 100.359375,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "03-reflection",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "fits": true,
+        "width": 320,
+        "height": 568,
+        "scrollWidth": 320,
+        "scrollHeight": 568,
+        "inputs": [
+          {
+            "top": 421.625,
+            "bottom": 546,
+            "height": 124.375,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.7500210774808195,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 84,
+            "bottom": 356.625
           }
         ]
       },
@@ -1256,35 +922,21 @@
         "height": 568,
         "scrollWidth": 320,
         "scrollHeight": 568,
-        "areas": [
+        "inputs": [
           {
-            "top": 128.890625,
-            "bottom": 238.65625,
-            "height": 109.765625,
-            "font": "16px",
+            "top": 136.5,
+            "bottom": 506.25,
+            "height": 369.75,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 267.546875,
-            "bottom": 377.328125,
-            "height": 109.78125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 406.21875,
-            "bottom": 516,
-            "height": 109.78125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "font": 16
           }
-        ]
+        ],
+        "images": [],
+        "references": []
       },
       {
-        "id": "05",
+        "id": "04-1",
         "viewport": {
           "width": 320,
           "height": 568
@@ -1294,19 +946,31 @@
         "height": 568,
         "scrollWidth": 320,
         "scrollHeight": 568,
-        "areas": [
+        "inputs": [
           {
-            "top": 84,
-            "bottom": 516,
-            "height": 432,
-            "font": "16px",
+            "top": 421.125,
+            "bottom": 510,
+            "height": 88.875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 106,
+            "bottom": 378.625
           }
         ]
       },
       {
-        "id": "06",
+        "id": "04-2",
         "viewport": {
           "width": 320,
           "height": 568
@@ -1316,121 +980,26 @@
         "height": 568,
         "scrollWidth": 320,
         "scrollHeight": 568,
-        "areas": [
+        "inputs": [
           {
-            "top": 84,
-            "bottom": 516,
-            "height": 432,
-            "font": "16px",
+            "top": 421.125,
+            "bottom": 510,
+            "height": 88.875,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           }
-        ]
-      },
-      {
-        "id": "welcome",
-        "viewport": {
-          "width": 568,
-          "height": 320
-        },
-        "fits": true,
-        "width": 568,
-        "height": 320,
-        "scrollWidth": 568,
-        "scrollHeight": 320,
-        "areas": [],
-        "cue": {
-          "x": 218.984375,
-          "y": 258.015625,
-          "width": 130,
-          "height": 54.75,
-          "top": 258.015625,
-          "right": 348.984375,
-          "bottom": 312.765625,
-          "left": 218.984375
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 568,
-          "height": 320
-        },
-        "fits": true,
-        "width": 568,
-        "height": 320,
-        "scrollWidth": 568,
-        "scrollHeight": 320,
-        "areas": [
+        ],
+        "images": [
           {
-            "top": 102.890625,
-            "bottom": 272,
-            "height": 169.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 272,
-            "height": 169.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 272,
-            "height": 169.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
           }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 568,
-          "height": 320
-        },
-        "fits": true,
-        "width": 568,
-        "height": 320,
-        "scrollWidth": 568,
-        "scrollHeight": 320,
-        "areas": [
+        ],
+        "references": [
           {
-            "top": 102.890625,
-            "bottom": 173,
-            "height": 70.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 173,
-            "height": 70.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 201.890625,
-            "bottom": 272,
-            "height": 70.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 201.890625,
-            "bottom": 272,
-            "height": 70.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
+            "top": 106,
+            "bottom": 378.625
           }
         ]
       },
@@ -1445,62 +1014,94 @@
         "height": 320,
         "scrollWidth": 568,
         "scrollHeight": 320,
-        "areas": [
+        "inputs": [
           {
             "top": 128.1875,
-            "bottom": 156.78125,
-            "height": 28.59375,
-            "font": "16px",
+            "bottom": 186.09375,
+            "height": 57.90625,
+            "line": 20,
             "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 128.1875,
-            "bottom": 156.78125,
-            "height": 28.59375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
+            "font": 16
           },
           {
             "top": 128.1875,
-            "bottom": 156.78125,
-            "height": 28.59375,
-            "font": "16px",
+            "bottom": 186.09375,
+            "height": 57.90625,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
           },
           {
-            "top": 186.78125,
-            "bottom": 215.390625,
-            "height": 28.609375,
-            "font": "16px",
+            "top": 128.1875,
+            "bottom": 186.09375,
+            "height": 57.90625,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
           },
           {
-            "top": 186.78125,
-            "bottom": 215.390625,
-            "height": 28.609375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 186.78125,
-            "bottom": 215.390625,
-            "height": 28.609375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 242.28125,
+            "top": 216.09375,
             "bottom": 274,
-            "height": 31.71875,
-            "font": "16px",
+            "height": 57.90625,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
+          },
+          {
+            "top": 216.09375,
+            "bottom": 274,
+            "height": 57.90625,
+            "line": 20,
+            "padding": 4,
+            "font": 16
+          },
+          {
+            "top": 216.09375,
+            "bottom": 274,
+            "height": 57.90625,
+            "line": 20,
+            "padding": 4,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "03-reflection",
+        "viewport": {
+          "width": 568,
+          "height": 320
+        },
+        "fits": true,
+        "width": 568,
+        "height": 320,
+        "scrollWidth": 568,
+        "scrollHeight": 320,
+        "inputs": [
+          {
+            "top": 256,
+            "bottom": 302,
+            "height": 46,
+            "line": 20,
+            "padding": 4,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.75,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 80,
+            "bottom": 217.5
           }
         ]
       },
@@ -1515,35 +1116,21 @@
         "height": 320,
         "scrollWidth": 568,
         "scrollHeight": 320,
-        "areas": [
+        "inputs": [
           {
-            "top": 102.890625,
-            "bottom": 272,
-            "height": 169.109375,
-            "font": "16px",
+            "top": 110.5,
+            "bottom": 266,
+            "height": 155.5,
+            "line": 20,
             "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 272,
-            "height": 169.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 272,
-            "height": 169.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
+            "font": 16
           }
-        ]
+        ],
+        "images": [],
+        "references": []
       },
       {
-        "id": "05",
+        "id": "04-1",
         "viewport": {
           "width": 568,
           "height": 320
@@ -1553,19 +1140,31 @@
         "height": 320,
         "scrollWidth": 568,
         "scrollHeight": 320,
-        "areas": [
+        "inputs": [
           {
-            "top": 80,
-            "bottom": 272,
-            "height": 192,
-            "font": "16px",
+            "top": 110.5,
+            "bottom": 270,
+            "height": 159.5,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 98.203125,
+            "bottom": 251.796875
           }
         ]
       },
       {
-        "id": "06",
+        "id": "04-2",
         "viewport": {
           "width": 568,
           "height": 320
@@ -1575,121 +1174,26 @@
         "height": 320,
         "scrollWidth": 568,
         "scrollHeight": 320,
-        "areas": [
+        "inputs": [
           {
-            "top": 80,
-            "bottom": 272,
-            "height": 192,
-            "font": "16px",
+            "top": 110.5,
+            "bottom": 270,
+            "height": 159.5,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
           }
-        ]
-      },
-      {
-        "id": "welcome",
-        "viewport": {
-          "width": 844,
-          "height": 390
-        },
-        "fits": true,
-        "width": 844,
-        "height": 390,
-        "scrollWidth": 844,
-        "scrollHeight": 390,
-        "areas": [],
-        "cue": {
-          "x": 356.984375,
-          "y": 325.25,
-          "width": 130,
-          "height": 54.75,
-          "top": 325.25,
-          "right": 486.984375,
-          "bottom": 380,
-          "left": 356.984375
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 844,
-          "height": 390
-        },
-        "fits": true,
-        "width": 844,
-        "height": 390,
-        "scrollWidth": 844,
-        "scrollHeight": 390,
-        "areas": [
+        ],
+        "images": [
           {
-            "top": 102.890625,
-            "bottom": 342,
-            "height": 239.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 342,
-            "height": 239.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 342,
-            "height": 239.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
           }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 844,
-          "height": 390
-        },
-        "fits": true,
-        "width": 844,
-        "height": 390,
-        "scrollWidth": 844,
-        "scrollHeight": 390,
-        "areas": [
+        ],
+        "references": [
           {
-            "top": 102.890625,
-            "bottom": 208,
-            "height": 105.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 208,
-            "height": 105.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 236.890625,
-            "bottom": 342,
-            "height": 105.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 236.890625,
-            "bottom": 342,
-            "height": 105.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
+            "top": 98.203125,
+            "bottom": 251.796875
           }
         ]
       },
@@ -1704,62 +1208,94 @@
         "height": 390,
         "scrollWidth": 844,
         "scrollHeight": 390,
-        "areas": [
+        "inputs": [
           {
             "top": 128.1875,
-            "bottom": 180.125,
-            "height": 51.9375,
-            "font": "16px",
+            "bottom": 221.09375,
+            "height": 92.90625,
+            "line": 20,
             "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 128.1875,
-            "bottom": 180.125,
-            "height": 51.9375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
+            "font": 16
           },
           {
             "top": 128.1875,
-            "bottom": 180.125,
-            "height": 51.9375,
-            "font": "16px",
+            "bottom": 221.09375,
+            "height": 92.90625,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
           },
           {
-            "top": 210.125,
-            "bottom": 262.0625,
-            "height": 51.9375,
-            "font": "16px",
+            "top": 128.1875,
+            "bottom": 221.09375,
+            "height": 92.90625,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
           },
           {
-            "top": 210.125,
-            "bottom": 262.0625,
-            "height": 51.9375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 210.125,
-            "bottom": 262.0625,
-            "height": 51.9375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 288.953125,
+            "top": 251.09375,
             "bottom": 344,
-            "height": 55.046875,
-            "font": "16px",
+            "height": 92.90625,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
+          },
+          {
+            "top": 251.09375,
+            "bottom": 344,
+            "height": 92.90625,
+            "line": 20,
+            "padding": 4,
+            "font": 16
+          },
+          {
+            "top": 251.09375,
+            "bottom": 344,
+            "height": 92.90625,
+            "line": 20,
+            "padding": 4,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "03-reflection",
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "fits": true,
+        "width": 844,
+        "height": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 390,
+        "inputs": [
+          {
+            "top": 326,
+            "bottom": 372,
+            "height": 46,
+            "line": 20,
+            "padding": 4,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.75,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 90.15625,
+            "bottom": 277.34375
           }
         ]
       },
@@ -1774,35 +1310,21 @@
         "height": 390,
         "scrollWidth": 844,
         "scrollHeight": 390,
-        "areas": [
+        "inputs": [
           {
-            "top": 102.890625,
-            "bottom": 342,
-            "height": 239.109375,
-            "font": "16px",
+            "top": 110.5,
+            "bottom": 336,
+            "height": 225.5,
+            "line": 20,
             "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 342,
-            "height": 239.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
-          },
-          {
-            "top": 102.890625,
-            "bottom": 342,
-            "height": 239.109375,
-            "font": "16px",
-            "padding": 4,
-            "line": 20
+            "font": 16
           }
-        ]
+        ],
+        "images": [],
+        "references": []
       },
       {
-        "id": "05",
+        "id": "04-1",
         "viewport": {
           "width": 844,
           "height": 390
@@ -1812,19 +1334,31 @@
         "height": 390,
         "scrollWidth": 844,
         "scrollHeight": 390,
-        "areas": [
+        "inputs": [
           {
-            "top": 80,
-            "bottom": 342,
-            "height": 262,
-            "font": "16px",
+            "top": 110.5,
+            "bottom": 340,
+            "height": 229.5,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7778612572001002,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 116.40625,
+            "bottom": 303.59375
           }
         ]
       },
       {
-        "id": "06",
+        "id": "04-2",
         "viewport": {
           "width": 844,
           "height": 390
@@ -1834,121 +1368,26 @@
         "height": 390,
         "scrollWidth": 844,
         "scrollHeight": 390,
-        "areas": [
+        "inputs": [
           {
-            "top": 80,
-            "bottom": 342,
-            "height": 262,
-            "font": "16px",
+            "top": 110.5,
+            "bottom": 340,
+            "height": 229.5,
+            "line": 20,
             "padding": 4,
-            "line": 20
+            "font": 16
           }
-        ]
-      },
-      {
-        "id": "welcome",
-        "viewport": {
-          "width": 768,
-          "height": 1024
-        },
-        "fits": true,
-        "width": 768,
-        "height": 1024,
-        "scrollWidth": 768,
-        "scrollHeight": 1024,
-        "areas": [],
-        "cue": {
-          "x": 315,
-          "y": 903.25,
-          "width": 138,
-          "height": 70.75,
-          "top": 903.25,
-          "right": 453,
-          "bottom": 974,
-          "left": 315
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 768,
-          "height": 1024
-        },
-        "fits": true,
-        "width": 768,
-        "height": 1024,
-        "scrollWidth": 768,
-        "scrollHeight": 1024,
-        "areas": [
+        ],
+        "images": [
           {
-            "top": 120.890625,
-            "bottom": 381.328125,
-            "height": 260.4375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 414.21875,
-            "bottom": 674.671875,
-            "height": 260.453125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 707.5625,
-            "bottom": 968,
-            "height": 260.4375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "ratio": 1.7778612572001002,
+            "natural": 1.7777777777777777
           }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 768,
-          "height": 1024
-        },
-        "fits": true,
-        "width": 768,
-        "height": 1024,
-        "scrollWidth": 768,
-        "scrollHeight": 1024,
-        "areas": [
+        ],
+        "references": [
           {
-            "top": 120.890625,
-            "bottom": 308,
-            "height": 187.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 340.890625,
-            "bottom": 528,
-            "height": 187.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 560.890625,
-            "bottom": 748,
-            "height": 187.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 780.890625,
-            "bottom": 968,
-            "height": 187.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "top": 116.40625,
+            "bottom": 303.59375
           }
         ]
       },
@@ -1963,67 +1402,61 @@
         "height": 1024,
         "scrollWidth": 768,
         "scrollHeight": 1024,
-        "areas": [
+        "inputs": [
           {
             "top": 158,
-            "bottom": 392.65625,
-            "height": 234.65625,
-            "font": "16px",
+            "bottom": 531,
+            "height": 373,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 158,
-            "bottom": 392.65625,
-            "height": 234.65625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
             "top": 158,
-            "bottom": 392.65625,
-            "height": 234.65625,
-            "font": "16px",
+            "bottom": 531,
+            "height": 373,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 434.65625,
-            "bottom": 669.328125,
-            "height": 234.671875,
-            "font": "16px",
+            "top": 158,
+            "bottom": 531,
+            "height": 373,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 434.65625,
-            "bottom": 669.328125,
-            "height": 234.671875,
-            "font": "16px",
+            "top": 573,
+            "bottom": 946,
+            "height": 373,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 434.65625,
-            "bottom": 669.328125,
-            "height": 234.671875,
-            "font": "16px",
+            "top": 573,
+            "bottom": 946,
+            "height": 373,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           },
           {
-            "top": 700.21875,
-            "bottom": 945.984375,
-            "height": 245.765625,
-            "font": "16px",
+            "top": 573,
+            "bottom": 946,
+            "height": 373,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
           }
-        ]
+        ],
+        "images": [],
+        "references": []
       },
       {
-        "id": "04",
+        "id": "03-reflection",
         "viewport": {
           "width": 768,
           "height": 1024
@@ -2033,510 +1466,418 @@
         "height": 1024,
         "scrollWidth": 768,
         "scrollHeight": 1024,
-        "areas": [
+        "inputs": [
           {
-            "top": 120.890625,
-            "bottom": 381.328125,
-            "height": 260.4375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 414.21875,
-            "bottom": 674.671875,
-            "height": 260.453125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 707.5625,
-            "bottom": 968,
-            "height": 260.4375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "05",
-        "viewport": {
-          "width": 768,
-          "height": 1024
-        },
-        "fits": true,
-        "width": 768,
-        "height": 1024,
-        "scrollWidth": 768,
-        "scrollHeight": 1024,
-        "areas": [
-          {
-            "top": 98,
-            "bottom": 968,
-            "height": 870,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "06",
-        "viewport": {
-          "width": 768,
-          "height": 1024
-        },
-        "fits": true,
-        "width": 768,
-        "height": 1024,
-        "scrollWidth": 768,
-        "scrollHeight": 1024,
-        "areas": [
-          {
-            "top": 98,
-            "bottom": 968,
-            "height": 870,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "welcome",
-        "viewport": {
-          "width": 1024,
-          "height": 768
-        },
-        "fits": true,
-        "width": 1024,
-        "height": 768,
-        "scrollWidth": 1024,
-        "scrollHeight": 768,
-        "areas": [],
-        "cue": {
-          "x": 443,
-          "y": 656.53125,
-          "width": 138,
-          "height": 70.75,
-          "top": 656.53125,
-          "right": 581,
-          "bottom": 727.28125,
-          "left": 443
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 1024,
-          "height": 768
-        },
-        "fits": true,
-        "width": 1024,
-        "height": 768,
-        "scrollWidth": 1024,
-        "scrollHeight": 768,
-        "areas": [
-          {
-            "top": 120.890625,
-            "bottom": 296,
-            "height": 175.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 328.890625,
-            "bottom": 504,
-            "height": 175.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 536.890625,
-            "bottom": 712,
-            "height": 175.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 1024,
-          "height": 768
-        },
-        "fits": true,
-        "width": 1024,
-        "height": 768,
-        "scrollWidth": 1024,
-        "scrollHeight": 768,
-        "areas": [
-          {
-            "top": 120.890625,
-            "bottom": 244,
-            "height": 123.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 276.890625,
-            "bottom": 400,
-            "height": 123.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 432.890625,
-            "bottom": 556,
-            "height": 123.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 588.890625,
-            "bottom": 712,
-            "height": 123.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "03",
-        "viewport": {
-          "width": 1024,
-          "height": 768
-        },
-        "fits": true,
-        "width": 1024,
-        "height": 768,
-        "scrollWidth": 1024,
-        "scrollHeight": 768,
-        "areas": [
-          {
-            "top": 158,
-            "bottom": 309.40625,
-            "height": 151.40625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 158,
-            "bottom": 309.40625,
-            "height": 151.40625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 158,
-            "bottom": 309.40625,
-            "height": 151.40625,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 351.40625,
-            "bottom": 502.828125,
-            "height": 151.421875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 351.40625,
-            "bottom": 502.828125,
-            "height": 151.421875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 351.40625,
-            "bottom": 502.828125,
-            "height": 151.421875,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 533.71875,
-            "bottom": 696.25,
-            "height": 162.53125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "04",
-        "viewport": {
-          "width": 1024,
-          "height": 768
-        },
-        "fits": true,
-        "width": 1024,
-        "height": 768,
-        "scrollWidth": 1024,
-        "scrollHeight": 768,
-        "areas": [
-          {
-            "top": 120.890625,
-            "bottom": 296,
-            "height": 175.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 328.890625,
-            "bottom": 504,
-            "height": 175.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 536.890625,
-            "bottom": 712,
-            "height": 175.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "05",
-        "viewport": {
-          "width": 1024,
-          "height": 768
-        },
-        "fits": true,
-        "width": 1024,
-        "height": 768,
-        "scrollWidth": 1024,
-        "scrollHeight": 768,
-        "areas": [
-          {
-            "top": 98,
-            "bottom": 712,
-            "height": 614,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "06",
-        "viewport": {
-          "width": 1024,
-          "height": 768
-        },
-        "fits": true,
-        "width": 1024,
-        "height": 768,
-        "scrollWidth": 1024,
-        "scrollHeight": 768,
-        "areas": [
-          {
-            "top": 98,
-            "bottom": 712,
-            "height": 614,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "welcome",
-        "viewport": {
-          "width": 1920,
-          "height": 1080
-        },
-        "fits": true,
-        "width": 1920,
-        "height": 1080,
-        "scrollWidth": 1920,
-        "scrollHeight": 1080,
-        "areas": [],
-        "cue": {
-          "x": 891,
-          "y": 959.25,
-          "width": 138,
-          "height": 70.75,
-          "top": 959.25,
-          "right": 1029,
-          "bottom": 1030,
-          "left": 891
-        }
-      },
-      {
-        "id": "01",
-        "viewport": {
-          "width": 1920,
-          "height": 1080
-        },
-        "fits": true,
-        "width": 1920,
-        "height": 1080,
-        "scrollWidth": 1920,
-        "scrollHeight": 1080,
-        "areas": [
-          {
-            "top": 120.890625,
-            "bottom": 400,
-            "height": 279.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 432.890625,
-            "bottom": 712,
-            "height": 279.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 744.890625,
-            "bottom": 1024,
-            "height": 279.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "02",
-        "viewport": {
-          "width": 1920,
-          "height": 1080
-        },
-        "fits": true,
-        "width": 1920,
-        "height": 1080,
-        "scrollWidth": 1920,
-        "scrollHeight": 1080,
-        "areas": [
-          {
-            "top": 120.890625,
-            "bottom": 322,
-            "height": 201.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 354.890625,
-            "bottom": 556,
-            "height": 201.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 588.890625,
-            "bottom": 790,
-            "height": 201.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 822.890625,
-            "bottom": 1024,
-            "height": 201.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          }
-        ]
-      },
-      {
-        "id": "03",
-        "viewport": {
-          "width": 1920,
-          "height": 1080
-        },
-        "fits": true,
-        "width": 1920,
-        "height": 1080,
-        "scrollWidth": 1920,
-        "scrollHeight": 1080,
-        "areas": [
-          {
-            "top": 158,
-            "bottom": 411.328125,
-            "height": 253.328125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 158,
-            "bottom": 411.328125,
-            "height": 253.328125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 158,
-            "bottom": 411.328125,
-            "height": 253.328125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 453.328125,
-            "bottom": 706.65625,
-            "height": 253.328125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 453.328125,
-            "bottom": 706.65625,
-            "height": 253.328125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 453.328125,
-            "bottom": 706.65625,
-            "height": 253.328125,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 737.546875,
+            "top": 632.015625,
             "bottom": 1002,
-            "height": 264.453125,
-            "font": "16px",
+            "height": 369.984375,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.75,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 98,
+            "bottom": 589.515625
+          }
+        ]
+      },
+      {
+        "id": "04",
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "fits": true,
+        "width": 768,
+        "height": 1024,
+        "scrollWidth": 768,
+        "scrollHeight": 1024,
+        "inputs": [
+          {
+            "top": 128.5,
+            "bottom": 942,
+            "height": 813.5,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "04-1",
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "fits": true,
+        "width": 768,
+        "height": 1024,
+        "scrollWidth": 768,
+        "scrollHeight": 1024,
+        "inputs": [
+          {
+            "top": 632.015625,
+            "bottom": 966,
+            "height": 333.984375,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 98,
+            "bottom": 589.515625
+          }
+        ]
+      },
+      {
+        "id": "04-2",
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "fits": true,
+        "width": 768,
+        "height": 1024,
+        "scrollWidth": 768,
+        "scrollHeight": 1024,
+        "inputs": [
+          {
+            "top": 632.015625,
+            "bottom": 966,
+            "height": 333.984375,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 98,
+            "bottom": 589.515625
+          }
+        ]
+      },
+      {
+        "id": "03",
+        "viewport": {
+          "width": 1024,
+          "height": 768
+        },
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "scrollWidth": 1024,
+        "scrollHeight": 768,
+        "inputs": [
+          {
+            "top": 158,
+            "bottom": 406.125,
+            "height": 248.125,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 158,
+            "bottom": 406.125,
+            "height": 248.125,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 158,
+            "bottom": 406.125,
+            "height": 248.125,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 448.125,
+            "bottom": 696.25,
+            "height": 248.125,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 448.125,
+            "bottom": 696.25,
+            "height": 248.125,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 448.125,
+            "bottom": 696.25,
+            "height": 248.125,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "03-reflection",
+        "viewport": {
+          "width": 1024,
+          "height": 768
+        },
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "scrollWidth": 1024,
+        "scrollHeight": 768,
+        "inputs": [
+          {
+            "top": 509.125,
+            "bottom": 746,
+            "height": 236.875,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.75,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 98,
+            "bottom": 466.625
+          }
+        ]
+      },
+      {
+        "id": "04",
+        "viewport": {
+          "width": 1024,
+          "height": 768
+        },
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "scrollWidth": 1024,
+        "scrollHeight": 768,
+        "inputs": [
+          {
+            "top": 128.5,
+            "bottom": 692.25,
+            "height": 563.75,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "04-1",
+        "viewport": {
+          "width": 1024,
+          "height": 768
+        },
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "scrollWidth": 1024,
+        "scrollHeight": 768,
+        "inputs": [
+          {
+            "top": 509.125,
+            "bottom": 710,
+            "height": 200.875,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.777839006400746,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 98,
+            "bottom": 466.625
+          }
+        ]
+      },
+      {
+        "id": "04-2",
+        "viewport": {
+          "width": 1024,
+          "height": 768
+        },
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "scrollWidth": 1024,
+        "scrollHeight": 768,
+        "inputs": [
+          {
+            "top": 509.125,
+            "bottom": 710,
+            "height": 200.875,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.777839006400746,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 98,
+            "bottom": 466.625
+          }
+        ]
+      },
+      {
+        "id": "03",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "scrollWidth": 1920,
+        "scrollHeight": 1080,
+        "inputs": [
+          {
+            "top": 158,
+            "bottom": 559,
+            "height": 401,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 158,
+            "bottom": 559,
+            "height": 401,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 158,
+            "bottom": 559,
+            "height": 401,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 601,
+            "bottom": 1002,
+            "height": 401,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 601,
+            "bottom": 1002,
+            "height": 401,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          },
+          {
+            "top": 601,
+            "bottom": 1002,
+            "height": 401,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [],
+        "references": []
+      },
+      {
+        "id": "03-reflection",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "scrollWidth": 1920,
+        "scrollHeight": 1080,
+        "inputs": [
+          {
+            "top": 658.890625,
+            "bottom": 1058,
+            "height": 399.109375,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 0.75,
+            "natural": 0.75
+          },
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
+          {
+            "top": 98,
+            "bottom": 616.390625
           }
         ]
       },
@@ -2551,35 +1892,21 @@
         "height": 1080,
         "scrollWidth": 1920,
         "scrollHeight": 1080,
-        "areas": [
+        "inputs": [
           {
-            "top": 120.890625,
-            "bottom": 400,
-            "height": 279.109375,
-            "font": "16px",
+            "top": 128.5,
+            "bottom": 998,
+            "height": 869.5,
+            "line": 23.2,
             "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 432.890625,
-            "bottom": 712,
-            "height": 279.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
-          },
-          {
-            "top": 744.890625,
-            "bottom": 1024,
-            "height": 279.109375,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "font": 16
           }
-        ]
+        ],
+        "images": [],
+        "references": []
       },
       {
-        "id": "05",
+        "id": "04-1",
         "viewport": {
           "width": 1920,
           "height": 1080
@@ -2589,19 +1916,31 @@
         "height": 1080,
         "scrollWidth": 1920,
         "scrollHeight": 1080,
-        "areas": [
+        "inputs": [
+          {
+            "top": 658.890625,
+            "bottom": 1022,
+            "height": 363.109375,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 98,
-            "bottom": 1024,
-            "height": 926,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 616.390625
           }
         ]
       },
       {
-        "id": "06",
+        "id": "04-2",
         "viewport": {
           "width": 1920,
           "height": 1080
@@ -2611,18 +1950,37 @@
         "height": 1080,
         "scrollWidth": 1920,
         "scrollHeight": 1080,
-        "areas": [
+        "inputs": [
+          {
+            "top": 658.890625,
+            "bottom": 1022,
+            "height": 363.109375,
+            "line": 23.2,
+            "padding": 16,
+            "font": 16
+          }
+        ],
+        "images": [
+          {
+            "ratio": 1.7777777777777777,
+            "natural": 1.7777777777777777
+          }
+        ],
+        "references": [
           {
             "top": 98,
-            "bottom": 1024,
-            "height": 926,
-            "font": "16px",
-            "padding": 16,
-            "line": 23.2
+            "bottom": 616.390625
           }
         ]
       }
     ],
+    "photo": {
+      "natural": 0.75,
+      "ratio": 0.7500192856591839,
+      "photoHeight": 405.09375,
+      "area": 405.109375,
+      "screen": 844
+    },
     "errors": []
   },
   "localStorageAndExport": {
@@ -2630,9 +1988,9 @@
       "Memo pages have no directory or collapsible guidance",
       "All four season Memos are open on one page",
       "Fresh custom dimension names are blank",
-      "Six dimensions and one reflection share one page",
+      "First wheel stage shows six dimensions without the reflection field",
       "Reduced viewport keeps focused input visible without a sticky footer over it",
-      "All three new story Memos share one page",
+      "Story stages show one Memo at a time",
       "Free writing has a single continuous field",
       "Long writing scrolls within the screen without losing content",
       "Future has a single optional Memo",
@@ -2681,7 +2039,7 @@
     "errors": [],
     "requestCount": 127,
     "pdf": {
-      "bytes": 4127511,
+      "bytes": 4153116,
       "pages": [
         {
           "width": 1190.5511811023623,
@@ -2741,39 +2099,236 @@
       "fixedName": false
     }
   },
-  "reducedViewportKeyboard": {
-    "keyboard": {
-      "top": 356.1875,
-      "bottom": 430.1875,
-      "height": 430,
-      "memoHeight": 72
-    },
-    "passed": true
-  },
-  "memoEdgeScroll": {
+  "hostSensing": {
     "checks": [
-      "Touch inside a long Memo scrolls the text without changing section",
-      "A fresh outward touch at the Memo end enters the next section"
+      "Only the requested sensing title and simplified body remain",
+      "Complete 27-paragraph host guide remains in notes",
+      "Eight normal/fullscreen layouts keep static line artwork between title and invitation"
     ],
-    "passed": true
+    "layouts": [
+      {
+        "fullscreen": false,
+        "fits": true,
+        "screen": {
+          "width": 1920,
+          "height": 1080
+        },
+        "scrollWidth": 1920,
+        "scrollHeight": 1080,
+        "title": {
+          "top": 309.921875,
+          "bottom": 374.71875
+        },
+        "art": {
+          "top": 402.71875,
+          "bottom": 487.71875
+        },
+        "core": {
+          "top": 520.34375,
+          "bottom": 595.203125
+        },
+        "article": {
+          "top": 309.921875,
+          "bottom": 842.078125
+        },
+        "animations": 0
+      },
+      {
+        "fullscreen": false,
+        "fits": true,
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "title": {
+          "top": 209.734375,
+          "bottom": 252.9375
+        },
+        "art": {
+          "top": 272.125,
+          "bottom": 329.71875
+        },
+        "core": {
+          "top": 351.46875,
+          "bottom": 401.390625
+        },
+        "article": {
+          "top": 209.734375,
+          "bottom": 566.25
+        },
+        "animations": 0
+      },
+      {
+        "fullscreen": false,
+        "fits": true,
+        "screen": {
+          "width": 1366,
+          "height": 768
+        },
+        "scrollWidth": 1366,
+        "scrollHeight": 768,
+        "title": {
+          "top": 221.765625,
+          "bottom": 267.859375
+        },
+        "art": {
+          "top": 288.34375,
+          "bottom": 349.8125
+        },
+        "core": {
+          "top": 373.03125,
+          "bottom": 426.296875
+        },
+        "article": {
+          "top": 221.765625,
+          "bottom": 602.21875
+        },
+        "animations": 0
+      },
+      {
+        "fullscreen": false,
+        "fits": true,
+        "screen": {
+          "width": 1024,
+          "height": 768
+        },
+        "scrollWidth": 1024,
+        "scrollHeight": 768,
+        "title": {
+          "top": 249.546875,
+          "bottom": 287.046875
+        },
+        "art": {
+          "top": 302.40625,
+          "bottom": 349.90625
+        },
+        "core": {
+          "top": 369.90625,
+          "bottom": 416.703125
+        },
+        "article": {
+          "top": 249.546875,
+          "bottom": 574.453125
+        },
+        "animations": 0
+      },
+      {
+        "fullscreen": true,
+        "fits": true,
+        "screen": {
+          "width": 1920,
+          "height": 1080
+        },
+        "scrollWidth": 1920,
+        "scrollHeight": 1080,
+        "title": {
+          "top": 309.921875,
+          "bottom": 374.71875
+        },
+        "art": {
+          "top": 402.71875,
+          "bottom": 487.71875
+        },
+        "core": {
+          "top": 520.34375,
+          "bottom": 595.203125
+        },
+        "article": {
+          "top": 309.921875,
+          "bottom": 842.078125
+        },
+        "animations": 0
+      },
+      {
+        "fullscreen": true,
+        "fits": true,
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "title": {
+          "top": 209.734375,
+          "bottom": 252.9375
+        },
+        "art": {
+          "top": 272.125,
+          "bottom": 329.71875
+        },
+        "core": {
+          "top": 351.46875,
+          "bottom": 401.390625
+        },
+        "article": {
+          "top": 209.734375,
+          "bottom": 566.25
+        },
+        "animations": 0
+      },
+      {
+        "fullscreen": true,
+        "fits": true,
+        "screen": {
+          "width": 1366,
+          "height": 768
+        },
+        "scrollWidth": 1366,
+        "scrollHeight": 768,
+        "title": {
+          "top": 221.765625,
+          "bottom": 267.859375
+        },
+        "art": {
+          "top": 288.34375,
+          "bottom": 349.8125
+        },
+        "core": {
+          "top": 373.03125,
+          "bottom": 426.296875
+        },
+        "article": {
+          "top": 221.765625,
+          "bottom": 602.21875
+        },
+        "animations": 0
+      },
+      {
+        "fullscreen": true,
+        "fits": true,
+        "screen": {
+          "width": 1024,
+          "height": 768
+        },
+        "scrollWidth": 1024,
+        "scrollHeight": 768,
+        "title": {
+          "top": 249.546875,
+          "bottom": 287.046875
+        },
+        "art": {
+          "top": 302.40625,
+          "bottom": 349.90625
+        },
+        "core": {
+          "top": 369.90625,
+          "bottom": 416.703125
+        },
+        "article": {
+          "top": 249.546875,
+          "bottom": 574.453125
+        },
+        "animations": 0
+      }
+    ],
+    "errors": []
   },
   "scopeComparison": {
-    "hostPages": 20,
-    "publicPages": 7,
-    "matched": true
-  },
-  "pdfVisualReview": {
-    "renderedPages": 13,
-    "reviewedPages": [
-      1,
-      2,
-      6,
-      11,
-      13
-    ],
-    "overview": "pdf-overview.png",
-    "longWritingDetail": "pdf-long-writing.png",
-    "findings": "No overlap or clipping in reviewed rendered pages. Complete long Memo and custom name were independently verified in canvas text during export."
+    "unchangedHostPages": 19,
+    "changedHostPage": "sense",
+    "publicPages": 7
   },
   "manualDeviceChecks": [
     "iPhone Safari / Android system album and camera permissions",
@@ -2781,5 +2336,10 @@
     "Native keyboard, selection, background and restore behavior",
     "System file sharing, download/save confirmation",
     "Storage quota and browser data eviction on real devices"
-  ]
+  ],
+  "pdfVisualReview": {
+    "overview": "pdf-overview.png",
+    "newQuestionRendered": true,
+    "details": "Same complete A4 appendix pipeline; thirteen output pages verified."
+  }
 }

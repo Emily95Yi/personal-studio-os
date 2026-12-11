@@ -2,10 +2,10 @@ async page => {
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Isolated localhost only');
   const context=await page.context().browser().newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),test=await context.newPage(),checks=[],layouts=[],errors=[];
   const check=(ok,label)=>{if(!ok)throw new Error(label);checks.push(label);};test.on('pageerror',error=>errors.push(error.message));
-  const current=()=>test.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??(document.querySelector('.yp-collection')?'collection':'welcome'));
+  const current=()=>test.evaluate(()=>document.querySelector('[data-yp-page]')?.dataset.ypPage??document.querySelector('[data-yp-step]')?.dataset.ypStep??(document.querySelector('.yp-collection')?'collection':'welcome'));
   const settled=()=>test.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
-  const shift=async direction=>{const ids=['welcome','01','02','03','04','05','06','collection'],next=ids[ids.indexOf(await current())+direction];if(!next)throw new Error('No adjacent section');await test.locator('main').focus();await test.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await test.waitForTimeout(240);await test.mouse.move(2,85);await test.mouse.wheel(0,direction*120);await test.locator(next==='welcome'?'.yp-welcome':next==='collection'?'.yp-collection':`[data-yp-step="${next}"]`).waitFor();await settled();};
-  const go=async id=>{const ids=['welcome','01','02','03','04','05','06','collection'];while(await current()!==id)await shift(ids.indexOf(id)>ids.indexOf(await current())?1:-1);};
+  const shift=async direction=>{const ids=['welcome','01','02','03','03-reflection','04','04-1','04-2','05','06','collection'],next=ids[ids.indexOf(await current())+direction];if(!next)throw new Error('No adjacent section');await test.locator('main').focus();await test.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await test.waitForTimeout(240);await test.mouse.move(2,85);await test.mouse.wheel(0,direction*120);await test.locator(next==='welcome'?'.yp-welcome':next==='collection'?'.yp-collection':`[data-yp-page="${next}"]`).waitFor();await settled();};
+  const go=async id=>{const ids=['welcome','01','02','03','03-reflection','04','04-1','04-2','05','06','collection'];while(await current()!==id)await shift(ids.indexOf(id)>ids.indexOf(await current())?1:-1);};
   const save=()=>test.locator('[data-ye-save][data-state="saved"]').waitFor();
   try{
     await test.goto('http://127.0.0.1:4181/#/workshop/year-end-2026/participant');await test.locator('.yp-welcome').waitFor();
@@ -21,7 +21,7 @@ async page => {
     await go('05');const longText=Array.from({length:120},(_,i)=>'第'+i+'行：中文、日本語、English，保留所有段落。').join('\n')+'\nSCREEN-FIT-END\n';await test.locator('textarea').fill(longText);await save();check(await test.locator('textarea').evaluate(el=>el.scrollHeight>el.clientHeight&&getComputedStyle(el).overflowY==='auto'),'Long Memo scrolls within its fixed screen allocation');await test.locator('main').focus();
     const sizes=[[375,667],[390,844],[393,852],[430,932],[320,568],[568,320],[844,390],[768,1024],[1024,768],[1920,1080]];
     for(const [width,height] of sizes){await test.setViewportSize({width,height});await test.waitForTimeout(60);await go('welcome');
-      for(const id of ['welcome','01','02','03','04','05','06']){
+      for(const id of ['welcome','01','02','03','03-reflection','04','04-1','04-2','05','06']){
         const value=await test.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,areas:[...document.querySelectorAll('main textarea')].map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {top:r.top,bottom:r.bottom,height:r.height,font:s.fontSize,padding:parseFloat(s.paddingTop)+parseFloat(s.paddingBottom),line:parseFloat(s.lineHeight)};}),cue:document.querySelector('.yp-start-cue')?.getBoundingClientRect().toJSON()}));
         const fits=value.scrollWidth<=width+1&&value.scrollHeight<=height+1&&value.areas.every(area=>area.top>=0&&area.bottom<=height+1&&area.height>=area.line+area.padding-1&&parseFloat(area.font)>=16)&&(!value.cue||value.cue.bottom<=height+1);
         layouts.push({id,viewport:{width,height},fits,...value});if(!fits)throw new Error('Screen layout does not fit: '+JSON.stringify(layouts.at(-1)));
@@ -30,7 +30,7 @@ async page => {
         if(id!=='06')await shift(1);
       }
     }
-    check(layouts.length===70,'Seventy page layouts fit ten phone, landscape, tablet and wide-screen sizes');
+    check(layouts.length===100,'One hundred page layouts fit ten phone, landscape, tablet and wide-screen sizes');
     await test.setViewportSize({width:390,height:844});await go('collection');check(await test.locator('[data-ye-action="clear-all"]').count()===0,'Organizer has no clear-all control');check(await test.locator('.yp-dimension-example').count()===1,'Organizer keeps one example note under the wheel heading');
     check(await test.locator('[data-ye-memo="writing"]').inputValue()===longText&&await test.locator('[data-ye-memo="writing"]').evaluate(el=>el.clientHeight>=el.scrollHeight-2),'Organizer expands and preserves the full long Memo');await test.screenshot({path:'deliverables/year-end-participant-memo/390-collection.png',fullPage:true});
     await test.locator('[data-ye-action="journal"]').click();await test.locator('.yp-journal').waitFor();check(await test.locator('h1').innerText()==='我的年度梳理手帐'&&await test.locator('[data-ye-action="clear-all"]').count()===1,'Clear-all appears only on the annual-journal preview');check((await test.locator('.yp-journal').innerText()).includes('SCREEN-FIT-END'),'Preview contains the entire long Memo');

@@ -460,6 +460,7 @@
 .ye-screen-page-warmup-sense .ye-screen-core { font-size:clamp(36px,3vw,58px); }
 .ye-screen-warmup-sense { max-width:1400px; margin:auto; text-align:center; font-size:clamp(23px,1.8vw,35px); line-height:1.7; color:#536c69; }
 .ye-screen-warmup-sense .ye-screen-breath { margin-bottom:clamp(26px,2.3vw,44px); }
+.ye-screen-page-warmup-sense .ye-screen-heading>.ye-screen-breath { margin:clamp(14px,1.5vw,28px) auto 0; }
 .ye-screen-warmup-sense p+p { margin-top:clamp(10px,1vw,19px)!important; }
 .ye-screen-page-warmup-expression .ye-screen-heading,.ye-screen-page-warmup-meet .ye-screen-heading { display:grid; grid-template-areas:'title title' 'subtitle stage'; grid-template-columns:1fr auto; align-items:baseline; gap:8px 24px; }
 :is(.ye-screen-page-warmup-expression,.ye-screen-page-warmup-meet) .ye-screen-heading h1 { grid-area:title; }

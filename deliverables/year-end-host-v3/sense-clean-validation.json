@@ -1,0 +1,227 @@
+{
+  "date": "2026-12-11",
+  "checks": [
+    "Only the requested sensing title and simplified body remain",
+    "Complete 27-paragraph host guide remains in notes",
+    "Eight normal/fullscreen layouts keep static line artwork between title and invitation"
+  ],
+  "layouts": [
+    {
+      "fullscreen": false,
+      "fits": true,
+      "screen": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "title": {
+        "top": 309.921875,
+        "bottom": 374.71875
+      },
+      "art": {
+        "top": 402.71875,
+        "bottom": 487.71875
+      },
+      "core": {
+        "top": 520.34375,
+        "bottom": 595.203125
+      },
+      "article": {
+        "top": 309.921875,
+        "bottom": 842.078125
+      },
+      "animations": 0
+    },
+    {
+      "fullscreen": false,
+      "fits": true,
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "title": {
+        "top": 209.734375,
+        "bottom": 252.9375
+      },
+      "art": {
+        "top": 272.125,
+        "bottom": 329.71875
+      },
+      "core": {
+        "top": 351.46875,
+        "bottom": 401.390625
+      },
+      "article": {
+        "top": 209.734375,
+        "bottom": 566.25
+      },
+      "animations": 0
+    },
+    {
+      "fullscreen": false,
+      "fits": true,
+      "screen": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "title": {
+        "top": 221.765625,
+        "bottom": 267.859375
+      },
+      "art": {
+        "top": 288.34375,
+        "bottom": 349.8125
+      },
+      "core": {
+        "top": 373.03125,
+        "bottom": 426.296875
+      },
+      "article": {
+        "top": 221.765625,
+        "bottom": 602.21875
+      },
+      "animations": 0
+    },
+    {
+      "fullscreen": false,
+      "fits": true,
+      "screen": {
+        "width": 1024,
+        "height": 768
+      },
+      "scrollWidth": 1024,
+      "scrollHeight": 768,
+      "title": {
+        "top": 249.546875,
+        "bottom": 287.046875
+      },
+      "art": {
+        "top": 302.40625,
+        "bottom": 349.90625
+      },
+      "core": {
+        "top": 369.90625,
+        "bottom": 416.703125
+      },
+      "article": {
+        "top": 249.546875,
+        "bottom": 574.453125
+      },
+      "animations": 0
+    },
+    {
+      "fullscreen": true,
+      "fits": true,
+      "screen": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "title": {
+        "top": 309.921875,
+        "bottom": 374.71875
+      },
+      "art": {
+        "top": 402.71875,
+        "bottom": 487.71875
+      },
+      "core": {
+        "top": 520.34375,
+        "bottom": 595.203125
+      },
+      "article": {
+        "top": 309.921875,
+        "bottom": 842.078125
+      },
+      "animations": 0
+    },
+    {
+      "fullscreen": true,
+      "fits": true,
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "title": {
+        "top": 209.734375,
+        "bottom": 252.9375
+      },
+      "art": {
+        "top": 272.125,
+        "bottom": 329.71875
+      },
+      "core": {
+        "top": 351.46875,
+        "bottom": 401.390625
+      },
+      "article": {
+        "top": 209.734375,
+        "bottom": 566.25
+      },
+      "animations": 0
+    },
+    {
+      "fullscreen": true,
+      "fits": true,
+      "screen": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "title": {
+        "top": 221.765625,
+        "bottom": 267.859375
+      },
+      "art": {
+        "top": 288.34375,
+        "bottom": 349.8125
+      },
+      "core": {
+        "top": 373.03125,
+        "bottom": 426.296875
+      },
+      "article": {
+        "top": 221.765625,
+        "bottom": 602.21875
+      },
+      "animations": 0
+    },
+    {
+      "fullscreen": true,
+      "fits": true,
+      "screen": {
+        "width": 1024,
+        "height": 768
+      },
+      "scrollWidth": 1024,
+      "scrollHeight": 768,
+      "title": {
+        "top": 249.546875,
+        "bottom": 287.046875
+      },
+      "art": {
+        "top": 302.40625,
+        "bottom": 349.90625
+      },
+      "core": {
+        "top": 369.90625,
+        "bottom": 416.703125
+      },
+      "article": {
+        "top": 249.546875,
+        "bottom": 574.453125
+      },
+      "animations": 0
+    }
+  ],
+  "errors": []
+}

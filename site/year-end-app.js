@@ -1,4 +1,4 @@
-import { participantSections, participantPhotoLimit } from './year-end-participant-config.js';
+import { participantSections, participantPhotoLimit, participantPages, participantMoveTarget } from './year-end-participant-config.js';
 import { removeParticipantPhoto } from './year-end-participant-model.js';
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
 import { createWritingPlayer } from './year-end-host-player.js';
@@ -17,7 +17,7 @@ if(mode==='participant'){const participantCSS=document.createElement('link');par
 let queue = Promise.resolve(), pending = 0, failed = false, busy = false, loadingError = null;
 const dirtyPhotos = new Map(), deletedPhotos = new Set();
 const state = { view: 'step', season: 'spring', dimension: 'body', wheelStage: 0, scene: 0, selectedComposition: 0 };
-const participantNavigation=mode==='participant'?createParticipantNavigation({app,enabled:()=>!!draft&&state.view==='step'&&!busy,target:delta=>{const ids=['welcome',...availableSteps('participant').map(step=>step.id)],index=ids.indexOf(draft?.started?draft.currentStepId:'welcome');return index>=0?ids[index+delta]??null:null;},navigate:id=>navigate(id),revision:()=>navigationRevision,onError:error=>toast(readableError(error),true)}):null;
+const participantNavigation=mode==='participant'?createParticipantNavigation({app,enabled:()=>!!draft&&state.view==='step'&&!busy,target:delta=>participantMoveTarget(draft,delta)?.key,navigate:key=>{const page=participantPages.find(item=>item.key===key);navigate(page.section,page.sub);},revision:()=>navigationRevision,onError:error=>toast(readableError(error),true)}):null;
 let editingPhoto, gallerySlot, gallerySelection, lastPdfUrl, toastTimer, drag;
 let navigationRevision = 0, hostTransitioning = false, hostWheelTotal = 0, lastHostWheelAt = 0, hostWheelNeedsRest = false;
 let offlineMessage = '可提前准备离线资源';

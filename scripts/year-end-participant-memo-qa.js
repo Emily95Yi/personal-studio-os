@@ -1,9 +1,9 @@
 async page => {
   const shift=async(p,direction)=>{
-    const ids=['01','02','03','04','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
+    const ids=['01','02','03','03-reflection','04','04-1','04-2','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-page]')?.dataset.ypPage??document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
     if(!next)throw new Error('No adjacent participant section');
     await p.locator('main').focus();await p.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await p.waitForTimeout(240);await p.mouse.move(2,120);await p.mouse.wheel(0,direction*120);
-    await p.locator(next==='collection'?'.yp-collection':`[data-yp-step="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
+    await p.locator(next==='collection'?'.yp-collection':`[data-yp-page="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
   };
 
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Use a fresh isolated localhost session.');
@@ -16,8 +16,8 @@ async page => {
   await page.route('http://127.0.0.1:4181/**',async route=>{const response=await route.fetch();await route.fulfill({response,headers:{...response.headers(),'Content-Security-Policy':"default-src 'self'; img-src 'self' data: https:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"}});});
   await page.reload();await page.locator('.yp-shell').waitFor();await page.setViewportSize({width:390,height:844});if(await page.locator('[data-ye-action="start"]').count()){await page.locator('[data-ye-action="start"]').click();await page.locator('[data-yp-step]').waitFor();}
   const save=async()=>{await page.locator('[data-ye-save][data-state="saved"]').waitFor();await page.waitForTimeout(60);};
-  const current=async()=>{await page.locator('[data-yp-step],.yp-collection').waitFor();return page.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection');};
-  const go=async target=>{const ids=['01','02','03','04','05','06','collection'];while(await current()!==target){const delta=ids.indexOf(target)-ids.indexOf(await current());await shift(page,delta>0?1:-1);}await save();};
+  const current=async()=>{await page.locator('[data-yp-step],.yp-collection').waitFor();return page.evaluate(()=>document.querySelector('[data-yp-page]')?.dataset.ypPage??document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection');};
+  const go=async target=>{const ids=['01','02','03','03-reflection','04','04-1','04-2','05','06','collection'];while(await current()!==target){const delta=ids.indexOf(target)-ids.indexOf(await current());await shift(page,delta>0?1:-1);}await save();};
   const memo=async(slot,text)=>{await page.locator(`[data-ye-memo="${slot}"]`).fill(text);await save();};
   await go('01');
   check(await page.locator('.ye-sidebar,[data-ye-step],details').count()===0,'Memo pages have no directory or collapsible guidance');
@@ -25,9 +25,10 @@ async page => {
   await go('02');for(const [id,label] of [['spring','春'],['summer','夏'],['autumn','秋'],['winter','冬']])await memo('season-'+id,label+'天的记忆\nonly-local-PRIVATE 日本語 😀\n');check(await page.locator('textarea').count()===4,'All four season Memos are open on one page');
   await go('03');const names=page.locator('[data-ye-participant-dimension]');check(await names.count()===6&&(await names.evaluateAll(nodes=>nodes.map(node=>node.value))).every(value=>value===''),'Fresh custom dimension names are blank');
   await page.locator('[data-ye-participant-dimension="0"]').fill('自己的节奏');await page.locator('[data-ye-participant-dimension="2"]').fill('创造与玩耍');await save();
-  for(const id of ['body','work','connection','daily','exploration','inner'])await memo('wheel-'+id,'几张实体图卡带来的联想 · '+id);await memo('wheel-overall','听见别人的观察，也看到了自己的日常。');check(await page.locator('textarea').count()===7,'Six dimensions and one reflection share one page');
+  for(const id of ['body','work','connection','daily','exploration','inner'])await memo('wheel-'+id,'几张实体图卡带来的联想 · '+id);check(await page.locator('textarea').count()===6,'First wheel stage shows six dimensions without the reflection field');
   await page.locator('[data-ye-memo="wheel-inner"]').focus();await page.setViewportSize({width:390,height:430});await page.waitForTimeout(180);const keyboard=await page.locator('[data-ye-memo="wheel-inner"]').evaluate(el=>({bottom:el.getBoundingClientRect().bottom,height:innerHeight,footer:getComputedStyle(document.querySelector('.yp-footer')).position}));check(keyboard.bottom<=keyboard.height+1&&keyboard.footer==='static','Reduced viewport keeps focused input visible without a sticky footer over it');await page.setViewportSize({width:390,height:844});
-  await go('04');for(const [i,value] of ['走进真实生活','新图卡带来未知联想','灵感与天使的品质，让故事继续开放'].entries())await memo('scene-'+i,value);check(await page.locator('textarea').count()===3,'All three new story Memos share one page');
+  await go('03-reflection');await memo('wheel-overall','听见别人的观察，也看到了自己的日常。');
+  await go('04');for(const [i,value] of ['走进真实生活','新图卡带来未知联想','灵感与天使的品质，让故事继续开放'].entries()){await go(i?'04-'+i:'04');await memo('scene-'+i,value);}check(await page.locator('textarea').count()===1,'Story stages show one Memo at a time');
   const longText=Array.from({length:80},(_,i)=>`第${i+1}行：中文・日本語・English。留下原始段落。`).join('\n')+'\n\nEND-PARTICIPANT-LONG-MEMO\n';await go('05');await memo('writing',longText);check(await page.locator('textarea').count()===1,'Free writing has a single continuous field');const longBox=await page.locator('textarea').evaluate(el=>({h:el.getBoundingClientRect().height,sh:el.scrollHeight,ch:el.clientHeight}));check(longBox.h<844&&longBox.sh>longBox.ch,'Long writing scrolls within the screen without losing content');
   await go('06');await memo('future','2027，给自己保留选择与好奇。\n\n不必急于完成一个答案。\n');check(await page.locator('textarea').count()===1,'Future has a single optional Memo');await go('collection');
   check(await page.locator('[data-yp-section]').count()===6&&await page.locator('.yp-collection textarea').count()===19,'Organizer shows all six expanded sections and nineteen Memo fields');check(await page.locator('details,[role="tab"]').count()===0,'Organizer uses a continuous document layout');

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newDraft, migrateDraft, record } from '../site/year-end-store.js';
-import { participantSections, participantSteps } from '../site/year-end-participant-config.js';
+import { participantSections, participantSteps, participantPageKey, participantMoveTarget } from '../site/year-end-participant-config.js';
 import { participantJournalData, participantLegacyRecords, removeParticipantPhoto } from '../site/year-end-participant-model.js';
 import { stepView, shell, collectionView, journalData, journalView, welcome } from '../site/year-end-view.js';
 import { participantGestureAtEdge } from '../site/year-end-participant-navigation.js';
@@ -13,7 +13,7 @@ const legacy=records=>({key:'legacy',mode:'participant',schemaVersion:1,currentS
 test('fresh participant has six blank optional dimension names, six memo pages and one collection page',()=>{
  const draft=newDraft('participant');assert.equal(draft.participantMemoVersion,2);assert.deepEqual(draft.participantDimensionNames,Array(6).fill(''));assert.deepEqual(participantSteps.map(s=>s.id),['01','02','03','04','05','06','collection']);
  assert.deepEqual(participantSections.map(s=>s.fields.length),[3,4,7,3,1,1]);assert.equal(availableSteps('public').at(-1).id,'07');
- for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.equal((html.match(/<textarea/g)||[]).length,section.fields.length);assert.doesNotMatch(page,/ye-sidebar|data-ye-step=|<details|<canvas|任选提问|重构场景|图像重组/);}
+ for(const section of participantSections){draft.currentStepId=section.id;const html=stepView(draft,'participant',{}),page=shell(draft,'participant',html,{view:'step'});assert.equal((html.match(/<textarea/g)||[]).length,section.id==='03'?6:section.id==='04'?1:section.fields.length);assert.doesNotMatch(page,/ye-sidebar|data-ye-step=|<details|<canvas|任选提问|重构场景|图像重组/);}
 });
 test('old fixed dimensions and original Unicode records migrate additively and idempotently',()=>{
  const source=legacy(Object.fromEntries(dimensions.map((d,i)=>['wheel-'+d.id,rec('旧维度 '+i+'\n日本語 😀\n')])));source.records['wheel-body'].name='原来的自定义名称';const original=structuredClone(source);
@@ -68,4 +68,22 @@ test('participant swipe boundaries preserve normal long-page scrolling in both d
 test('participant welcome offers a bottom swipe cue and readable privacy paragraphs without offline controls',()=>{
  const draft=newDraft('participant'),html=welcome('participant'),page=shell(draft,'participant',html,{view:'step'});
  assert.match(page,/向下滑动开始/);assert.match(page,/yp-start-cue/);assert.match(page,/data-ye-action="home"/);assert.ok((html.match(/<br>/g)||[]).length>=4);assert.doesNotMatch(page,/打开我的记录|data-ye-action="offline"|记录仅保存在此设备|清除所有数据/);
+});
+
+test('participant moves through wheel and story stages in both directions and restores their position',()=>{
+ const draft=newDraft('participant');draft.started=true;draft.currentStepId='03';
+ let next=participantMoveTarget(draft,1);assert.equal(next.key,'03-reflection');draft.currentSubStepId=next.sub;assert.equal(participantPageKey(migrateDraft(draft,'participant')),'03-reflection');assert.equal(participantMoveTarget(draft,-1).key,'03');assert.equal(participantMoveTarget(draft,1).key,'04');
+ draft.currentStepId='04';draft.currentSubStepId='participant:story-1';assert.equal(participantPageKey(migrateDraft(draft,'participant')),'04-1');assert.equal(participantMoveTarget(draft,-1).key,'04');assert.equal(participantMoveTarget(draft,1).key,'04-2');
+ draft.currentSubStepId='participant:story-2';assert.equal(participantMoveTarget(draft,1).key,'05');draft.currentSubStepId='unknown';assert.equal(migrateDraft(draft,'participant').currentSubStepId,'0');
+});
+test('wheel reflection condenses only nonempty prior content without reference inputs',()=>{
+ const draft=newDraft('participant');draft.started=true;draft.currentStepId='03';draft.currentSubStepId='participant:wheel-reflection';draft.participantDimensionNames[0]='关系';record(draft,'wheel-body').memo='保留的参考';record(draft,'wheel-work').memo='仅Memo，没有名称';draft.participantDimensionNames[2]='仅有名称';record(draft,'wheel-daily').memo='  ';
+ const html=stepView(draft,'participant',{});assert.equal((html.match(/<textarea/g)||[]).length,1);assert.equal((html.match(/data-yp-reference-slot=/g)||[]).length,3);assert.doesNotMatch(html,/data-ye-participant-dimension|data-yp-reference-slot="wheel-daily"|data-yp-reference-slot="wheel-inner"/);assert.match(html,/回看自己的生命之轮，此刻的你想到了什么？/);assert.match(html,/data-ye-memo="wheel-overall"/);
+ const empty=newDraft('participant');empty.currentStepId='03';empty.currentSubStepId='participant:wheel-reflection';assert.doesNotMatch(stepView(empty,'participant',{}),/data-yp-reference/);
+ record(draft,'participant-photos-03').photoIds=['kept-photo'];const photo=stepView(draft,'participant',{});assert.match(photo,/yp-reference-photo/);assert.match(photo,/data-ye-photo-image="kept-photo"/);assert.doesNotMatch(photo,/data-yp-reference-slot=/);
+});
+test('three story stages progressively reveal one Memo and read-only filled history',()=>{
+ const draft=newDraft('participant');draft.currentStepId='04';record(draft,'scene-0').memo='原有故事';record(draft,'scene-1').memo='未知的变化';
+ for(const [index,sub] of ['0','participant:story-1','participant:story-2'].entries()){draft.currentSubStepId=sub;const html=stepView(draft,'participant',{});assert.equal((html.match(/<textarea/g)||[]).length,1);assert.match(html,new RegExp('data-ye-memo="scene-'+index+'"'));assert.equal((html.match(/data-yp-reference-slot=/g)||[]).length,index);}
+ assert.equal(journalData(draft).sections[3].records.length,3);assert.equal(journalData(draft).sections[2].records.at(-1).title,'回看自己的生命之轮，此刻的你想到了什么？');
 });

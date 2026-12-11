@@ -1,9 +1,9 @@
 async page => {
   const shift=async(p,direction)=>{
-    const ids=['01','02','03','04','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
+    const ids=['01','02','03','03-reflection','04','04-1','04-2','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-page]')?.dataset.ypPage??document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
     if(!next)throw new Error('No adjacent participant section');
     await p.locator('main').focus();await p.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await p.waitForTimeout(240);await p.mouse.move(2,120);await p.mouse.wheel(0,direction*120);
-    await p.locator(next==='collection'?'.yp-collection':`[data-yp-step="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
+    await p.locator(next==='collection'?'.yp-collection':`[data-yp-page="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
   };
 
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Run only in an isolated localhost preview.');

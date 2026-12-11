@@ -111,7 +111,8 @@ test('Host copy removes requested labels and uses accent strips for wheel prompt
 test('V3 warm-up separates all guided text from projection and shares only after both drawings',()=>{
   const stages=hostSteps.filter(s=>s.group==='01');assert.deepEqual(stages.map(s=>s.id),['sense','draw','meet']);
   const d={...restoreHostState(),currentStepId:'sense'},visible=plain(stepView(d,'host',{})),notes=hostNotes(d);
-  assert.match(visible,/感知此刻：在年末与自己相遇/);assert.match(visible,/感官觉察 · 直觉涂鸦 · 彼此认识/);assert.match(visible,/给自己一点时间，感受此刻/);
+  assert.match(visible,/在年末与自己相遇/);assert.doesNotMatch(visible,/感官觉察 · 直觉涂鸦 · 彼此认识|感知 · 慢慢抵达此刻|感知此刻：|周围的空间、/);assert.match(visible,/给自己一点时间，感受此刻/);assert.match(visible,/留意身体与呼吸/);
+  const sensing=stepView(d,'host',{});assert.ok(sensing.indexOf('</h1>')<sensing.indexOf('ye-screen-breath')&&sensing.indexOf('ye-screen-breath')<sensing.indexOf('ye-screen-core'));
   assert.equal(stages[0].script.length,27);for(const paragraph of stages[0].script)assert.ok(notes.includes(paragraph));
   assert.doesNotMatch(visible,/双脚可以自然地放在地面上|轮流说出一件|物品/);
   d.currentStepId='draw';let html=stepView(d,'host',{});assert.match(html,/data-ye-time-content aria-hidden="true" inert/);assert.match(html,/data-ye-action="host-expression"/);assert.doesNotMatch(html,/type="file"|textarea|天晴代表|雨天代表/);

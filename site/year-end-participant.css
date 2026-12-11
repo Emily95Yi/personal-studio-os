@@ -171,3 +171,30 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 /* A focused wheel Memo keeps a useful writing height while a phone keyboard is open. */
 .yp-editing .yp-is-step .yp-main { overflow-y:auto; }
 .yp-editing .yp-is-step [data-yp-step="03"] { min-height:480px; }
+/* A swipe moves between writing stages; prior content remains a read-only reference. */
+.yp-is-step .yp-memos.yp-wheel-dimensions { grid-template-rows:repeat(3,minmax(0,1fr)) auto; }
+.yp-is-step .yp-progressive { display:flex; flex-direction:column; gap:12px; width:100%; min-height:0; }
+.yp-is-step .yp-progressive>.yp-field { flex:1; min-height:96px; }
+.yp-is-step .yp-progressive .yp-field-label { font-size:15px; line-height:1.5; margin-bottom:8px; }
+.yp-reference { min-height:0; }
+.yp-reference-notes { flex:0 1 auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 16px; max-height:38vh; overflow:auto; overscroll-behavior:contain; }
+.yp-reference-note { min-width:0; border-left:2px solid #d9e3d5; padding-left:9px; }
+#app[data-space="experience"] .yp-reference-note h3 { margin:0 0 3px; font-size:13px; font-weight:550; line-height:1.4; color:#60776b; overflow-wrap:anywhere; }
+#app[data-space="experience"] .yp-reference-note p { margin:0; font-size:13px; line-height:1.5; color:#748177; overflow-wrap:anywhere; white-space:pre-wrap; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; max-height:4.5em; overflow:hidden; }
+.yp-reference-photos { display:flex; gap:10px; justify-content:center; align-items:center; flex:0 1 calc(var(--yp-viewport-height,100svh)*.48); height:calc(var(--yp-viewport-height,100svh)*.48); }
+#app[data-space="experience"] .yp-shell .yp-reference-photo { display:flex; flex:1; min-width:0; height:100%; align-items:center; justify-content:center; border:0; padding:0; background:transparent; }
+.yp-reference-photo img { display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; border-radius:5px; }
+.yp-editing .yp-is-step .yp-wheel-reflection { min-height:0; }
+@media(min-width:740px),(orientation:landscape) and (max-height:550px) {
+  .yp-is-step .yp-memos.yp-wheel-dimensions { grid-template-rows:repeat(2,minmax(0,1fr)) auto; }
+}
+@media(orientation:landscape) and (max-height:550px) {
+  .yp-is-step .yp-progressive.yp-has-reference { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:minmax(0,1fr) auto; gap:8px 18px; }
+  .yp-progressive.yp-has-reference>.yp-step-photos { grid-column:1/-1; }
+  .yp-progressive .yp-reference { max-height:100%; height:100%; }
+  .yp-reference-notes { grid-template-columns:1fr; }
+  .yp-is-step .yp-progressive>.yp-field { min-height:0; }
+}
+@media(orientation:landscape) and (max-height:550px) {
+  .yp-progressive .yp-reference.yp-reference-photos { max-height:calc(var(--yp-viewport-height,100svh)*.48); align-self:center; }
+}

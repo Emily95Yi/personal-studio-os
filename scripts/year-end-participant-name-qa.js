@@ -1,9 +1,9 @@
 async page => {
   const shift=async(p,direction)=>{
-    const ids=['01','02','03','04','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
+    const ids=['01','02','03','03-reflection','04','04-1','04-2','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-page]')?.dataset.ypPage??document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
     if(!next)throw new Error('No adjacent participant section');
     await p.locator('main').focus();await p.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await p.waitForTimeout(240);await p.mouse.move(2,120);await p.mouse.wheel(0,direction*120);
-    await p.locator(next==='collection'?'.yp-collection':`[data-yp-step="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
+    await p.locator(next==='collection'?'.yp-collection':`[data-yp-page="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
   };
 
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Isolated localhost only');
@@ -14,7 +14,7 @@ async page => {
     await test.evaluate(async name=>{const store=await import('./year-end-store.js'),draft=store.newDraft('participant');draft.started=true;draft.currentStepId='03';draft.participantDimensionNames[0]=name;draft.records['wheel-body']={memo:'长名称也可以自由编辑。',photoIds:[]};await store.saveDraft(draft);},name);
     await test.reload();await test.locator('[data-yp-step="03"]').waitFor();
     if(await test.locator('[data-ye-participant-dimension="0"]').inputValue()!==name)throw new Error('Long name must remain untruncated');
-    for(let i=0;i<4;i++){await shift(test,1);}await test.locator('.yp-collection').waitFor();
+    for(let i=0;i<7;i++){await shift(test,1);}await test.locator('.yp-collection').waitFor();
     await test.locator('[data-ye-action="journal"]').click();await test.locator('.yp-journal').waitFor();
     const layouts=[];
     for(const [width,height] of [[375,667],[390,844],[393,852],[430,932]]){

@@ -1,5 +1,5 @@
 import { dimensions, recordSlots } from './year-end-config.js';
-import { participantSections, participantDimensions, participantMemoVersion } from './year-end-participant-config.js';
+import { participantSections, participantDimensions, participantMemoVersion, participantSubStep } from './year-end-participant-config.js';
 
 const canonicalFields=new Set(participantSections.flatMap(section=>section.fields.map(field=>field.slot)));
 const photoSlots=new Set(participantSections.map(section=>section.photoSlot));
@@ -44,7 +44,7 @@ export function migrateParticipantDraft(value){
   draft.participantMemoVersion=participantMemoVersion;
   if(draft.currentStepId==='00')draft.currentStepId='01';
   if(draft.currentStepId==='07'||!participantSections.some(section=>section.id===draft.currentStepId)&&draft.currentStepId!=='collection')draft.currentStepId='collection';
-  draft.currentSubStepId='0';
+  draft.currentSubStepId=participantSubStep(draft);
   return draft;
 }
 export function participantName(draft,index){return draft.participantDimensionNames?.[index]??'';}

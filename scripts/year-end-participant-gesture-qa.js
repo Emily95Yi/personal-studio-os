@@ -1,9 +1,9 @@
 async page => {
   const shift=async(p,direction)=>{
-    const ids=['01','02','03','04','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
+    const ids=['01','02','03','03-reflection','04','04-1','04-2','05','06','collection'],id=await p.evaluate(()=>document.querySelector('[data-yp-page]')?.dataset.ypPage??document.querySelector('[data-yp-step]')?.dataset.ypStep??'collection'),next=ids[ids.indexOf(id)+direction];
     if(!next)throw new Error('No adjacent participant section');
     await p.locator('main').focus();await p.evaluate(d=>scrollTo(0,d>0?document.documentElement.scrollHeight:0),direction);await p.waitForTimeout(240);await p.mouse.move(2,120);await p.mouse.wheel(0,direction*120);
-    await p.locator(next==='collection'?'.yp-collection':`[data-yp-step="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
+    await p.locator(next==='collection'?'.yp-collection':`[data-yp-page="${next}"]`).waitFor();await p.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
   };
 
   if(new URL(page.url()).origin!=='http://127.0.0.1:4181')throw new Error('Isolated localhost only');
@@ -14,7 +14,7 @@ async page => {
     const client=await context.newCDPSession(test);
     const settled=()=>test.waitForFunction(()=>!document.querySelector('.yp-shell')?.getAnimations().length);
     const current=()=>test.locator('[data-yp-step]').getAttribute('data-yp-step');
-    const go=async target=>{const ids=['01','02','03','04','05','06','collection'];while((await test.locator('[data-yp-step]').count()?await current():'collection')!==target){const id=await test.locator('[data-yp-step]').count()?await current():'collection';await shift(test,ids.indexOf(target)>ids.indexOf(id)?1:-1);}};
+    const go=async target=>{const ids=['01','02','03','03-reflection','04','04-1','04-2','05','06','collection'];while((await test.locator('[data-yp-step]').count()?await current():'collection')!==target){const id=await test.locator('[data-yp-step]').count()?await current():'collection';await shift(test,ids.indexOf(target)>ids.indexOf(id)?1:-1);}};
     const swipe=async direction=>{await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:8,y:direction>0?660:90}]});for(let i=1;i<=8;i++){await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:8,y:(direction>0?660:90)-direction*i*30}]});await test.waitForTimeout(15);}await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
     check(await test.locator('[data-ye-action="previous"],[data-ye-action="next"]').count()===0,'Activity has no previous or next buttons');
     check(await test.locator('[data-ye-action="settings"],[data-ye-action="clear-all"]').count()===0,'Activity has no ellipsis menu or clear-data control');
@@ -28,7 +28,7 @@ async page => {
     await test.locator('[data-ye-memo="present"]').focus();await test.mouse.wheel(0,200);await test.waitForTimeout(450);check(await current()==='01','Scrolling while editing never changes section');await test.locator('main').focus();await test.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await test.waitForTimeout(250);
     await test.mouse.move(8,500);await test.mouse.wheel(0,150);for(let i=0;i<5;i++)await test.mouse.wheel(0,120);await test.locator('[data-yp-step="02"]').waitFor();await settled();check(await current()==='02','Wheel inertia advances once per gesture');
     await go('03');check(await test.locator('[data-ye-participant-dimension]').evaluateAll(nodes=>nodes.every(node=>node.value===''&&node.placeholder==='')),'Six dimension names have blank values and blank placeholders');check(await test.locator('.yp-dimension-example').count()===1,'Dimension examples appear once under the main title');
-    check(await test.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'All dimensions and reflection fit on one screen');await swipe(1);await test.locator('[data-yp-step="04"]').waitFor();await settled();check(true,'A fresh swipe at the long-page bottom enters the next section');
+    check(await test.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'All six dimensions fit on the first wheel screen');await swipe(1);await test.locator('[data-yp-page="03-reflection"]').waitFor();await settled();check(await test.locator('textarea').count()===1,'A fresh swipe opens the separate reflection stage');
     await go('05');check(await test.locator('.yp-field-label').count()===0,'Free-writing Memo has no repeated small label');await go('06');check(await test.locator('.yp-field-label').count()===0,'Future Memo has no repeated small label');
     await go('01');const inputs=test.locator('[data-ye-import]');check(await inputs.count()===2,'Every activity exposes camera and upload entries');check(await test.locator('.yp-photo-add-row label').evaluateAll(nodes=>nodes.every(node=>parseFloat(getComputedStyle(node).borderWidth)===0&&parseFloat(getComputedStyle(node).fontSize)<16)),'Photo entries use small borderless text with icons');
     await test.locator('[data-ye-import]:not([capture])').setInputFiles(['deliverables/year-end-host-v3/1920-sense.png','deliverables/year-end-host-v3/1920-draw-both.png']);await test.locator('.yp-photo-tile').nth(1).waitFor();await test.locator('[data-ye-save][data-state="saved"]').waitFor();check(await test.locator('[data-ye-import]').count()===0,'Activity photo entries obey the shared two-photo limit');
@@ -45,6 +45,6 @@ async page => {
     await test.evaluate(()=>{window.confirm=()=>true;});await test.locator('[data-ye-action="clear-all"]').click();await test.locator('[data-ye-action="start"]').waitFor();const cleared=await test.evaluate(async()=>{const store=await import('./year-end-store.js');return {draft:await store.loadDraft('participant'),photos:await store.loadPhotos('participant')};});check(Object.keys(cleared.draft.records).length===0&&cleared.photos.length===0,'Explicit clear-all removes only the isolated participant fixture');
     const reduced=await context.newPage();await reduced.emulateMedia({reducedMotion:'reduce'});await reduced.goto('http://127.0.0.1:4181/#/workshop/year-end-2026/participant');await reduced.locator('[data-ye-action="start"]').click();await reduced.locator('[data-yp-step="01"]').waitFor();await shift(reduced,1);await reduced.locator('[data-yp-step="02"]').waitFor();check(await reduced.locator('.yp-shell').evaluate(el=>el.getAnimations().length)===0,'Reduced-motion preference skips the fade while preserving navigation');
     check(errors.length===0,'No uncaught browser errors');return {checks,errors};
-  } catch(error){const location=await test.evaluate(()=>({step:document.querySelector('[data-yp-step]')?.dataset.ypStep,top:scrollY,height:innerHeight,active:document.activeElement?.tagName}));throw new Error(error.message+'; completed='+JSON.stringify(checks)+'; location='+JSON.stringify(location));}
+  } catch(error){const location=await test.evaluate(()=>({step:document.querySelector('[data-yp-page]')?.dataset.ypPage??document.querySelector('[data-yp-step]')?.dataset.ypStep,top:scrollY,height:innerHeight,active:document.activeElement?.tagName}));throw new Error(error.message+'; completed='+JSON.stringify(checks)+'; location='+JSON.stringify(location));}
   finally {await context.close();}
 }

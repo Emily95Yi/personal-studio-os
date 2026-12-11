@@ -1,5 +1,5 @@
 import { escapeHtml as esc } from './html.js';
-import { participantSections, participantPhotoLimit } from './year-end-participant-config.js';
+import { participantSections, participantPhotoLimit, participantSubStep, participantPageKey } from './year-end-participant-config.js';
 import { participantName, participantPhotos, participantLegacyRecords, participantJournalData } from './year-end-participant-model.js';
 const button=(label,action,extra='')=>`<button type="button" data-ye-action="${action}" ${extra}>${label}</button>`;
 const text=value=>esc(value??'').replaceAll('\n','<br>');
@@ -20,7 +20,7 @@ export function participantShell(draft,content,state){
   const title=journal?'我的年度梳理手帐':collection?'整理我的年度手帐':section?.title??'留一点时间给自己';
   const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('导出 PDF','export','class="yp-primary"')}`:collection?button('预览我的年度手帐','journal','class="yp-primary"'):'';
   const logo=`<a href="#/workshop/year-end-2026/participant" data-ye-action="home" aria-label="返回活动首页"><img src="./yiqiyihui-web-logo-dark.svg" width="83" height="43" alt="一期一会 in Tokyo"></a>`;
-  return `<div class="yp-shell ye-shell ye-participant${collection?' yp-is-collection':journal?' yp-is-journal':draft.started?' yp-is-step':' yp-is-welcome'}" data-ye-root><header class="yp-header"><div class="yp-brand"><div class="yp-brand-left">${logo}${collection?`<h1 class="yp-brand-title">${title}</h1>`:''}</div>${journal?button(icon('trash')+'<span>清除所有数据</span>','clear-all','class="yp-clear"'):draft.started?saveStatus():''}</div>${draft.started&&!collection?`<div class="yp-title yp-tone-${section?.id??'01'}"><h1>${esc(title)}</h1></div>${section?.id==='03'&&!journal?dimensionExample:''}`:''}</header><main id="main" class="yp-main" tabindex="-1">${content}</main><footer class="yp-footer">${nav?`<nav class="yp-bottom-nav" aria-label="手帐操作">${nav}</nav>`:''}<div class="yp-save-line">${button('重试保存','retry','class="yp-retry yp-quiet" hidden')}</div></footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog yp-dialog" data-ye-dialog></dialog></div>`;
+  return `<div class="yp-shell ye-shell ye-participant${collection?' yp-is-collection':journal?' yp-is-journal':draft.started?' yp-is-step':' yp-is-welcome'}" data-ye-root><header class="yp-header"><div class="yp-brand"><div class="yp-brand-left">${logo}${collection?`<h1 class="yp-brand-title">${title}</h1>`:''}</div>${journal?button(icon('trash')+'<span>清除所有数据</span>','clear-all','class="yp-clear"'):draft.started?saveStatus():''}</div>${draft.started&&!collection?`<div class="yp-title yp-tone-${section?.id??'01'}"><h1>${esc(title)}</h1></div>${section?.id==='03'&&!journal&&participantSubStep(draft)==='0'?dimensionExample:''}`:''}</header><main id="main" class="yp-main" tabindex="-1">${content}</main><footer class="yp-footer">${nav?`<nav class="yp-bottom-nav" aria-label="手帐操作">${nav}</nav>`:''}<div class="yp-save-line">${button('重试保存','retry','class="yp-retry yp-quiet" hidden')}</div></footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog yp-dialog" data-ye-dialog></dialog></div>`;
 }
 function photoActions(draft,section,{compact=false}={}){
   if(participantPhotos(draft,section).length>=participantPhotoLimit)return '';
@@ -37,10 +37,24 @@ function photos(draft,section,{actions=false}={}){
 export function participantCollectionView(draft){
   return `<div class="yp-collection">${participantSections.map(section=>{const history=participantLegacyRecords(draft,section.id);return `<section class="yp-collection-section yp-tone-${section.id}" data-yp-section="${section.id}"><div class="yp-collection-heading"><h2>${sectionTitle(section.title)}</h2>${photoActions(draft,section,{compact:true})}</div>${section.id==='03'?dimensionExample:''}${photos(draft,section)}${section.fields.map(field=>memo(draft,field)).join('')}${history.length?`<div class="yp-legacy-records"><h3>保留的旧记录</h3>${history.map(record=>memo(draft,{slot:record.id,title:record.title})).join('')}</div>`:''}</section>`;}).join('')}</div>`;
 }
+function referenceView(draft,section,records){
+  const ids=participantPhotos(draft,section);
+  if(ids.length)return `<section class="yp-reference yp-reference-photos" aria-label="前一部分的参考照片" data-yp-reference>${ids.map((id,i)=>`<button type="button" class="yp-reference-photo" data-ye-photo="${esc(id)}" aria-label="查看参考照片${i+1}"><img data-ye-photo-image="${esc(id)}" alt="本环节的参考照片 ${i+1}"></button>`).join('')}</section>`;
+  const filled=records.filter(record=>record.title?.trim()||record.memo?.trim());
+  if(!filled.length)return '';
+  return `<section class="yp-reference yp-reference-notes" aria-label="此前填写的内容" data-yp-reference>${filled.map(record=>`<article class="yp-reference-note" data-yp-reference-slot="${record.slot}">${record.title?.trim()?`<h3>${esc(record.title)}</h3>`:''}${record.memo?.trim()?`<p>${text(record.memo)}</p>`:''}</article>`).join('')}</section>`;
+}
 export function participantStepView(draft){
   if(draft.currentStepId==='collection')return participantCollectionView(draft);
-  const section=participantSections.find(s=>s.id===draft.currentStepId)??participantSections[0];
-  return `<div class="yp-memos" data-yp-step="${section.id}">${section.fields.map(field=>memo(draft,field)).join('')}<div class="yp-step-photos">${photos(draft,section,{actions:true})}</div></div>`;
+  const section=participantSections.find(s=>s.id===draft.currentStepId)??participantSections[0],sub=participantSubStep(draft),page=participantPageKey({...draft,started:true});
+  if(section.id==='03'&&sub==='0')return `<div class="yp-memos yp-wheel-dimensions" data-yp-step="03" data-yp-page="03">${section.fields.slice(0,6).map(field=>memo(draft,field)).join('')}<div class="yp-step-photos">${photos(draft,section,{actions:true})}</div></div>`;
+  if(section.id==='03'||section.id==='04'){
+    const index=section.id==='03'?6:sub==='participant:story-1'?1:sub==='participant:story-2'?2:0;
+    const records=section.fields.slice(0,index).map(field=>({slot:field.slot,title:field.dimensionIndex!==undefined?participantName(draft,field.dimensionIndex):field.title,memo:draft.records[field.slot]?.memo??''})).filter(record=>section.id==='03'||record.memo.trim());
+    const reference=index?referenceView(draft,section,records):'';
+    return `<div class="yp-progressive${reference?' yp-has-reference':''}${section.id==='03'?' yp-wheel-reflection':''}" data-yp-step="${section.id}" data-yp-page="${page}">${reference}${memo(draft,section.fields[index])}<div class="yp-step-photos">${index?photoActions(draft,section):photos(draft,section,{actions:true})}</div></div>`;
+  }
+  return `<div class="yp-memos" data-yp-step="${section.id}" data-yp-page="${page}">${section.fields.map(field=>memo(draft,field)).join('')}<div class="yp-step-photos">${photos(draft,section,{actions:true})}</div></div>`;
 }
 export function participantJournalView(draft){
   const data=participantJournalData(draft);
