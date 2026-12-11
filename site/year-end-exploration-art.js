@@ -1,6 +1,6 @@
 import { explorationColors as colors, clamp, ease, mix } from './year-end-exploration-model.js';
 
-// All drawings share a local origin and remain the same SVG nodes during docking.
+// All drawings share a local origin, for the main illustration and its completed memory.
 const dots = [
   [-91,-44,13],[-34,-70,8],[31,-60,17],[91,-35,9],[-113,13,7],[-59,10,19],
   [4,-8,11],[66,19,15],[115,40,6],[-84,64,10],[-22,71,14],[28,47,7],
@@ -53,7 +53,7 @@ function sector(i,progress) {
 
 export function paintExplorationArt(art,frame,{still=false}={}) {
   const [first=0,second=0]=frame.actions;
-  const enter=ease(frame.entering),motion=still?0:(1-ease(frame.docking));
+  const enter=ease(frame.entering),motion=still?0:(1-ease(frame.fading));
   const seconds=frame.elapsed/1000;
   if(art.index===0) art.fragments.forEach((node,i)=>{
     const [x,y,r]=dots[i],appear=ease((frame.entering*.4+first*.9-i*.042)/.48);

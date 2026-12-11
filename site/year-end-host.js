@@ -2,7 +2,7 @@ import { escapeHtml as esc } from './html.js';
 import { hostSteps, dimensions } from './year-end-config.js';
 import { hostGroups, hostWheelDefaults } from './year-end-host-config.js';
 import { normalizeWritingSettings } from './year-end-host-player.js';
-import { explorationView } from './year-end-exploration-view.js';
+import { explorationView, explorationReviewView } from './year-end-exploration-view.js';
 
 export const HOST_LAYOUT_VERSION = 9;
 export function restoreHostState(saved = {}) {
@@ -72,9 +72,11 @@ function expressionBody(step){
 export function hostPage(draft) {
   const step=current(draft);
   if(step.kind==='arrival')return welcomePage(step);
+  if(step.kind==='exploration')return `<article class="ye-screen-page ye-screen-page-exploration" data-ye-host-page="${step.id}">${explorationView()}</article>`;
   const imagination=step.group==='04';
   const core=step.prompt&&!imagination?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
   let body='';
+  if(step.kind==='exploration-review')body=explorationReviewView();
   if(step.kind==='warmup-sense')body=`<div class="ye-screen-warmup-sense">${step.lines.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
   if(step.kind==='warmup-expression')body=expressionBody(step);
   if(step.kind==='warmup-meet')body=`<p class="ye-screen-warmup-lead">${esc(step.lead)}</p><div class="ye-screen-introductions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.question)}</h2><p>${copy(d.description)}</p></section>`).join('')}</div><p class="ye-screen-warmup-time">${esc(step.shareTime)}</p><div class="ye-screen-warmup-listening" aria-label="倾听提示">${step.listening.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
@@ -96,7 +98,7 @@ export function hostPage(draft) {
   const writing=step.group==='05';
   const hint=step.hint?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:'';
   const article = `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}${imagination?' is-imagination':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${imagination?'<p class="ye-screen-form">图卡联想 · 随机性与想象力</p>':step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(imagination?step.prompt:step.title)}</h1>${step.kind==='warmup-sense'?breath():''}${step.stage&&!imagination?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}${imagination?hint:''}</div>${!imagination?hint:''}</article>`;
-  return step.kind === 'warmup-meet' ? `<div class="ye-screen-introduction-before-echo">${article}</div>${explorationView()}` : article;
+  return article;
 }
 export function hostWheel(names = [],variant='define') {
   const sectors = dimensions.map((d,i)=>{

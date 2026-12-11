@@ -73,7 +73,8 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
       '刚才，我们通过天气与线条，留意了此刻的自己。',
       '而此刻的我们，也是在过去无数个日常的积累中，慢慢来到这里的。',
       '接下来，让我们沿着时间的方向，回望这一年，看看有哪些生活片段还留在我们的记忆中。',
-    ],notes:['所有人完成两项涂鸦后，再统一进行自我介绍与分享。三个方向始终同时显示。','每人约2分钟以内，按实际参加人数灵活安排。没有逐人计时器，由主持人掌握时间，不自动切换到下一位。','倾听时不打断、不解读、不评价、不提供建议。所有人完成后，口头过渡并手动切换至02四季回顾。']}),
+    ],notes:['所有人完成两项涂鸦后，再统一进行自我介绍与分享。三个方向始终同时显示。','每人约2分钟以内，按实际参加人数灵活安排。没有逐人计时器，由主持人掌握时间，不自动切换到下一位。','倾听时不打断、不解读、不评价、不提供建议。所有人完成后，口头过渡并手动切换至探索路径动画，再进入02四季回顾。']}),
+    page('exploration','01',{kind:'exploration',title:'从碎片到回声',menuLabel:'探索路径 · 从碎片到回声',notes:['自我介绍后独立展示探索路径，与前后页面采用淡出淡入切换。','五组插图依次演化，完成后在中央淡出，并在水印曲线上留下完成态；不自动切到下一页。','可以暂停、重播或点击已完成的小图回看。三个层次的设计用意留到活动末尾、手帐整理之前回顾。']}),
     page('seasons','02',{kind:'year-instructions',title:'回望这一年：打捞一年的记忆',menuLabel:'唤醒记忆',actions:annualInstructions,perspectives:annualPerspectives,notes:['先一起阅读指示，关键词用于唤醒记忆，不要求逐一回答。','主持人手动向下滑动进入关键词与提问页。']}),
     page('seasons-questions','02',{kind:'year-questions',title:'回望这一年：打捞一年的记忆',menuLabel:'关键词与提问',compact:annualCompact,extensions:annualExtensions,prompt:'回想2026年，有哪些生活片段、经历或感受，此刻浮现在你的脑海中？',actions:annualInstructions,perspectives:annualPerspectives,notes:['上方保留小字指示，九个视角自由选择，不与图卡一一对应。']}),
     page('seasons-echo','02',{kind:'year-echo',title:'回望这一年：打捞一年的记忆',menuLabel:'听见故事后的补充',prompt:'刚才听见的故事，有没有唤醒一些属于自己的记忆？',hint:'如果有，也将它们补充到自己的记录中吧'}),
@@ -130,6 +131,7 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
       '将卡牌背面的诗歌分享给大家。','留意有没有某个词语、某一句诗，让此刻的你想多停留一会儿。',
     ]}),
     page('closing','07',{kind:'closing',stage:'结束语',prompt:'不必为今天寻找一个完整的答案。\n带着此刻的感受，继续走向自己的生活。'}),
+    page('exploration-review','07',{kind:'exploration-review',title:'回望这段探索',subtitle:'从碎片到回声 · 本次活动的设计用意',menuLabel:'流程回顾与设计用意',notes:['在整理手帐之前回顾七个阶段与三个层次，说明发散与收束、随机图卡与书写的设计用意。','三个层次直接展示，不需要展开说明，也不自动翻页。']}),
     page('journal',null,{kind:'journal',title:'整理我的年度手帐',subtitle:'把今天留下的片段，带回自己的生活',actions:[
       '在自己的手机记录页，回看并补充文字与照片，保留想留下的内容。','进入“整理我的手帐”，再点击“查看我的手帐”进行预览。','选择“导出我的 PDF”，保存文件并确认已经保存在设备中。','之后按自己的意愿保留本机记录，或在设置中清除本次体验记录。',
     ],hint:'记录只保存在你自己的设备里，主持人无法查看。',notes:['投屏页只提供操作引导，不读取或导出参加者的个人内容。','PDF与本地记录互相独立；清除记录前提醒参加者确认已保存文件。']}),

@@ -38,9 +38,9 @@ test('public sensing is introduction only; workshop pages never expose digital c
 });
 test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   const d={...newDraft('host'),...restoreHostState()};
-  assert.equal(hostSteps.length,22);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
+  assert.equal(hostSteps.length,24);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
   assert.deepEqual([...new Set(hostSteps.map(s=>s.group).filter(Boolean))],['01','02','03','04','05','06','07']);
-  assert.equal(hostSteps.filter(s=>s.group==='01').length,3);assert.equal(hostSteps.filter(s=>s.group==='03').length,7);assert.equal(hostSteps.filter(s=>s.group==='04').length,3);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
+  assert.equal(hostSteps.filter(s=>s.group==='01').length,4);assert.equal(hostSteps.filter(s=>s.group==='03').length,7);assert.equal(hostSteps.filter(s=>s.group==='04').length,3);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
     assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal|host-controls)"|ye-screen-control-toggle|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);assert.match(html,/ye-screen-margin-art/);
     assert.match(html,/七个体验环节/);
@@ -118,7 +118,7 @@ test('Host copy removes requested labels and uses accent strips for wheel prompt
 });
 
 test('V3 warm-up separates all guided text from projection and shares only after both drawings',()=>{
-  const stages=hostSteps.filter(s=>s.group==='01');assert.deepEqual(stages.map(s=>s.id),['sense','draw','meet']);
+  const stages=hostSteps.filter(s=>s.kind.startsWith('warmup-'));assert.deepEqual(stages.map(s=>s.id),['sense','draw','meet']);
   const d={...restoreHostState(),currentStepId:'sense'},visible=plain(stepView(d,'host',{})),notes=hostNotes(d);
   assert.match(visible,/在年末与自己相遇/);assert.doesNotMatch(visible,/感官觉察 · 直觉涂鸦 · 彼此认识|感知 · 慢慢抵达此刻|感知此刻：|周围的空间、/);assert.match(visible,/给自己一点时间，感受此刻/);assert.match(visible,/感受自己的呼吸与身体/);
   const sensing=stepView(d,'host',{});assert.ok(sensing.indexOf('</h1>')<sensing.indexOf('ye-screen-breath')&&sensing.indexOf('ye-screen-breath')<sensing.indexOf('ye-screen-core'));
@@ -136,7 +136,7 @@ test('Host expression shows both instructions and advances directly while preser
   assert.deepEqual(hostMoveTarget({currentStepId:'meet'},-1),{id:'draw',reveal:true});
   assert.deepEqual(hostMoveTarget({currentStepId:'draw',hostExpressionRevealed:true},-1),{id:'sense',reveal:false});
   assert.deepEqual(hostMoveTarget({currentStepId:'draw'},-1),{id:'sense',reveal:false});
-  assert.deepEqual(hostMoveTarget({currentStepId:'meet'},1),{id:'seasons',reveal:false});
+  assert.deepEqual(hostMoveTarget({currentStepId:'meet'},1),{id:'exploration',reveal:false});
   const restored=restoreHostState({hostLayoutVersion:8,currentStepId:'draw',hostExpressionRevealed:true,hostWritingTopic:3,hostWritingSettings:{enabled:false,durationSeconds:40}});
   assert.equal(restored.currentSubStepId,'warmup:time');assert.equal(restored.hostExpressionRevealed,true);assert.equal(restored.hostWritingTopic,3);assert.deepEqual(restored.hostWritingSettings,{enabled:false,durationSeconds:40});
   assert.equal(restoreHostState({hostLayoutVersion:7,currentStepId:'draw'}).hostExpressionRevealed,false);

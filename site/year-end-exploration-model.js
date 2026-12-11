@@ -1,4 +1,4 @@
-// One narrative clock. A group cannot enter until the preceding group has docked.
+// One narrative clock. Finish fading the current illustration before entering the next.
 export const explorationColors = ['#8DD7F9', '#BDA6F6', '#A1E4B8', '#FFDA95', '#FFC1D2', '#A1E7DF'];
 export const explorationStages = [
   { title: '打捞', description: '暂时放下分类与判断，拾起散落在生活中的记忆碎片。', x: .08 },
@@ -10,20 +10,20 @@ export const explorationStages = [
   { title: '生长', description: '带着新的觉察与期待，回到自己的生活。', x: .93 },
 ];
 export const explorationLayers = [
-  { title: '经验的重构', stages: '打捞 · 拓展 · 连接', description: '从未经整理的生活经验中，看见细节与整体关系。' },
-  { title: '意义的探索', stages: '聚焦 · 联想', description: '从已有的认知结构中选取一个切入点，再借助随机性打开新的视角。' },
-  { title: '觉察的内化', stages: '整合 · 生长', description: '将探索重新带回自己，并与未来的生活建立联系。' },
+  { title: '经验的重构', stages: '打捞 · 拓展 · 连接', description: '从未经整理的生活经验中，看见细节与整体关系。', intention: '先自由打捞，再借助生活维度拓展与连接，让经验从细节走向整体，避免过早分类与判断。' },
+  { title: '意义的探索', stages: '聚焦 · 联想', description: '从已有的认知结构中选取一个切入点，再借助随机性打开新的视角。', intention: '先循着感受聚焦，再引入随机图卡与想象力，让熟悉的思路有机会松动。' },
+  { title: '觉察的内化', stages: '整合 · 生长', description: '将探索重新带回自己，并与未来的生活建立联系。', intention: '通过书写与自我对话整理感受、需要与愿望，再带着觉察和期待回到生活。' },
 ];
 const definitions = [
-  { stages: [0], entering: 380, actions: [950], holding: 460, docking: 660 },
-  { stages: [1, 2], entering: 360, actions: [900, 950], holding: 520, docking: 700 },
-  { stages: [3, 4], entering: 360, actions: [900, 950], holding: 520, docking: 700 },
-  { stages: [5], entering: 360, actions: [1200], holding: 480, docking: 700 },
-  { stages: [6], entering: 360, actions: [1350], holding: 600, docking: 740 },
+  { stages: [0], entering: 380, actions: [950], holding: 460, fading: 660 },
+  { stages: [1, 2], entering: 360, actions: [900, 950], holding: 520, fading: 700 },
+  { stages: [3, 4], entering: 360, actions: [900, 950], holding: 520, fading: 700 },
+  { stages: [5], entering: 360, actions: [1200], holding: 480, fading: 700 },
+  { stages: [6], entering: 360, actions: [1350], holding: 600, fading: 740 },
 ];
 let cursor = 0;
 export const explorationGroups = definitions.map((group, index) => {
-  const duration = group.entering + group.actions.reduce((a, b) => a + b, 0) + group.holding + group.docking;
+  const duration = group.entering + group.actions.reduce((a, b) => a + b, 0) + group.holding + group.fading;
   const result = { ...group, index, start: cursor, duration, end: cursor + duration,
     x: group.stages.reduce((sum, stage) => sum + explorationStages[stage].x, 0) / group.stages.length };
   cursor += duration;
@@ -37,8 +37,8 @@ export const mix = (a, b, n) => a + (b - a) * n;
 export function explorationFrame(time, group) {
   const elapsed = time - group.start;
   const evolutionEnd = group.entering + group.actions.reduce((a, b) => a + b, 0);
-  const dockStart = evolutionEnd + group.holding;
-  const state = elapsed < 0 ? 'waiting' : elapsed < group.entering ? 'entering' : elapsed < evolutionEnd ? 'evolving' : elapsed < dockStart ? 'holding' : elapsed < group.duration ? 'docking' : 'settled';
+  const fadeStart = evolutionEnd + group.holding;
+  const state = elapsed < 0 ? 'waiting' : elapsed < group.entering ? 'entering' : elapsed < evolutionEnd ? 'evolving' : elapsed < fadeStart ? 'holding' : elapsed < group.duration ? 'fading' : 'settled';
   let actionStart = group.entering;
   const actions = group.actions.map(duration => {
     const progress = clamp((elapsed - actionStart) / duration);
@@ -47,7 +47,7 @@ export function explorationFrame(time, group) {
   });
   const substage = group.stages.length === 2 && elapsed >= group.entering + group.actions[0] ? 1 : 0;
   return { state, stage: group.stages[substage], entering: clamp(elapsed / group.entering), actions,
-    docking: clamp((elapsed - dockStart) / group.docking), elapsed: Math.max(0, elapsed) };
+    fading: clamp((elapsed - fadeStart) / group.fading), elapsed: Math.max(0, elapsed) };
 }
 
 export function explorationAt(time) {

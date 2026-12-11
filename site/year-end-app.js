@@ -209,7 +209,7 @@ function move(delta) {
   if(mode==='host'){
     const next=hostMoveTarget(draft,delta);if(!next)return;
     if(next.id===draft.currentStepId){if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
-    if(isImaginationTransition(next.id)&&!hostTransitioning){void moveHostWithFade(delta).catch(error=>toast(readableError(error),true));return;}
+    if(isImaginationTransition(next.id)||isExplorationTransition(next.id)){if(!hostTransitioning)void moveHostWithFade(delta).catch(error=>toast(readableError(error),true));return;}
     navigate(next.id,next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0');return;
   }
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
@@ -217,13 +217,14 @@ function move(delta) {
   if (index+delta >= 0 && index+delta < all.length) navigate(all[index+delta].id);
 }
 const isImaginationTransition=id=>hostSteps.find(s=>s.id===draft?.currentStepId)?.group==='04'&&hostSteps.find(s=>s.id===id)?.group==='04';
+const isExplorationTransition=id=>[draft?.currentStepId,id].some(id=>['exploration','exploration-review'].includes(id));
 async function moveHostWithFade(delta,targetId=null) {
   const next=targetId?{id:targetId}:hostMoveTarget(draft,delta);
   if (!next || hostTransitioning) return;
   if(next.id===draft.currentStepId){if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
   hostTransitioning = true;
   const revision = navigationRevision, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, imagination=isImaginationTransition(next.id);
-  const selector=imagination?'.ye-screen-body':'.ye-screen-main',axis=imagination?'X':'Y',distance=imagination?24:12;
+  const selector=imagination?'.ye-screen-body':'.ye-screen-main',axis=imagination?'X':'Y',distance=isExplorationTransition(next.id)?0:imagination?24:12;
   let outgoing, incoming;
   try {
     const main = app.querySelector(selector);
@@ -491,7 +492,7 @@ app.addEventListener('click', e => {
   if(isHostWriting()&&!playbackToggle&&!['host-writing-pause','close-dialog'].includes(actionEl?.dataset.yeAction))hostWritingPlayer.pause();
   if(actionEl) { e.preventDefault(); void action(actionEl.dataset.yeAction,actionEl).catch(error=>toast(readableError(error),true)); return; }
   const topic=e.target.closest('[data-ye-writing-topic]');if(topic&&isHostWriting()){hostWritingPlayer.select(Number(topic.dataset.yeWritingTopic));return;}
-  const step=e.target.closest('[data-ye-step]'); if(step) {const id=step.dataset.yeStep;if(mode==='host'&&id!==draft.currentStepId&&isImaginationTransition(id)&&!hostTransitioning){const delta=Math.sign(hostSteps.findIndex(s=>s.id===id)-hostSteps.findIndex(s=>s.id===draft.currentStepId));void moveHostWithFade(delta,id).catch(error=>toast(readableError(error),true));}else navigate(id);return;}
+  const step=e.target.closest('[data-ye-step]'); if(step) {const id=step.dataset.yeStep;if(mode==='host'&&id!==draft.currentStepId&&(isImaginationTransition(id)||isExplorationTransition(id))&&!hostTransitioning){const delta=Math.sign(hostSteps.findIndex(s=>s.id===id)-hostSteps.findIndex(s=>s.id===draft.currentStepId));void moveHostWithFade(delta,id).catch(error=>toast(readableError(error),true));}else navigate(id);return;}
   if(mode==='host')return;
   const season=e.target.closest('[data-ye-season]'); if(season)return changeSub('season',season.dataset.yeSeason);
   const dimension=e.target.closest('[data-ye-dimension]'); if(dimension)return changeSub('dimension',dimension.dataset.yeDimension);
