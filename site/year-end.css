@@ -525,3 +525,33 @@
  .ye-screen-page-seasons .ye-screen-core { font-size:26px; }
 }
 .ye-screen-introductions h2 { text-wrap:balance; }
+/* Guided annual recall: actions, then prompts, then space for shared memories. */
+.ye-screen-introductions { grid-template-columns:minmax(0,.65fr) minmax(0,1fr) minmax(0,1.6fr); }
+.ye-screen-introductions h2 { font-size:clamp(24px,1.8vw,35px); text-wrap:balance; }
+.ye-screen-introductions>section:last-child p .ye-screen-phrase { display:inline; }
+:is(.ye-screen-page-year-instructions,.ye-screen-page-year-questions,.ye-screen-page-year-echo) .ye-screen-heading h1 { font-size:clamp(25px,2vw,38px); }
+.ye-screen-page-year-instructions { gap:clamp(14px,1.5vw,28px); }
+.ye-year-instructions { text-align:center; font-size:clamp(19px,1.45vw,28px); line-height:1.55; }
+.ye-year-keywords { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:clamp(26px,3vw,58px); row-gap:22px; padding:24px 4vw; }
+.ye-year-keyword { display:block; padding:5px 15px; background:var(--ye-paper); border-radius:20px; color:#62766b; font-size:clamp(19px,1.5vw,29px); animation:ye-keyword-drift 5s ease-in-out infinite alternate; }
+.ye-year-keyword:nth-child(2n) { animation-delay:-2s; translate:0 8px; }
+.ye-year-keyword:nth-child(3n) { animation-delay:-3.5s; translate:0 -8px; }
+@keyframes ye-keyword-drift { from { transform:translateY(-4px); } to { transform:translateY(4px); } }
+.ye-year-compact-instructions { font-size:clamp(13px,1vw,19px); line-height:1.6; color:#7b877d; margin-bottom:clamp(12px,1vw,20px)!important; }
+.ye-screen-page-year-questions { gap:clamp(12px,1vw,20px); }
+.ye-screen-page-year-questions .ye-screen-core { font-size:clamp(24px,1.85vw,36px); }
+.ye-screen-page-year-questions .ye-screen-year-row { padding:clamp(5px,.4vw,8px) 0; font-size:clamp(17px,1.25vw,24px); }
+.ye-screen-page-year-echo { text-align:center; gap:clamp(30px,3vw,58px); }
+.ye-screen-page-year-echo .ye-screen-core { font-size:clamp(28px,2.5vw,48px); line-height:1.6; }
+@media(max-height:800px) {
+ .ye-year-instructions { font-size:19px; line-height:1.4; }
+ .ye-year-keywords { padding:16px 2vw; row-gap:12px; }
+ .ye-year-keyword { font-size:18px; }
+ .ye-year-compact-instructions { font-size:13px; line-height:1.45; margin-bottom:8px!important; }
+ .ye-screen-page-year-questions .ye-screen-year-row { font-size:17px; line-height:1.35; padding:4px 0; }
+ .ye-screen-page-year-questions { gap:10px; }
+ .ye-screen-page-year-questions .ye-screen-core { font-size:24px; }
+}
+@media(prefers-reduced-motion:reduce) { .ye-year-keyword { animation:none; } }
+.ye-screen-introductions>section:last-child p { font-size:clamp(17px,1.35vw,26px); }
+.ye-year-keywords { width:100%; max-width:1000px; margin-inline:auto; }

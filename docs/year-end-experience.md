@@ -156,3 +156,9 @@ Use case: text-localization / precise-object-edit. Edit target: this supplied ev
 天气和时间指示默认同时显示，不再展开或播放淡入动画；左右方向键按页面切换。01–03的指定副标题已移除，自我介绍用三个提问作为标题。回顾页改为“回想2026年，有哪些生活片段、经历或感受，此刻浮现在你的脑海中？”，采用九个开放视角，不显示季节标识；保留四张回顾图卡以衔接生命之轮。本次不改参加者Memo结构与公开体验。
 
 验证：136项Node测试与32个普通／全屏宽屏布局检查通过，截图及结果见`deliverables/year-end-host-v3/open-recall-validation.json`。
+
+## 当前年度回想投屏流程
+
+02包含三页：`seasons`逐行显示行动指示与浮动关键词；`seasons-questions`在上方保留完整的小字指示，下方列出九组关键词与提问；`seasons-echo`保留同一标题，邀请参加者补充听见故事后唤醒的记忆。由主持人滚轮／方向键手动推进。沿用原`seasons`入口与本机位置键，增加两页而不重置其他偏好。回顾选择3～4张图卡，生命之轮归类指示同步这一数量。
+
+感知及天气／时间绘画文案已更新，自我介绍栏宽度改为昵称较窄、期待较宽。参加者记录、公开端和PDF机制不变。138项测试、48个宽屏普通／全屏布局检查通过，见`deliverables/year-end-host-v3/recall-flow-validation.json`。

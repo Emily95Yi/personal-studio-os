@@ -1,0 +1,494 @@
+{
+  "layouts": [
+    {
+      "id": "sense",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "seasons-questions",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "seasons-echo",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "sense",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "seasons-questions",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "seasons-echo",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "sense",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons-questions",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons-echo",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "sense",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons-questions",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons-echo",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "sense",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "seasons-questions",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "seasons-echo",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "sense",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "seasons-questions",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "seasons-echo",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "sense",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons-questions",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons-echo",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "sense",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons-questions",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons-echo",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    }
+  ],
+  "checks": [
+    "Time and weather instructions are immediately visible without reveal controls",
+    "Next navigation goes directly to introductions",
+    "Introduction uses three questions as headings",
+    "Annual recall shows nine perspectives without season markers",
+    "Three recall pages advance manually in the requested order"
+  ],
+  "errors": [],
+  "date": "2026-12-11",
+  "nodeTests": 138
+}

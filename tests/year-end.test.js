@@ -37,7 +37,7 @@ test('public sensing is introduction only; workshop pages never expose digital c
 });
 test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   const d={...newDraft('host'),...restoreHostState()};
-  assert.equal(hostSteps.length,20);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
+  assert.equal(hostSteps.length,22);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
   assert.deepEqual([...new Set(hostSteps.map(s=>s.group).filter(Boolean))],['01','02','03','04','05','06','07']);
   assert.equal(hostSteps.filter(s=>s.group==='01').length,3);assert.equal(hostSteps.filter(s=>s.group==='03').length,7);assert.equal(hostSteps.filter(s=>s.group==='04').length,3);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
@@ -111,7 +111,7 @@ test('Host copy removes requested labels and uses accent strips for wheel prompt
 test('V3 warm-up separates all guided text from projection and shares only after both drawings',()=>{
   const stages=hostSteps.filter(s=>s.group==='01');assert.deepEqual(stages.map(s=>s.id),['sense','draw','meet']);
   const d={...restoreHostState(),currentStepId:'sense'},visible=plain(stepView(d,'host',{})),notes=hostNotes(d);
-  assert.match(visible,/在年末与自己相遇/);assert.doesNotMatch(visible,/感官觉察 · 直觉涂鸦 · 彼此认识|感知 · 慢慢抵达此刻|感知此刻：|周围的空间、/);assert.match(visible,/给自己一点时间，感受此刻/);assert.match(visible,/留意身体与呼吸/);
+  assert.match(visible,/在年末与自己相遇/);assert.doesNotMatch(visible,/感官觉察 · 直觉涂鸦 · 彼此认识|感知 · 慢慢抵达此刻|感知此刻：|周围的空间、/);assert.match(visible,/给自己一点时间，感受此刻/);assert.match(visible,/感受自己的呼吸与身体/);
   const sensing=stepView(d,'host',{});assert.ok(sensing.indexOf('</h1>')<sensing.indexOf('ye-screen-breath')&&sensing.indexOf('ye-screen-breath')<sensing.indexOf('ye-screen-core'));
   assert.equal(stages[0].script.length,27);for(const paragraph of stages[0].script)assert.ok(notes.includes(paragraph));
   assert.doesNotMatch(visible,/双脚可以自然地放在地面上|轮流说出一件|物品/);
@@ -134,7 +134,13 @@ test('Host expression shows both instructions and advances directly while preser
 });
 
 test('Host annual recall uses nine open perspectives and simplified question headings',()=>{
- const d={...restoreHostState(),currentStepId:'seasons'},html=stepView(d,'host',{});assert.match(plain(html),/回想2026年，有哪些生活片段、经历或感受，此刻浮现在你的脑海中？/);assert.equal((html.match(/class="ye-screen-year-row"/g)||[]).length,9);assert.doesNotMatch(html,/ye-screen-season-symbols|时间维度 · 主动选卡|春|夏|秋|冬/);
+ const d={...restoreHostState(),currentStepId:'seasons-questions'},html=stepView(d,'host',{});assert.match(plain(html),/回想2026年，有哪些生活片段、经历或感受，此刻浮现在你的脑海中？/);assert.equal((html.match(/class="ye-screen-year-row"/g)||[]).length,9);assert.doesNotMatch(html,/ye-screen-season-symbols|时间维度 · 主动选卡|春|夏|秋|冬/);
  for(const step of hostSteps.filter(s=>['01','02','03'].includes(s.group))){d.currentStepId=step.id;assert.doesNotMatch(stepView(d,'host',{}),/感官觉察 · 直觉涂鸦 · 彼此认识|时间维度 · 主动选卡|自主定义 · 图卡联想 · 彼此看见/);}
  d.currentStepId='meet';const meet=stepView(d,'host',{});assert.doesNotMatch(meet,/带着此刻的自己，认识彼此。|<h2>天气与线条<|<h2>期待</);assert.match(meet,/<h2>此刻的你是什么样的？<\/h2>/);
+});
+
+test('Host annual recall progresses from instructions through questions to shared-memory follow-up',()=>{
+ assert.deepEqual(hostMoveTarget({currentStepId:'seasons'},1),{id:'seasons-questions',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-questions'},1),{id:'seasons-echo',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-echo'},1),{id:'wheel-define',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-echo'},-1),{id:'seasons-questions',reveal:false});
+ const d={...restoreHostState(),currentStepId:'seasons'},intro=stepView(d,'host',{});assert.equal((intro.match(/class="ye-year-keyword /g)||[]).length,9);assert.equal((intro.match(/<div class="ye-year-instructions">/g)||[]).length,1);assert.doesNotMatch(intro,/ye-screen-year-row|不必记得完整/);assert.match(plain(intro),/选择3～4张/);
+ d.currentStepId='seasons-questions';const questions=stepView(d,'host',{});assert.match(questions,/ye-year-compact-instructions/);assert.equal((questions.match(/class="ye-screen-year-row"/g)||[]).length,9);d.currentStepId='seasons-echo';assert.match(plain(stepView(d,'host',{})),/刚才听见的故事，有没有唤醒一些属于自己的记忆？/);
 });
