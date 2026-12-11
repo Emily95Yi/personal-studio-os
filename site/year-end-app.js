@@ -10,10 +10,14 @@ import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js
 import { shell, welcome, stepView, collectionView, journalView, journalData, cardImage, privacyText, button } from './year-end-view.js';
 import { escapeHtml as esc } from './html.js';
 import { exportJournal, mainJournalCanvas, loadScript } from './year-end-export.js';
+import { mountExploration } from './year-end-exploration.js';
 
 const app = document.querySelector('#app');
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = './year-end.css'; document.head.append(css);
 let mode = experienceRoute(location.hash).mode, draft, photos = new Map(), displayUrls = new Map();
+if(mode==='host'){const explorationCSS=document.createElement('link');explorationCSS.rel='stylesheet';explorationCSS.href='./year-end-exploration.css';document.head.append(explorationCSS);}
+const explorationPlayback={elapsed:0,paused:false,review:null,reviewElapsed:0};
+let unmountExploration=()=>{};
 if(mode==='participant'){const participantCSS=document.createElement('link');participantCSS.rel='stylesheet';participantCSS.href='./year-end-participant.css';document.head.append(participantCSS);}
 let queue = Promise.resolve(), pending = 0, failed = false, busy = false, loadingError = null;
 const dirtyPhotos = new Map(), deletedPhotos = new Set();
@@ -119,12 +123,14 @@ async function updatePhotoUrl(photo) {
   displayUrls.set(photo.photoId, await new Promise((resolve,reject)=>{ const r = new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(blob); }));
 }
 function render() {
+  unmountExploration();
   const participantScroll=mode==='participant'?window.scrollY:null;
   document.title = mode === 'host' ? eventConfig.title : eventConfig.title + ' · 我的年度梳理';
   app.dataset.space = 'experience'; app.dataset.page = 'year-end';
   if(mode==='participant')app.classList.remove('yp-editing');
   const content = mode === 'host' ? stepView(draft, mode, state) : !draft.started ? welcome(mode) : state.view === 'journal' ? journalView(draft) : state.view === 'collection' && mode === 'participant' ? collectionView(draft) : stepView(draft, mode, state);
   app.innerHTML = shell(draft, mode, content, state);
+  unmountExploration=mountExploration(app.querySelector('[data-echo-path]'),explorationPlayback);
   for (const img of app.querySelectorAll('[data-ye-photo-image]')) img.src = displayUrls.get(img.dataset.yePhotoImage) ?? '';
   app.querySelectorAll('[data-ye-tint]').forEach(el=>el.style.setProperty('--ye-tint',el.dataset.yeTint));
   syncCompositionStyles();
