@@ -1,5 +1,5 @@
 import { escapeHtml as esc } from './html.js';
-import { hostSteps, dimensions, seasons } from './year-end-config.js';
+import { hostSteps, dimensions } from './year-end-config.js';
 import { hostGroups } from './year-end-host-config.js';
 import { normalizeWritingSettings } from './year-end-host-player.js';
 
@@ -18,12 +18,11 @@ export function restoreHostState(saved = {}) {
     hostDimensionNames:Array.from({length:6},(_,i)=>typeof saved?.hostDimensionNames?.[i]==='string'?saved.hostDimensionNames[i].slice(0,32):''),
   };
 }
-// Expression has two manual reveals inside one page; every other stage keeps its existing navigation.
+// Both expression prompts are visible immediately; each navigation gesture changes page.
 export function hostMoveTarget(draft,delta) {
   if(delta!==1&&delta!==-1)return null;
-  if(draft.currentStepId==='draw'&&((delta>0&&!draft.hostExpressionRevealed)||(delta<0&&draft.hostExpressionRevealed)))return {id:'draw',reveal:delta>0};
   const next=hostSteps[hostSteps.findIndex(step=>step.id===draft.currentStepId)+delta];
-  return next?{id:next.id,reveal:next.id==='draw'&&delta<0}:null;
+  return next?{id:next.id,reveal:next.id==='draw'}:null;
 }
 const text=value=>esc(value??'').replaceAll('\n','<br>');
 // Keep clauses together when a column has room; only a clause wider than the column may wrap internally.
@@ -41,7 +40,6 @@ export function hostCards(count=1) {
 const storyRoles=()=>`<div class="ye-screen-story-roles" role="img" aria-label="原有故事与新图卡上方并列，新的情境与内在品质下方并列" data-ye-card-count="4">${[
   ['原有故事图卡','故事起点'],['新抽取的图卡','新的联想'],['灵感卡／障碍卡','新的情境'],['天使卡','内在品质'],
 ].map(([name,role],i)=>`<div class="ye-screen-story-card ye-tone-${i}" data-ye-card-role="${i}"><strong>${name}</strong><span>${role}</span></div>`).join('')}</div>`;
-const seasonSymbols=()=>`<div class="ye-screen-season-symbols" aria-label="春夏秋冬">${seasons.map((s,i)=>`<span class="ye-tone-${i}">${esc(s.title)}</span>`).join('')}</div>`;
 const breath=()=>'<svg class="ye-screen-breath" viewBox="0 0 400 100" aria-hidden="true"><path d="M15 68C90 68 96 25 172 25s83 43 158 43h55" fill="none" stroke="#b8d0d1" stroke-width="3"/><path d="M15 83c75 0 81-43 157-43s83 43 158 43h55" fill="none" stroke="#e1d9ea" stroke-width="2"/></svg>';
 function writingBody(step,draft) {
   const active=draft.hostWritingTopic??0;
@@ -58,9 +56,8 @@ export function hostNotes(draft) {
   const transition=step.transition?`<section class="ye-screen-script"><h3>过渡到四季回顾</h3>${step.transition.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`:'';
   return `<h2>${esc(step.stage??step.title)} · 主持备注</h2><p>仅在退出全屏后查看。进入全屏时此面板会关闭。</p><ul class="ye-screen-notes">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${script}${transition}`;
 }
-function expressionBody(step,draft) {
-  const revealed=!!draft.hostExpressionRevealed;
-  return `<div class="ye-screen-expression${revealed?' is-revealed':''}" data-ye-expression><section class="ye-screen-expression-weather"><h2>${esc(step.weather.title)}</h2><p class="ye-screen-expression-question">${copy(step.weather.prompt)}</p><p class="ye-screen-expression-action">${copy(step.weather.action)}</p></section><section class="ye-screen-expression-time"><h2>${esc(step.time.title)}</h2><div id="ye-warmup-time" class="ye-screen-time-content" data-ye-time-content aria-hidden="${!revealed}" ${revealed?'':'inert'}><p class="ye-screen-expression-question">${copy(step.time.prompt)}</p><p class="ye-screen-expression-action">${copy(step.time.action)}</p></div><button type="button" class="ye-screen-expression-reveal" data-ye-action="host-expression" aria-controls="ye-warmup-time" aria-expanded="${revealed}" ${revealed?'hidden':''}>展开时间的线条 →</button></section></div>`;
+function expressionBody(step){
+  return `<div class="ye-screen-expression is-revealed" data-ye-expression><section class="ye-screen-expression-weather"><h2>${esc(step.weather.title)}</h2><p class="ye-screen-expression-question">${copy(step.weather.prompt)}</p><p class="ye-screen-expression-action">${copy(step.weather.action)}</p></section><section class="ye-screen-expression-time"><h2>${esc(step.time.title)}</h2><div class="ye-screen-time-content" data-ye-time-content aria-hidden="false"><p class="ye-screen-expression-question">${copy(step.time.prompt)}</p><p class="ye-screen-expression-action">${copy(step.time.action)}</p></div></section></div>`;
 }
 export function hostPage(draft) {
   const step=current(draft);
@@ -68,9 +65,9 @@ export function hostPage(draft) {
   const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
   let body='';
   if(step.kind==='warmup-sense')body=`<div class="ye-screen-warmup-sense">${step.lines.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
-  if(step.kind==='warmup-expression')body=expressionBody(step,draft);
-  if(step.kind==='warmup-meet')body=`<p class="ye-screen-warmup-lead">${esc(step.lead)}</p><div class="ye-screen-introductions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2><span>${String(i+1).padStart(2,'0')}</span>${esc(d.keyword)}</h2><h3>${esc(d.question)}</h3><p>${copy(d.description)}</p></section>`).join('')}</div><p class="ye-screen-warmup-time">${esc(step.shareTime)}</p><div class="ye-screen-warmup-listening" aria-label="倾听提示">${step.listening.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
-  if(step.kind==='seasons')body=`<div class="ye-screen-two-columns is-seasons">${section('',seasonSymbols()+actions(step.actions))}${section('',questions(step.optional,{colored:true}))}</div>`;
+  if(step.kind==='warmup-expression')body=expressionBody(step);
+  if(step.kind==='warmup-meet')body=`<p class="ye-screen-warmup-lead">${esc(step.lead)}</p><div class="ye-screen-introductions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.question)}</h2><p>${copy(d.description)}</p></section>`).join('')}</div><p class="ye-screen-warmup-time">${esc(step.shareTime)}</p><div class="ye-screen-warmup-listening" aria-label="倾听提示">${step.listening.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
+  if(step.kind==='seasons')body=`<div class="ye-screen-year-review">${section('',actions(step.actions))}<div class="ye-screen-year-perspectives">${step.perspectives.map(([label,prompt])=>`<div class="ye-screen-year-row"><h2>${esc(label)}</h2><p>${copy(prompt)}</p></div>`).join('')}</div></div>`;
   if(step.kind==='wheel')body=`<div class="ye-screen-illustrated is-wheel"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,step.wheelVariant)}</div><div>${section(step.wheelVariant==='define'?'写下自己的维度':step.wheelVariant==='classify'?'重新归类四季图卡':'为留白带来新的图像',actions(step.actions))}${share(step)}</div></div>`;
   if(step.kind==='reflection')body=actions(step.actions)+questions(step.optional,{accent:true});
   if(step.kind==='sharing')body=`<div class="ye-screen-sharing"><div>${section('轮流向大家介绍',actions(step.actions))}<p class="ye-screen-share"><strong>${esc(step.shareTime)}</strong></p></div>${section('一起倾听',questions(step.listening))}</div>`;

@@ -115,20 +115,26 @@ test('V3 warm-up separates all guided text from projection and shares only after
   const sensing=stepView(d,'host',{});assert.ok(sensing.indexOf('</h1>')<sensing.indexOf('ye-screen-breath')&&sensing.indexOf('ye-screen-breath')<sensing.indexOf('ye-screen-core'));
   assert.equal(stages[0].script.length,27);for(const paragraph of stages[0].script)assert.ok(notes.includes(paragraph));
   assert.doesNotMatch(visible,/双脚可以自然地放在地面上|轮流说出一件|物品/);
-  d.currentStepId='draw';let html=stepView(d,'host',{});assert.match(html,/data-ye-time-content aria-hidden="true" inert/);assert.match(html,/data-ye-action="host-expression"/);assert.doesNotMatch(html,/type="file"|textarea|天晴代表|雨天代表/);
+  d.currentStepId='draw';let html=stepView(d,'host',{});assert.match(html,/data-ye-time-content aria-hidden="false"/);assert.doesNotMatch(html,/data-ye-action="host-expression"/);assert.doesNotMatch(html,/type="file"|textarea|天晴代表|雨天代表/);
   d.hostExpressionRevealed=true;html=stepView(d,'host',{});assert.match(html,/ye-screen-expression is-revealed/);assert.match(html,/data-ye-time-content aria-hidden="false"/);
   d.currentStepId='meet';html=stepView(d,'host',{});for(const direction of stages[2].directions)assert.ok(plain(html).includes(direction.description));assert.match(plain(html),/每人约2分钟以内/);assert.match(plain(html),/不打断、不解读、不评价、不提供建议/);
   const transition=hostNotes(d);for(const paragraph of stages[2].transition){assert.ok(transition.includes(paragraph));assert.ok(!html.includes(paragraph));}
 });
-test('V3 expression reveals manually before advancing and restores a saved reveal without changing writing preferences',()=>{
-  assert.deepEqual(hostMoveTarget({currentStepId:'sense'},1),{id:'draw',reveal:false});
-  assert.deepEqual(hostMoveTarget({currentStepId:'draw',hostExpressionRevealed:false},1),{id:'draw',reveal:true});
+test('Host expression shows both instructions and advances directly while preserving writing preferences',()=>{
+  assert.deepEqual(hostMoveTarget({currentStepId:'sense'},1),{id:'draw',reveal:true});
+  assert.deepEqual(hostMoveTarget({currentStepId:'draw',hostExpressionRevealed:false},1),{id:'meet',reveal:false});
   assert.deepEqual(hostMoveTarget({currentStepId:'draw',hostExpressionRevealed:true},1),{id:'meet',reveal:false});
   assert.deepEqual(hostMoveTarget({currentStepId:'meet'},-1),{id:'draw',reveal:true});
-  assert.deepEqual(hostMoveTarget({currentStepId:'draw',hostExpressionRevealed:true},-1),{id:'draw',reveal:false});
+  assert.deepEqual(hostMoveTarget({currentStepId:'draw',hostExpressionRevealed:true},-1),{id:'sense',reveal:false});
   assert.deepEqual(hostMoveTarget({currentStepId:'draw'},-1),{id:'sense',reveal:false});
   assert.deepEqual(hostMoveTarget({currentStepId:'meet'},1),{id:'seasons',reveal:false});
   const restored=restoreHostState({hostLayoutVersion:8,currentStepId:'draw',hostExpressionRevealed:true,hostWritingTopic:3,hostWritingSettings:{enabled:false,durationSeconds:40}});
   assert.equal(restored.currentSubStepId,'warmup:time');assert.equal(restored.hostExpressionRevealed,true);assert.equal(restored.hostWritingTopic,3);assert.deepEqual(restored.hostWritingSettings,{enabled:false,durationSeconds:40});
   assert.equal(restoreHostState({hostLayoutVersion:7,currentStepId:'draw'}).hostExpressionRevealed,false);
+});
+
+test('Host annual recall uses nine open perspectives and simplified question headings',()=>{
+ const d={...restoreHostState(),currentStepId:'seasons'},html=stepView(d,'host',{});assert.match(plain(html),/回想2026年，有哪些生活片段、经历或感受，此刻浮现在你的脑海中？/);assert.equal((html.match(/class="ye-screen-year-row"/g)||[]).length,9);assert.doesNotMatch(html,/ye-screen-season-symbols|时间维度 · 主动选卡|春|夏|秋|冬/);
+ for(const step of hostSteps.filter(s=>['01','02','03'].includes(s.group))){d.currentStepId=step.id;assert.doesNotMatch(stepView(d,'host',{}),/感官觉察 · 直觉涂鸦 · 彼此认识|时间维度 · 主动选卡|自主定义 · 图卡联想 · 彼此看见/);}
+ d.currentStepId='meet';const meet=stepView(d,'host',{});assert.doesNotMatch(meet,/带着此刻的自己，认识彼此。|<h2>天气与线条<|<h2>期待</);assert.match(meet,/<h2>此刻的你是什么样的？<\/h2>/);
 });

@@ -150,3 +150,9 @@ V3通过121项Node测试、32组四尺寸普通／全屏显示检查和57项浏�
 ```text
 Use case: text-localization / precise-object-edit. Edit target: this supplied event poster. The large original main headline was removed in a prior edit, leaving an empty upper-left area. Replace that empty area with the poster's existing activity-description text, enlarged and moved into a clear three-line headline block. Exact text, verbatim and in this order: line 1 “投射图卡 DeepTalk”; line 2 “自由书写”; line 3 “自我对话”. Use the same friendly bold, slightly angled blue lettering style as the existing smaller description, enlarged approximately 1.8–2×. Place the new block in the upper left around x=70–650, y=175–475 on the original 1086×1448 canvas, so it fills the former headline area while staying completely clear of the top-right event details. Remove the old smaller duplicate description currently at the upper-middle right, filling its former location with the same pale paper/collage background. Preserve the original two logos, event details (12.26 13:15–16:45, 2000日元/人, 人数上限7人, @月画廊), 年末梳理 cloud, blue person/cup/window/journal/pen line drawing, and all illustrated cards, their positions and original colors as closely as possible. Keep the original 3:4 portrait aspect ratio. Do not restore the “留一点时间给自己” headline. Do not add other text or elements. Keep the pale paper background; no frame or shadow.
 ```
+
+## 投屏文案与年度回想更新（2026-12-11）
+
+天气和时间指示默认同时显示，不再展开或播放淡入动画；左右方向键按页面切换。01–03的指定副标题已移除，自我介绍用三个提问作为标题。回顾页改为“回想2026年，有哪些生活片段、经历或感受，此刻浮现在你的脑海中？”，采用九个开放视角，不显示季节标识；保留四张回顾图卡以衔接生命之轮。本次不改参加者Memo结构与公开体验。
+
+验证：136项Node测试与32个普通／全屏宽屏布局检查通过，截图及结果见`deliverables/year-end-host-v3/open-recall-validation.json`。

@@ -473,7 +473,7 @@
 .ye-screen-expression h2 { font-size:clamp(22px,1.6vw,31px); line-height:1.4; font-weight:500; color:#60756b; margin-bottom:clamp(18px,1.6vw,31px)!important; }
 .ye-screen-expression-question { font-size:clamp(28px,2.25vw,44px); line-height:1.45; font-weight:500; }
 .ye-screen-expression-action { font-size:clamp(21px,1.65vw,32px); line-height:1.6; color:#536c69; margin-top:clamp(20px,2vw,38px)!important; }
-.ye-screen-time-content { visibility:hidden; opacity:0; transition:opacity .4s ease,visibility .4s; }
+.ye-screen-time-content { visibility:visible; opacity:1; }
 .ye-screen-expression.is-revealed .ye-screen-time-content { visibility:visible; opacity:1; }
 #app[data-space="experience"] .ye-screen-expression-reveal { position:absolute; right:clamp(25px,2.4vw,46px); bottom:24px; background:transparent; border:0; padding:6px 0; min-height:36px; color:#736782; font-size:clamp(18px,1.3vw,25px); }
 .ye-screen-page-warmup-expression .ye-screen-hint { text-align:center; }
@@ -507,3 +507,21 @@
 @media(prefers-reduced-motion:reduce) {
  .ye-screen-time-content { transition:none; }
 }
+/* Annual recall uses open perspectives rather than seasonal boundaries. */
+.ye-screen-year-review { display:grid; grid-template-columns:minmax(220px,.65fr) minmax(0,2fr); gap:clamp(24px,3vw,58px); align-items:start; }
+.ye-screen-year-review .ye-screen-actions { font-size:clamp(18px,1.3vw,25px); line-height:1.6; }
+.ye-screen-year-row { display:grid; grid-template-columns:4.5em minmax(0,1fr); gap:16px; padding:clamp(6px,.6vw,11px) 0; border-bottom:1px solid #e3e8df; font-size:clamp(17px,1.35vw,26px); line-height:1.45; }
+.ye-screen-year-row:first-child { padding-top:0; }
+.ye-screen-year-row:last-child { border:0; }
+.ye-screen-year-row h2 { font:inherit; font-weight:500; color:#536c69; }
+.ye-screen-year-row p { font:inherit; }
+.ye-screen-year-row .ye-screen-phrase { display:inline; }
+.ye-screen-page-seasons { gap:clamp(12px,1.3vw,25px); }
+.ye-screen-page-seasons .ye-screen-core { font-size:clamp(26px,2.15vw,42px); }
+@media(max-height:800px) {
+ .ye-screen-year-row { font-size:17px; line-height:1.35; padding:5px 0; }
+ .ye-screen-year-review .ye-screen-actions { font-size:18px; }
+ .ye-screen-page-seasons .ye-screen-heading h1 { font-size:32px; }
+ .ye-screen-page-seasons .ye-screen-core { font-size:26px; }
+}
+.ye-screen-introductions h2 { text-wrap:balance; }

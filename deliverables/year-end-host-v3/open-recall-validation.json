@@ -1,0 +1,333 @@
+{
+  "layouts": [
+    {
+      "id": "draw",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "wheel-define",
+      "full": false,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "wheel-define",
+      "full": false,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "wheel-define",
+      "full": false,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "wheel-define",
+      "full": false,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "wheel-define",
+      "full": true,
+      "fits": true,
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "wheel-define",
+      "full": true,
+      "fits": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "wheel-define",
+      "full": true,
+      "fits": true,
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "draw",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "meet",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "seasons",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    },
+    {
+      "id": "wheel-define",
+      "full": true,
+      "fits": true,
+      "w": 1024,
+      "h": 768,
+      "sw": 1024,
+      "sh": 768,
+      "outside": []
+    }
+  ],
+  "checks": [
+    "Time and weather instructions are immediately visible without reveal controls",
+    "Next navigation goes directly to introductions",
+    "Introduction uses three questions as headings",
+    "Annual recall shows nine perspectives without season markers"
+  ],
+  "errors": [],
+  "date": "2026-12-11",
+  "notes": "Host-only copy and navigation simplification; both expression columns are visible immediately. Annual recall uses nine user-supplied perspectives without seasonal markers."
+}
