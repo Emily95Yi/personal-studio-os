@@ -57,7 +57,7 @@ function writingBody(step,draft) {
 export function hostShell(draft,content) {
   const step=current(draft),first=id=>hostSteps.find(s=>s.group===id).id;
   const menu=hostGroups.map(g=>`<div class="ye-screen-menu-group"><strong>${g.id} ${esc(g.title.split('：')[0])}</strong>${hostSteps.filter(s=>s.group===g.id).map((s,i)=>`<button type="button" data-ye-step="${s.id}" ${step.id===s.id?'aria-current="step"':''}><span>${String.fromCharCode(65+i)}</span>${esc(s.menuLabel??s.stage??g.title.split('：')[0])}</button>`).join('')}</div>`).join('');
-  return `<div class="ye-shell ye-host ye-screen" data-ye-root><header class="ye-screen-header"><div class="ye-screen-brand"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="" width="52" height="32"><span>一期一会<small>in Tokyo</small></span></a><span class="ye-screen-position" aria-label="当前环节">${step.group?step.group+' / 07':step.id==='welcome'?'欢迎':'手帐整理'}</span></div><nav class="ye-screen-progress" aria-label="七个体验环节">${hostGroups.map(g=>`<button type="button" data-ye-step="${first(g.id)}" aria-label="${esc(g.id+' '+g.title)}" ${step.group===g.id?'aria-current="step"':''}>${g.id}</button>`).join('')}</nav><div class="ye-screen-header-actions"><button type="button" class="ye-screen-qr" data-ye-action="qr" aria-label="参加者入口二维码" title="参加者入口二维码">${qrIcon}</button><button type="button" data-ye-action="fullscreen">全屏</button><button type="button" data-ye-action="settings" aria-label="更多设置">···</button></div></header><details class="ye-screen-menu" data-ye-host-menu><summary aria-label="打开活动环节">环节</summary><nav aria-label="环节与子阶段"><button type="button" data-ye-step="welcome" ${step.id==='welcome'?'aria-current="step"':''}>欢迎与入场</button>${menu}<button type="button" data-ye-step="journal" ${step.id==='journal'?'aria-current="step"':''}>整理我的年度手帐</button></nav></details><button type="button" class="ye-screen-control-toggle" data-ye-action="host-controls" aria-label="显示或隐藏主持控制">控制</button><main id="main" class="ye-screen-main${step.kind==='arrival'?' ye-screen-main-welcome':''}" tabindex="-1">${content}</main><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
+  return `<div class="ye-shell ye-host ye-screen" data-ye-root><header class="ye-screen-header"><div class="ye-screen-brand"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="" width="52" height="32"><span>一期一会<small>in Tokyo</small></span></a><span class="ye-screen-position" aria-label="当前环节">${step.group?step.group+' / 07':step.id==='welcome'?'欢迎':'手帐整理'}</span></div><nav class="ye-screen-progress" aria-label="七个体验环节">${hostGroups.map(g=>`<button type="button" data-ye-step="${first(g.id)}" aria-label="${esc(g.id+' '+g.title)}" ${step.group===g.id?'aria-current="step"':''}>${g.id}</button>`).join('')}</nav><div class="ye-screen-header-actions"><button type="button" class="ye-screen-qr" data-ye-action="qr" aria-label="参加者入口二维码" title="参加者入口二维码">${qrIcon}</button><button type="button" data-ye-action="fullscreen">全屏</button><button type="button" data-ye-action="settings" aria-label="更多设置">···</button></div></header><details class="ye-screen-menu" data-ye-host-menu><summary aria-label="打开活动环节">环节</summary><nav aria-label="环节与子阶段"><button type="button" data-ye-step="welcome" ${step.id==='welcome'?'aria-current="step"':''}>欢迎与入场</button>${menu}<button type="button" data-ye-step="journal" ${step.id==='journal'?'aria-current="step"':''}>整理我的年度手帐</button></nav></details><main id="main" class="ye-screen-main${step.kind==='arrival'?' ye-screen-main-welcome':''}" tabindex="-1">${content}</main>${step.timerSeconds?hostTimer(step):''}<aside class="ye-screen-margin-art" aria-hidden="true">${hostOrnament(step)}</aside><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
 }
 export function hostNotes(draft) {
   const step=current(draft),notes=step.notes??['按参加者的节奏留出停顿。可以跳过不想回答的问题，不催促切换。'];
@@ -71,7 +71,8 @@ function expressionBody(step){
 export function hostPage(draft) {
   const step=current(draft);
   if(step.kind==='arrival')return welcomePage(step);
-  const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
+  const imagination=step.group==='04';
+  const core=step.prompt&&!imagination?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
   let body='';
   if(step.kind==='warmup-sense')body=`<div class="ye-screen-warmup-sense">${step.lines.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
   if(step.kind==='warmup-expression')body=expressionBody(step);
@@ -85,14 +86,15 @@ export function hostPage(draft) {
   if(step.kind==='sharing')body=`<div class="ye-screen-sharing"><div>${section('轮流向大家介绍',actions(step.actions))}<p class="ye-screen-share"><strong>${esc(step.shareTime)}</strong></p></div>${section('一起倾听',questions(step.listening))}</div>`;
   if(step.kind==='resonance')body=`<div class="ye-screen-resonance">${step.sources.map((s,i)=>`<section class="ye-tone-${i}"><h2>${esc(s.title)}</h2><p>${copy(s.action)}</p></section>`).join('')}</div><div class="ye-screen-resonance-questions">${questions(step.optional)}</div>`;
   if(step.kind==='wheel-reflection')body=`<p class="ye-screen-reflect-guidance">${copy(step.guidance)}</p><div class="ye-screen-reflect-regions">${step.exploration.map(g=>section(g.title,questions(g.questions,{accent:true}))).join('')}</div>`;
-  if(step.kind==='imagine')body=`<div class="ye-screen-illustrated is-imagine">${hostCards(step.cardCount)}<div class="ye-screen-image-copy">${section('让场景慢慢展开',actions(step.actions))}${section('',questions(step.optional))}</div></div>`;
-  if(step.kind==='story-next')body=`<p class="ye-screen-story-context">${copy(step.context)}</p><div class="ye-screen-story-layout">${storyRoles()}${section('',actions(step.actions))}${section('',questions(step.optional))}</div>`;
+  if(step.kind==='imagine')body=`<div class="ye-screen-illustrated is-imagine">${hostCards(step.cardCount)}<div class="ye-screen-image-copy">${section('',actions(step.actions))}${section('',questions(step.optional))}</div></div>`;
+  if(step.kind==='story-next')body=`<div class="ye-screen-illustrated is-imagine is-story">${storyRoles()}<div class="ye-screen-image-copy"><p class="ye-screen-story-context">${copy(step.context)}</p>${section('',actions(step.actions))}${section('',questions(step.optional))}</div></div>`;
   if(step.kind==='writing')body=writingBody(step,draft);
   if(step.kind==='future')body=`<div class="ye-screen-future-directions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.title)}</h2><p>${copy(d.question)}</p></section>`).join('')}</div><div class="ye-screen-future-action">${step.actions.map(p=>`<p>${copy(p)}</p>`).join('')}</div>`;
   if(step.kind==='poem')body=`<div class="ye-screen-poem">${actions(step.actions)}</div>`;
   if(step.kind==='journal')body=`${actions(step.actions)}<div class="ye-screen-journal-entry"><button type="button" data-ye-action="qr">${qrIcon}<span>打开参加者二维码</span></button></div>`;
   const writing=step.group==='05';
-  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.kind==='warmup-sense'?breath():''}${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${step.hint?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:''}${step.timerSeconds?hostTimer(step):''}</article>`;
+  const hint=step.hint?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:'';
+  return `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}${imagination?' is-imagination':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${imagination?'<p class="ye-screen-form">图卡联想 · 随机性与想象力</p>':step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(imagination?step.prompt:step.title)}</h1>${step.kind==='warmup-sense'?breath():''}${step.stage&&!imagination?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}${imagination?hint:''}</div>${!imagination?hint:''}</article>`;
 }
 export function hostWheel(names = [],variant='define') {
   const sectors = dimensions.map((d,i)=>{
@@ -109,7 +111,21 @@ export function hostWheel(names = [],variant='define') {
 
 function hostTimer(step){
   const value=String(Math.floor(step.timerSeconds/60)).padStart(2,'0')+':'+String(step.timerSeconds%60).padStart(2,'0');
-  return `<div class="ye-host-timer" aria-label="手动计时"><span class="ye-host-timer-label">${step.timerSeconds===600?'本轮书写':'每人'}</span><output data-ye-host-timer aria-label="剩余时间">${value}</output><button type="button" data-ye-action="host-timer-toggle">开始</button><button type="button" data-ye-action="host-timer-reset">重置</button><span class="ye-host-timer-status" data-ye-timer-status role="status">尚未开始</span></div>`;
+  return `<aside class="ye-host-timer" aria-label="手动计时器"><svg class="ye-timer-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><output data-ye-host-timer aria-label="剩余时间">${value}</output><button type="button" data-ye-action="host-timer-toggle" data-running="false" aria-label="开始计时" title="开始计时"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ye-timer-play" d="m8 5 11 7-11 7Z"/><path class="ye-timer-pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button><button type="button" data-ye-action="host-timer-reset" aria-label="重置计时" title="重置计时"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a8 8 0 1 1-1 7M5 3v5h5"/></svg></button></aside>`;
+}
+
+// Small hand-drawn motifs stay in the empty left gutter, outside all reading columns.
+function hostOrnament(step){
+  const motifs={
+    '01':'<path d="M22 67c-10-16 1-30 17-25 7-22 35-18 38 1 20-5 29 19 13 30H28M26 95l-6 14m31-13-5 15m32-16-5 15"/><circle cx="78" cy="23" r="12"/>',
+    '02':'<path d="M21 21h66v76H21zM21 39h66M36 13v17m34-17v17M32 53h10m13 0h10m-33 14h10m13 0h10M18 112c18-12 42 13 67 0"/>',
+    '03':'<path d="M53 111V62M54 89C27 89 22 70 24 55c20 0 34 10 30 34ZM55 72c0-24 16-35 31-34 2 20-11 35-31 34ZM37 110h35"/><circle cx="44" cy="25" r="12"/><path d="m46 37 5 13m9-26 15-7M23 27l-12 3"/>',
+    '04':'<path d="m20 30 45-8 15 70-45 8ZM41 19l42 4-6 43M31 64l12-18 18 19M44 79l17-4"/><circle cx="54" cy="40" r="5"/><path d="m76 112 4-9 4 9 9 4-9 4-4 9-4-9-9-4Z"/>',
+    '05':'<path d="m22 91 4-20 43-48 14 13-43 48-18 7ZM26 71l14 13M62 31l14 13M15 110c18-9 30 7 45-2s21 6 32-1"/>',
+    '06':'<path d="M17 104c15-7 25-20 28-37M44 68c-27-3-28-24-24-37 23 1 32 19 24 37ZM45 67c1-28 21-40 37-35 0 23-16 37-37 35ZM53 105l11-13 10 6 15-24M76 74h13v13"/>',
+    '07':'<path d="M15 33c16-7 30-4 40 5 11-9 25-12 40-5v66c-16-5-29-3-40 5-11-8-24-10-40-5ZM55 38v66M27 51l15 2m-15 13 15 2m28-15 13-2m-13 17 13-2"/>',
+  };
+  return `<svg viewBox="0 0 110 145" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${motifs[step.group]??motifs['05']}<path d="M15 133c24-5 55 5 82-2" stroke="#d9cfb6"/></svg>`;
 }
 
 function welcomePage(step) {

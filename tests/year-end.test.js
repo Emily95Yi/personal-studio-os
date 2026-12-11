@@ -42,7 +42,7 @@ test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   assert.deepEqual([...new Set(hostSteps.map(s=>s.group).filter(Boolean))],['01','02','03','04','05','06','07']);
   assert.equal(hostSteps.filter(s=>s.group==='01').length,3);assert.equal(hostSteps.filter(s=>s.group==='03').length,7);assert.equal(hostSteps.filter(s=>s.group==='04').length,3);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
-    assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal)"|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);
+    assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal|host-controls)"|ye-screen-control-toggle|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);assert.match(html,/ye-screen-margin-art/);
     assert.match(html,/七个体验环节/);
   }
   d.currentStepId='welcome';for(const text of ['昵称','诗歌卡','喜欢的便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
@@ -54,7 +54,7 @@ test('Host wheel starts with editable defaults and preserves the seven-stage flo
   d.hostDimensionNames[0]='自己的<维度>';assert.match(stepView(d,'host',{}),/自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
   d.currentStepId='wheel-classify';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,4);assert.equal((html.match(/data-zone="0"/g)||[]).length,2);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/每个维度都放上至少一张卡/);assert.match(plain(html),/同一个维度可以放入多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
   d.currentStepId='wheel-observe';html=stepView(d,'host',{});assert.doesNotMatch(html,/<svg|<img/);assert.equal((html.match(/<li/g)||[]).length,5);
-  d.currentStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/每人4分钟/);assert.match(stepView(d,'host',{}),/data-ye-host-timer/);
+  d.currentStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/每人4分钟/);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
   d.currentStepId='wheel-resonate';assert.match(plain(stepView(d,'host',{})),/其他人的分享中/);
   d.currentStepId='wheel-reflect';for(const q of hostSteps.find(s=>s.id===d.currentStepId).actions)assert.ok(plain(stepView(d,'host',{})).includes(q));
   d.currentStepId='wheel-echo';assert.match(plain(stepView(d,'host',{})),/刚才写下的话/);
@@ -87,9 +87,11 @@ test('Host imagination shows two story cards and distinct situation/quality role
   for(const [i,id] of ['imagine-first','imagine-new','imagine-next'].entries()){
     d.currentStepId=id;const step=hostSteps.find(s=>s.id===id),html=stepView(d,'host',{});
     assert.match(html,new RegExp('data-ye-card-count="'+[1,2,4][i]+'"'));assert.doesNotMatch(html,/year-end-card-|year-end-thumb-|第三张卡|重构场景|图像重组/);
+    assert.doesNotMatch(plain(html),/进入想象：故事还有另一种可能|第[一二三]幕/);assert.ok(html.includes('<h1>'+step.prompt+'</h1>'));assert.match(html,/图卡联想 · 随机性与想象力/);
     for(const q of step.optional)assert.ok(plain(html).includes(q));
   }
   d.currentStepId='imagine-next';for(const text of ['灵感卡／障碍卡','新的情境','天使卡','内在品质','不一定走向更好的结局'])assert.ok(stepView(d,'host',{}).includes(text));
+  d.currentStepId='imagine-first';assert.match(plain(stepView(d,'host',{})),/回看眼前的图卡，选择一张此刻最想多停留一会儿的卡/);assert.doesNotMatch(plain(stepView(d,'host',{})),/选择一个此刻想深入探索的维度/);
 });
 test('journals retain all raw content and transform values, accept blank drafts and escape user HTML',()=>{
   const d=newDraft('public');record(d,'writing').memo='<img onerror=alert(1)>\n日本語';record(d,'season-spring').memo='only memo';

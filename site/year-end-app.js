@@ -22,7 +22,7 @@ const participantNavigation=mode==='participant'?createParticipantNavigation({ap
 let editingPhoto, gallerySlot, gallerySelection, lastPdfUrl, toastTimer, drag;
 let navigationRevision = 0, hostTransitioning = false, hostWheelTotal = 0, lastHostWheelAt = 0, hostWheelNeedsRest = false;
 let offlineMessage = '可提前准备离线资源';
-let hostControlsTimer, hostWritingPlayer, hostWritingProgress, hostTimer, hostTimerId=null, hostKeywordDrag=null, hostTimerSavedSecond=null;
+let hostWritingPlayer, hostWritingProgress, hostTimer, hostTimerId=null, hostKeywordDrag=null, hostTimerSavedSecond=null;
 const hostMotionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 hostMotionPreference.addEventListener('change',()=>{if(isHostWriting())updateHostWriting(hostWritingPlayer.snapshot());});
 const isHostWriting=()=>mode==='host'&&draft?.currentStepId==='writing';
@@ -58,8 +58,7 @@ function updateHostTimer(value){
   const output=app.querySelector('[data-ye-host-timer]');
   if(output)output.textContent=String(minute).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
   const toggle=app.querySelector('[data-ye-action="host-timer-toggle"]');
-  if(toggle){toggle.textContent=value.running?'暂停':value.remainingMs===value.durationMs?'开始':'继续';toggle.disabled=value.remainingMs===0;}
-  const status=app.querySelector('[data-ye-timer-status]'),statusText=value.running?'计时中':seconds===0?'时间到了，按现场节奏收尾':value.remainingMs===value.durationMs?'尚未开始':'已暂停';if(status&&status.textContent!==statusText)status.textContent=statusText;
+  if(toggle){const label=value.running?'暂停计时':value.remainingMs===value.durationMs?'开始计时':'继续计时';toggle.dataset.running=String(value.running);toggle.setAttribute('aria-label',label);toggle.title=label;toggle.disabled=value.remainingMs===0;}
   if(hostTimerSavedSecond!==seconds||!value.running){hostTimerSavedSecond=seconds;void persist();}
 }
 function syncHostTimer(){
@@ -85,16 +84,9 @@ function placeHostKeyword(key,x,y){
 }
 function syncHostKeywords(){if(mode!=='host')return;for(const [key,value] of Object.entries(draft?.hostKeywordPositions??{}))if(value&&typeof value==='object')placeHostKeyword(key,value.x,value.y);}
 window.addEventListener('resize',syncHostKeywords);
-function revealHostControls() {
-  if(mode!=='host')return;
-  app.classList.add('ye-host-controls-visible');clearTimeout(hostControlsTimer);
-  hostControlsTimer=setTimeout(()=>app.classList.remove('ye-host-controls-visible'),2000);
-}
-window.addEventListener('pointermove',revealHostControls,{passive:true});
 document.addEventListener('fullscreenchange',()=>{
   if(mode!=='host')return;
   if(document.fullscreenElement){const notes=app.querySelector('dialog[data-host-notes]');if(notes?.open)notes.close();app.querySelector('main')?.focus({preventScroll:true});}
-  revealHostControls();
 });
 const readableError = e => e?.message || '操作未能完成，请保留页面后重试。';
 async function initialize() {
@@ -211,38 +203,41 @@ function move(delta) {
   if(mode==='host'){
     const next=hostMoveTarget(draft,delta);if(!next)return;
     if(next.id===draft.currentStepId){if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
+    if(isImaginationTransition(next.id)&&!hostTransitioning){void moveHostWithFade(delta).catch(error=>toast(readableError(error),true));return;}
     navigate(next.id,next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0');return;
   }
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
   if(mode==='participant')return participantNavigation.move(delta);
   if (index+delta >= 0 && index+delta < all.length) navigate(all[index+delta].id);
 }
-async function moveHostWithFade(delta) {
-  const next=hostMoveTarget(draft,delta);
+const isImaginationTransition=id=>hostSteps.find(s=>s.id===draft?.currentStepId)?.group==='04'&&hostSteps.find(s=>s.id===id)?.group==='04';
+async function moveHostWithFade(delta,targetId=null) {
+  const next=targetId?{id:targetId}:hostMoveTarget(draft,delta);
   if (!next || hostTransitioning) return;
   if(next.id===draft.currentStepId){if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
   hostTransitioning = true;
-  const revision = navigationRevision, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revision = navigationRevision, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, imagination=isImaginationTransition(next.id);
+  const selector=imagination?'.ye-screen-body':'.ye-screen-main',axis=imagination?'X':'Y',distance=imagination?24:12;
   let outgoing, incoming;
   try {
-    const main = app.querySelector('.ye-screen-main');
+    const main = app.querySelector(selector);
     main?.setAttribute('aria-busy','true');
     if (!reduced && main?.animate) {
-      outgoing = main.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:`translateY(${-delta*12}px)`}], {duration:180,easing:'ease-in',fill:'forwards'});
+      outgoing = main.animate([{opacity:1,transform:`translate${axis}(0)`},{opacity:0,transform:`translate${axis}(${-delta*distance}px)`}], {duration:180,easing:'ease-in',fill:'forwards'});
       await outgoing.finished.catch(()=>{});
     }
     // A menu or keyboard selection takes precedence over an unfinished wheel gesture.
     if (revision !== navigationRevision) return;
     navigate(next.id,next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0');
-    const nextMain = app.querySelector('.ye-screen-main');
+    const nextMain = app.querySelector(selector);
     nextMain?.setAttribute('aria-busy','true');
     if (!reduced && nextMain?.animate) {
-      incoming = nextMain.animate([{opacity:0,transform:`translateY(${delta*12}px)`},{opacity:1,transform:'translateY(0)'}], {duration:240,easing:'ease-out',fill:'both'});
+      incoming = nextMain.animate([{opacity:0,transform:`translate${axis}(${delta*distance}px)`},{opacity:1,transform:`translate${axis}(0)`}], {duration:240,easing:'ease-out',fill:'both'});
       await incoming.finished.catch(()=>{});
     }
   } finally {
     outgoing?.cancel(); incoming?.cancel();
-    app.querySelector('.ye-screen-main')?.removeAttribute('aria-busy');
+    app.querySelector(selector)?.removeAttribute('aria-busy');
     hostTransitioning = false;
   }
 }
@@ -367,7 +362,6 @@ async function action(name, el) {
   if(name==='host-timer-reset'&&mode==='host'&&hostTimerId){hostTimer.reset();return;}
   if(name==='host-wheel-phase'&&mode==='host'){setHostWheelPhase(Number(el.dataset.phase));return;}
   if(name==='host-expression'&&mode==='host'){setHostExpression(true);return;}
-  if (name === 'host-controls' && mode === 'host') { app.classList.toggle('ye-host-controls-pinned');revealHostControls();return; }
   if(name==='host-writing-pause'&&isHostWriting()){hostWritingPlayer.snapshot().paused?hostWritingPlayer.resume():hostWritingPlayer.pause();return;}
   if((name==='host-writing-previous'||name==='host-writing-next')&&isHostWriting()){hostWritingPlayer.select(hostWritingPlayer.snapshot().topic+(name==='host-writing-next'?1:-1));return;}
   if (name === 'host-notes' && mode === 'host') {
@@ -481,7 +475,7 @@ app.addEventListener('click', e => {
   if(isHostWriting()&&!playbackToggle&&!['host-writing-pause','close-dialog'].includes(actionEl?.dataset.yeAction))hostWritingPlayer.pause();
   if(actionEl) { e.preventDefault(); void action(actionEl.dataset.yeAction,actionEl).catch(error=>toast(readableError(error),true)); return; }
   const topic=e.target.closest('[data-ye-writing-topic]');if(topic&&isHostWriting()){hostWritingPlayer.select(Number(topic.dataset.yeWritingTopic));return;}
-  const step=e.target.closest('[data-ye-step]'); if(step) { navigate(step.dataset.yeStep); return; }
+  const step=e.target.closest('[data-ye-step]'); if(step) {const id=step.dataset.yeStep;if(mode==='host'&&id!==draft.currentStepId&&isImaginationTransition(id)&&!hostTransitioning){const delta=Math.sign(hostSteps.findIndex(s=>s.id===id)-hostSteps.findIndex(s=>s.id===draft.currentStepId));void moveHostWithFade(delta,id).catch(error=>toast(readableError(error),true));}else navigate(id);return;}
   if(mode==='host')return;
   const season=e.target.closest('[data-ye-season]'); if(season)return changeSub('season',season.dataset.yeSeason);
   const dimension=e.target.closest('[data-ye-dimension]'); if(dimension)return changeSub('dimension',dimension.dataset.yeDimension);

@@ -356,10 +356,6 @@
 #app[data-space="experience"] .ye-screen-menu nav button[aria-current] { background:#e4ebd9; }
 .ye-screen-menu-group { border-top:1px solid #e4e7df; margin-top:10px; padding-top:10px; }
 .ye-screen-menu-group>strong { display:block; font-size:13px; color:#5b7270; font-weight:500; padding:4px 10px; }
-.ye-screen-control-toggle { display:none; }
-:fullscreen .ye-screen-header-actions { opacity:0; pointer-events:none; transition:opacity .15s; }
-:fullscreen #app.ye-host-controls-visible .ye-screen-header-actions,:fullscreen #app.ye-host-controls-pinned .ye-screen-header-actions,:fullscreen .ye-screen-header-actions:focus-within { opacity:1; pointer-events:auto; }
-:fullscreen .ye-screen-control-toggle { display:block; position:fixed; z-index:25; right:4vw; bottom:14px; border:0; background:transparent; min-height:32px; font-size:14px; color:#5b7270; padding:3px 9px; }
 .ye-screen .ye-dialog { font-size:18px; }
 .ye-screen-notes { font-size:18px; line-height:1.7; padding-left:1.2em; }
 /* Keep the established event-poster welcome separate from the seven numbered sections. */
@@ -597,10 +593,6 @@
 .ye-wheel-card-existing { animation:ye-wheel-place .8s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes ye-wheel-place { from { opacity:0; translate:-35px 25px; } to { opacity:1; translate:0 0; } }
 .ye-wheel-global-guidance { max-width:1500px; display:grid; gap:clamp(16px,1.4vw,27px); font-size:clamp(23px,1.7vw,33px); line-height:1.55; }
-.ye-host-timer { display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px; margin-top:6px; color:#718077; font-size:clamp(14px,1.05vw,20px); }
-.ye-host-timer output { font-size:clamp(24px,2vw,38px); font-variant-numeric:tabular-nums; line-height:1.3; color:#536c69; }
-.ye-screen .ye-host-timer button { border:0; min-height:32px; padding:4px 10px; background:transparent; font-size:inherit; }
-.ye-host-timer-status { font-size:.85em; }
 @media(max-height:800px) {
  .ye-screen-page-wheel-define,.ye-screen-page-wheel-placement { gap:12px; }
  .ye-wheel-define-layout,.ye-wheel-placement-layout { grid-template-columns:minmax(230px,.75fr) minmax(0,1.45fr); gap:28px; }
@@ -614,9 +606,49 @@
  .ye-wheel-global-guidance { font-size:21px; line-height:1.45; gap:14px; }
  .ye-screen-page-sharing .ye-screen-actions,.ye-screen-page-sharing .ye-screen-questions { font-size:21px; line-height:1.5; }
  .ye-screen-page-sharing .ye-screen-questions { font-size:clamp(18px,1.65vw,21px); }
- .ye-host-timer { gap:6px 14px; margin-top:0; }
 }
 @media(prefers-reduced-motion:reduce) {
  .ye-wheel-card-existing { animation:none; }
  .ye-wheel-card-waiting { transition:none; }
+}
+
+/* Shared projection rhythm and quiet artwork in the unused margin. */
+.ye-screen-heading { margin-bottom:1.1em; }
+.ye-screen-page-arrival .ye-screen-heading { margin-bottom:clamp(36px,3.2vw,62px); }
+.ye-screen-margin-art { position:fixed; left:12px; bottom:20px; width:clamp(32px,3.5vw,70px); pointer-events:none; color:#9ab5a9; opacity:.48; }
+.ye-screen-margin-art svg { display:block; width:100%; height:auto; }
+/* Floating timer: remaining time and two quiet icon controls only. */
+.ye-host-timer { position:fixed; z-index:20; right:4vw; bottom:20px; display:flex; align-items:center; gap:14px; padding:10px 16px; border-radius:40px; background:#fffdf9f2; box-shadow:0 3px 18px #52695e0b; color:#60766d; line-height:1; }
+.ye-host-timer output { font-size:clamp(24px,1.8vw,34px); font-variant-numeric:tabular-nums; letter-spacing:.04em; min-width:3.4em; }
+.ye-timer-clock { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; }
+#app[data-space="experience"] .ye-host-timer button { display:grid; place-items:center; width:30px; min-height:30px; padding:4px; border:0; background:transparent; border-radius:50%; }
+.ye-host-timer button svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.ye-host-timer button[data-running] svg { fill:currentColor; stroke:none; }
+.ye-host-timer button[data-running="false"] .ye-timer-pause,.ye-host-timer button[data-running="true"] .ye-timer-play { display:none; }
+/* Imagination keeps a stable question heading; only the illustrated body moves. */
+.ye-screen-main:has(.is-imagination) { justify-content:flex-start; padding-top:clamp(26px,3vh,36px); padding-bottom:24px; }
+.ye-screen-page.is-imagination { gap:0; }
+.is-imagination>.ye-screen-heading { min-height:clamp(135px,16vh,175px); margin-bottom:clamp(20px,2.6vh,32px); }
+.is-imagination .ye-screen-form { margin-bottom:14px!important; font-size:clamp(18px,1.25vw,24px); }
+.is-imagination .ye-screen-heading h1 { font-size:clamp(28px,2.2vw,43px); line-height:1.4; letter-spacing:.01em; }
+.is-imagination .ye-screen-illustrated { grid-template-columns:minmax(210px,.65fr) minmax(0,1.35fr); align-items:center; gap:clamp(28px,3vw,56px); }
+.is-imagination .ye-screen-card-diagram { max-height:460px; }
+.is-imagination .ye-screen-image-copy { gap:clamp(20px,1.5vw,29px); }
+.is-imagination .ye-screen-actions,.is-imagination .ye-screen-questions { font-size:clamp(19px,1.5vw,29px); line-height:1.45; }
+.is-imagination .ye-screen-story-roles { max-width:390px; width:100%; }
+.is-imagination .is-story .ye-screen-image-copy { gap:18px; }
+.is-imagination .is-story .ye-screen-actions,.is-imagination .is-story .ye-screen-questions { font-size:clamp(17px,1.25vw,24px); line-height:1.4; }
+.is-imagination .ye-screen-story-context { font-size:clamp(18px,1.3vw,25px); line-height:1.4; }
+.is-imagination .ye-screen-hint { font-size:clamp(17px,1.15vw,22px); margin-top:14px!important; }
+@media(max-height:800px) {
+ .is-imagination>.ye-screen-heading { min-height:124px; margin-bottom:18px; }
+ .is-imagination .ye-screen-illustrated { grid-template-columns:230px minmax(0,1fr); gap:28px; }
+ .is-imagination .ye-screen-card-diagram { max-height:330px; }
+ .is-imagination .ye-screen-image-copy { gap:15px; }
+ .is-imagination .ye-screen-actions,.is-imagination .ye-screen-questions { font-size:19px; line-height:1.4; }
+ .is-imagination .is-story .ye-screen-actions,.is-imagination .is-story .ye-screen-questions { font-size:17px; line-height:1.35; }
+ .is-imagination .is-story .ye-screen-image-copy { gap:12px; }
+ .is-imagination .ye-screen-story-context { font-size:17px; }
+ .is-imagination .ye-screen-hint { font-size:16px; margin-top:10px!important; }
+ .ye-host-timer { bottom:14px; padding:8px 12px; gap:10px; }
 }

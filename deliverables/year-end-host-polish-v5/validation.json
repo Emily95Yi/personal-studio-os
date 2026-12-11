@@ -1,0 +1,4916 @@
+{
+  "date": "2026-12-11",
+  "nodeTests": {
+    "passed": 141,
+    "failed": 0
+  },
+  "projection": {
+    "layouts": [
+      {
+        "id": "welcome",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 185.203125,
+        "bottom": 930.78125,
+        "header": {
+          "x": 107.265625,
+          "y": 209.65625,
+          "h": 371.796875
+        },
+        "body": {
+          "x": 107.265625,
+          "y": 642.890625
+        },
+        "gap": 61.4375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "sense",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 253.625,
+        "bottom": 898.375,
+        "header": {
+          "x": 96,
+          "y": 253.625,
+          "h": 177.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 606.375
+        },
+        "gap": 174.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "draw",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 329.375,
+        "bottom": 822.625,
+        "header": {
+          "x": 96,
+          "y": 329.375,
+          "h": 72.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 458.125
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "meet",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 286.109375,
+        "bottom": 865.875,
+        "header": {
+          "x": 96,
+          "y": 286.109375,
+          "h": 113.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 455.171875
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 217.890625,
+        "bottom": 934.09375,
+        "header": {
+          "x": 96,
+          "y": 217.890625,
+          "h": 47.5
+        },
+        "body": {
+          "x": 96,
+          "y": 328.234375
+        },
+        "gap": 62.84375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-questions",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 191.59375,
+        "bottom": 960.40625,
+        "header": {
+          "x": 96,
+          "y": 191.59375,
+          "h": 47.5
+        },
+        "body": {
+          "x": 96,
+          "y": 358.46875
+        },
+        "gap": 119.375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-echo",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 391.328125,
+        "bottom": 760.671875,
+        "header": {
+          "x": 96,
+          "y": 391.328125,
+          "h": 47.5
+        },
+        "body": {
+          "x": 96,
+          "y": 665.65625
+        },
+        "gap": 226.828125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-define",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 183.265625,
+        "bottom": 968.71875,
+        "header": {
+          "x": 96,
+          "y": 183.265625,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 353.328125
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-classify",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 255.96875,
+        "bottom": 896.03125,
+        "header": {
+          "x": 96,
+          "y": 255.96875,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 426.03125
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-observe",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 311.3125,
+        "bottom": 840.671875,
+        "header": {
+          "x": 96,
+          "y": 311.3125,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 481.375
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-share",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 321.890625,
+        "bottom": 830.109375,
+        "header": {
+          "x": 96,
+          "y": 321.890625,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 491.953125
+        },
+        "gap": 55.953125,
+        "timer": {
+          "x": 1573.609375,
+          "y": 1006,
+          "bottom": 1060,
+          "right": 1843.203125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-resonate",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 349.796875,
+        "bottom": 802.1875,
+        "header": {
+          "x": 96,
+          "y": 349.796875,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 610.859375
+        },
+        "gap": 146.953125,
+        "timer": {
+          "x": 1573.609375,
+          "y": 1006,
+          "bottom": 1060,
+          "right": 1843.203125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-reflect",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 281.5,
+        "bottom": 870.484375,
+        "header": {
+          "x": 96,
+          "y": 281.5,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 451.5625
+        },
+        "gap": 55.953125,
+        "timer": {
+          "x": 1573.609375,
+          "y": 1006,
+          "bottom": 1060,
+          "right": 1843.203125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-echo",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 380.359375,
+        "bottom": 771.640625,
+        "header": {
+          "x": 96,
+          "y": 380.359375,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 641.421875
+        },
+        "gap": 146.953125,
+        "timer": {
+          "x": 1573.609375,
+          "y": 1006,
+          "bottom": 1060,
+          "right": 1843.203125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-first",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 104.390625,
+        "bottom": 765.265625,
+        "header": {
+          "x": 96,
+          "y": 104.390625,
+          "h": 172.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 305.265625
+        },
+        "gap": 28.078125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-new",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 104.390625,
+        "bottom": 833.375,
+        "header": {
+          "x": 96,
+          "y": 104.390625,
+          "h": 172.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 305.265625
+        },
+        "gap": 28.078125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-next",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 104.390625,
+        "bottom": 924.265625,
+        "header": {
+          "x": 96,
+          "y": 104.390625,
+          "h": 172.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 305.265625
+        },
+        "gap": 28.078125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "writing",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 151.828125,
+        "bottom": 1000.171875,
+        "header": {
+          "x": 96,
+          "y": 151.828125,
+          "h": 106.390625
+        },
+        "body": {
+          "x": 96,
+          "y": 392.25
+        },
+        "gap": 134.03125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "future",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 231.34375,
+        "bottom": 920.65625,
+        "header": {
+          "x": 96,
+          "y": 231.34375,
+          "h": 106.390625
+        },
+        "body": {
+          "x": 96,
+          "y": 484.6875
+        },
+        "gap": 146.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "poem",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 358.09375,
+        "bottom": 793.90625,
+        "header": {
+          "x": 96,
+          "y": 358.09375,
+          "h": 106.390625
+        },
+        "body": {
+          "x": 96,
+          "y": 681.328125
+        },
+        "gap": 216.84375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "closing",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 238.421875,
+        "bottom": 913.5625,
+        "header": {
+          "x": 96,
+          "y": 238.421875,
+          "h": 155.703125
+        },
+        "body": {
+          "x": 96,
+          "y": 913.5625
+        },
+        "gap": 519.4375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "journal",
+        "full": false,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 307.375,
+        "bottom": 844.609375,
+        "header": {
+          "x": 96,
+          "y": 307.375,
+          "h": 106.390625
+        },
+        "body": {
+          "x": 96,
+          "y": 469.71875
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "welcome",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 133.515625,
+        "bottom": 630.484375,
+        "header": {
+          "x": 71.671875,
+          "y": 156.40625,
+          "h": 234.046875
+        },
+        "body": {
+          "x": 71.671875,
+          "y": 431.40625
+        },
+        "gap": 40.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "sense",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 172.140625,
+        "bottom": 603.84375,
+        "header": {
+          "x": 64,
+          "y": 172.140625,
+          "h": 119.984375
+        },
+        "body": {
+          "x": 64,
+          "y": 408.765625
+        },
+        "gap": 116.640625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "draw",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 221.046875,
+        "bottom": 554.953125,
+        "header": {
+          "x": 64,
+          "y": 221.046875,
+          "h": 51.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 309.546875
+        },
+        "gap": 37.296875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "meet",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 188.59375,
+        "bottom": 587.40625,
+        "header": {
+          "x": 64,
+          "y": 188.59375,
+          "h": 79.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 303.015625
+        },
+        "gap": 35.21875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 157.109375,
+        "bottom": 618.890625,
+        "header": {
+          "x": 64,
+          "y": 157.109375,
+          "h": 31.984375
+        },
+        "body": {
+          "x": 64,
+          "y": 231.5
+        },
+        "gap": 42.40625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-questions",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 156.96875,
+        "bottom": 619.03125,
+        "header": {
+          "x": 64,
+          "y": 156.96875,
+          "h": 31.984375
+        },
+        "body": {
+          "x": 64,
+          "y": 263.359375
+        },
+        "gap": 74.40625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-echo",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 263.71875,
+        "bottom": 512.28125,
+        "header": {
+          "x": 64,
+          "y": 263.71875,
+          "h": 31.984375
+        },
+        "body": {
+          "x": 64,
+          "y": 446.890625
+        },
+        "gap": 151.1875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-define",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 120.25,
+        "bottom": 655.75,
+        "header": {
+          "x": 64,
+          "y": 120.25,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 235.671875
+        },
+        "gap": 35.21875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-classify",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 155.28125,
+        "bottom": 620.703125,
+        "header": {
+          "x": 64,
+          "y": 155.28125,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 270.703125
+        },
+        "gap": 35.21875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-observe",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 200.875,
+        "bottom": 575.125,
+        "header": {
+          "x": 64,
+          "y": 200.875,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 318.375
+        },
+        "gap": 37.296875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-share",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 213.015625,
+        "bottom": 562.96875,
+        "header": {
+          "x": 64,
+          "y": 213.015625,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 330.515625
+        },
+        "gap": 37.296875,
+        "timer": {
+          "x": 1013.21875,
+          "y": 660,
+          "bottom": 706,
+          "right": 1228.8125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-resonate",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 232.09375,
+        "bottom": 543.890625,
+        "header": {
+          "x": 64,
+          "y": 232.09375,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 410.265625
+        },
+        "gap": 97.96875,
+        "timer": {
+          "x": 1013.21875,
+          "y": 660,
+          "bottom": 706,
+          "right": 1228.8125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-reflect",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 204.609375,
+        "bottom": 571.375,
+        "header": {
+          "x": 64,
+          "y": 204.609375,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 322.109375
+        },
+        "gap": 37.296875,
+        "timer": {
+          "x": 1013.21875,
+          "y": 660,
+          "bottom": 706,
+          "right": 1228.8125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-echo",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 254.46875,
+        "bottom": 521.53125,
+        "header": {
+          "x": 64,
+          "y": 254.46875,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 432.640625
+        },
+        "gap": 97.96875,
+        "timer": {
+          "x": 1013.21875,
+          "y": 660,
+          "bottom": 706,
+          "right": 1228.8125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-first",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 82,
+        "bottom": 536.796875,
+        "header": {
+          "x": 64,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 64,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-new",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 82,
+        "bottom": 583.265625,
+        "header": {
+          "x": 64,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 64,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-next",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 82,
+        "bottom": 621.9375,
+        "header": {
+          "x": 64,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 64,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "writing",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 105.765625,
+        "bottom": 670.234375,
+        "header": {
+          "x": 64,
+          "y": 105.765625,
+          "h": 75
+        },
+        "body": {
+          "x": 64,
+          "y": 263.8125
+        },
+        "gap": 83.046875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "future",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 148.96875,
+        "bottom": 627.03125,
+        "header": {
+          "x": 64,
+          "y": 148.96875,
+          "h": 75
+        },
+        "body": {
+          "x": 64,
+          "y": 321.9375
+        },
+        "gap": 97.96875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "poem",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 240.671875,
+        "bottom": 535.3125,
+        "header": {
+          "x": 64,
+          "y": 240.671875,
+          "h": 75
+        },
+        "body": {
+          "x": 64,
+          "y": 460.234375
+        },
+        "gap": 144.5625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "closing",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 158.875,
+        "bottom": 617.125,
+        "header": {
+          "x": 64,
+          "y": 158.875,
+          "h": 112
+        },
+        "body": {
+          "x": 64,
+          "y": 617.125
+        },
+        "gap": 346.25,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "journal",
+        "full": false,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 201.4375,
+        "bottom": 574.546875,
+        "header": {
+          "x": 64,
+          "y": 201.4375,
+          "h": 75
+        },
+        "body": {
+          "x": 64,
+          "y": 313.734375
+        },
+        "gap": 37.296875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "welcome",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 128.28125,
+        "bottom": 659.71875,
+        "header": {
+          "x": 76.484375,
+          "y": 128.28125,
+          "h": 299.71875
+        },
+        "body": {
+          "x": 76.484375,
+          "y": 471.703125
+        },
+        "gap": 43.703125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "sense",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 181.65625,
+        "bottom": 642.34375,
+        "header": {
+          "x": 68.296875,
+          "y": 181.65625,
+          "h": 128.046875
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 434.1875
+        },
+        "gap": 124.484375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "draw",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 235.015625,
+        "bottom": 588.96875,
+        "header": {
+          "x": 68.296875,
+          "y": 235.015625,
+          "h": 54.09375
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 328.90625
+        },
+        "gap": 39.796875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "meet",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 207.5625,
+        "bottom": 616.4375,
+        "header": {
+          "x": 68.296875,
+          "y": 207.5625,
+          "h": 82.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 327.109375
+        },
+        "gap": 36.78125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 177.265625,
+        "bottom": 646.71875,
+        "header": {
+          "x": 68.296875,
+          "y": 177.265625,
+          "h": 34.140625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 256.671875
+        },
+        "gap": 45.265625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-questions",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 178.640625,
+        "bottom": 645.359375,
+        "header": {
+          "x": 68.296875,
+          "y": 178.640625,
+          "h": 34.140625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 288.75
+        },
+        "gap": 75.96875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-echo",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 280.265625,
+        "bottom": 543.734375,
+        "header": {
+          "x": 68.296875,
+          "y": 280.265625,
+          "h": 34.140625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 475.765625
+        },
+        "gap": 161.359375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-define",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 141.21875,
+        "bottom": 682.78125,
+        "header": {
+          "x": 68.296875,
+          "y": 141.21875,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 261.765625
+        },
+        "gap": 36.78125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-classify",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 176.71875,
+        "bottom": 647.265625,
+        "header": {
+          "x": 68.296875,
+          "y": 176.71875,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 297.265625
+        },
+        "gap": 36.78125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-observe",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 215.515625,
+        "bottom": 608.46875,
+        "header": {
+          "x": 68.296875,
+          "y": 215.515625,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 339.078125
+        },
+        "gap": 39.796875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-share",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 232.734375,
+        "bottom": 591.265625,
+        "header": {
+          "x": 68.296875,
+          "y": 232.734375,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 356.296875
+        },
+        "gap": 39.796875,
+        "timer": {
+          "x": 1093.78125,
+          "y": 708,
+          "bottom": 754,
+          "right": 1311.375
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-resonate",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 247.875,
+        "bottom": 576.109375,
+        "header": {
+          "x": 68.296875,
+          "y": 247.875,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 436.171875
+        },
+        "gap": 104.53125,
+        "timer": {
+          "x": 1093.78125,
+          "y": 708,
+          "bottom": 754,
+          "right": 1311.375
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-reflect",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 225.109375,
+        "bottom": 598.875,
+        "header": {
+          "x": 68.296875,
+          "y": 225.109375,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 348.671875
+        },
+        "gap": 39.796875,
+        "timer": {
+          "x": 1093.78125,
+          "y": 708,
+          "bottom": 754,
+          "right": 1311.375
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-echo",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 271.34375,
+        "bottom": 552.65625,
+        "header": {
+          "x": 68.296875,
+          "y": 271.34375,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 459.640625
+        },
+        "gap": 104.53125,
+        "timer": {
+          "x": 1093.78125,
+          "y": 708,
+          "bottom": 754,
+          "right": 1311.375
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-first",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 82,
+        "bottom": 536.796875,
+        "header": {
+          "x": 68.296875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-new",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 82,
+        "bottom": 584.203125,
+        "header": {
+          "x": 68.296875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-next",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 82,
+        "bottom": 621.9375,
+        "header": {
+          "x": 68.296875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "writing",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 117.515625,
+        "bottom": 706.484375,
+        "header": {
+          "x": 68.296875,
+          "y": 117.515625,
+          "h": 78
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 282.53125
+        },
+        "gap": 87.015625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "future",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 161.84375,
+        "bottom": 662.15625,
+        "header": {
+          "x": 68.296875,
+          "y": 161.84375,
+          "h": 78
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 344.375
+        },
+        "gap": 104.53125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "poem",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 255.828125,
+        "bottom": 568.171875,
+        "header": {
+          "x": 68.296875,
+          "y": 255.828125,
+          "h": 78
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 488.078125
+        },
+        "gap": 154.25,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "closing",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 169.40625,
+        "bottom": 654.578125,
+        "header": {
+          "x": 68.296875,
+          "y": 169.40625,
+          "h": 115.671875
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 654.578125
+        },
+        "gap": 369.5,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "journal",
+        "full": false,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 216.484375,
+        "bottom": 607.515625,
+        "header": {
+          "x": 68.296875,
+          "y": 216.484375,
+          "h": 78
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 334.28125
+        },
+        "gap": 39.796875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "welcome",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 168.890625,
+        "bottom": 619.09375,
+        "header": {
+          "x": 58.515625,
+          "y": 168.890625,
+          "h": 212.203125
+        },
+        "body": {
+          "x": 58.515625,
+          "y": 417.09375
+        },
+        "gap": 36,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "sense",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 213.875,
+        "bottom": 610.109375,
+        "header": {
+          "x": 51.1875,
+          "y": 213.875,
+          "h": 100.359375
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 423.03125
+        },
+        "gap": 108.796875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "draw",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 237.828125,
+        "bottom": 586.171875,
+        "header": {
+          "x": 51.1875,
+          "y": 237.828125,
+          "h": 45.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 319.328125
+        },
+        "gap": 36,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "meet",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 200.953125,
+        "bottom": 623.046875,
+        "header": {
+          "x": 51.1875,
+          "y": 200.953125,
+          "h": 73.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 308.453125
+        },
+        "gap": 34,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 184.828125,
+        "bottom": 639.15625,
+        "header": {
+          "x": 51.1875,
+          "y": 184.828125,
+          "h": 31.25
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 253.4375
+        },
+        "gap": 37.359375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-questions",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 103.40625,
+        "bottom": 720.59375,
+        "header": {
+          "x": 51.1875,
+          "y": 103.40625,
+          "h": 31.25
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 207.84375
+        },
+        "gap": 73.1875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-echo",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 303.390625,
+        "bottom": 520.59375,
+        "header": {
+          "x": 51.1875,
+          "y": 303.390625,
+          "h": 31.25
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 462.875
+        },
+        "gap": 128.234375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-define",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 150.421875,
+        "bottom": 673.5625,
+        "header": {
+          "x": 51.1875,
+          "y": 150.421875,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 258.921875
+        },
+        "gap": 34,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-classify",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 205.421875,
+        "bottom": 618.5625,
+        "header": {
+          "x": 51.1875,
+          "y": 205.421875,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 313.921875
+        },
+        "gap": 34,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-observe",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 233.25,
+        "bottom": 590.75,
+        "header": {
+          "x": 51.1875,
+          "y": 233.25,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 343.75
+        },
+        "gap": 36,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-share",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 240.5625,
+        "bottom": 583.4375,
+        "header": {
+          "x": 51.1875,
+          "y": 240.5625,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 351.0625
+        },
+        "gap": 36,
+        "timer": {
+          "x": 767.453125,
+          "y": 708,
+          "bottom": 754,
+          "right": 983.046875
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-resonate",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 264.453125,
+        "bottom": 559.546875,
+        "header": {
+          "x": 51.1875,
+          "y": 264.453125,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 430.546875
+        },
+        "gap": 91.59375,
+        "timer": {
+          "x": 767.453125,
+          "y": 708,
+          "bottom": 754,
+          "right": 983.046875
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-reflect",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 232.15625,
+        "bottom": 591.84375,
+        "header": {
+          "x": 51.1875,
+          "y": 232.15625,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 342.65625
+        },
+        "gap": 36,
+        "timer": {
+          "x": 767.453125,
+          "y": 708,
+          "bottom": 754,
+          "right": 983.046875
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-echo",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 285.953125,
+        "bottom": 538.046875,
+        "header": {
+          "x": 51.1875,
+          "y": 285.953125,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 452.046875
+        },
+        "gap": 91.59375,
+        "timer": {
+          "x": 767.453125,
+          "y": 708,
+          "bottom": 754,
+          "right": 983.046875
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-first",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 82,
+        "bottom": 536.796875,
+        "header": {
+          "x": 51.1875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-new",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 82,
+        "bottom": 583.1875,
+        "header": {
+          "x": 51.1875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-next",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 82,
+        "bottom": 645.734375,
+        "header": {
+          "x": 51.1875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "writing",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 124.4375,
+        "bottom": 699.546875,
+        "header": {
+          "x": 51.1875,
+          "y": 124.4375,
+          "h": 69.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 273.328125
+        },
+        "gap": 79.59375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "future",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 168.65625,
+        "bottom": 655.34375,
+        "header": {
+          "x": 51.1875,
+          "y": 168.65625,
+          "h": 69.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 329.546875
+        },
+        "gap": 91.59375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "poem",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 276.25,
+        "bottom": 547.734375,
+        "header": {
+          "x": 51.1875,
+          "y": 276.25,
+          "h": 69.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 478.734375
+        },
+        "gap": 133.1875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "closing",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 213.140625,
+        "bottom": 610.84375,
+        "header": {
+          "x": 51.1875,
+          "y": 213.140625,
+          "h": 106.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 610.84375
+        },
+        "gap": 291.40625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "journal",
+        "full": false,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 235.40625,
+        "bottom": 588.59375,
+        "header": {
+          "x": 51.1875,
+          "y": 235.40625,
+          "h": 69.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 340.703125
+        },
+        "gap": 36,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "welcome",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 185.203125,
+        "bottom": 930.78125,
+        "header": {
+          "x": 107.265625,
+          "y": 209.65625,
+          "h": 371.796875
+        },
+        "body": {
+          "x": 107.265625,
+          "y": 642.890625
+        },
+        "gap": 61.4375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "sense",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 253.625,
+        "bottom": 898.375,
+        "header": {
+          "x": 96,
+          "y": 253.625,
+          "h": 177.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 606.375
+        },
+        "gap": 174.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "draw",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 329.375,
+        "bottom": 822.625,
+        "header": {
+          "x": 96,
+          "y": 329.375,
+          "h": 72.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 458.125
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "meet",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 286.109375,
+        "bottom": 865.875,
+        "header": {
+          "x": 96,
+          "y": 286.109375,
+          "h": 113.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 455.171875
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 217.890625,
+        "bottom": 934.09375,
+        "header": {
+          "x": 96,
+          "y": 217.890625,
+          "h": 47.5
+        },
+        "body": {
+          "x": 96,
+          "y": 328.234375
+        },
+        "gap": 62.84375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-questions",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 191.59375,
+        "bottom": 960.40625,
+        "header": {
+          "x": 96,
+          "y": 191.59375,
+          "h": 47.5
+        },
+        "body": {
+          "x": 96,
+          "y": 358.46875
+        },
+        "gap": 119.375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-echo",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 391.328125,
+        "bottom": 760.671875,
+        "header": {
+          "x": 96,
+          "y": 391.328125,
+          "h": 47.5
+        },
+        "body": {
+          "x": 96,
+          "y": 665.65625
+        },
+        "gap": 226.828125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-define",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 183.265625,
+        "bottom": 968.71875,
+        "header": {
+          "x": 96,
+          "y": 183.265625,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 353.328125
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-classify",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 255.96875,
+        "bottom": 896.03125,
+        "header": {
+          "x": 96,
+          "y": 255.96875,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 426.03125
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-observe",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 311.3125,
+        "bottom": 840.671875,
+        "header": {
+          "x": 96,
+          "y": 311.3125,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 481.375
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-share",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 321.890625,
+        "bottom": 830.109375,
+        "header": {
+          "x": 96,
+          "y": 321.890625,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 491.953125
+        },
+        "gap": 55.953125,
+        "timer": {
+          "x": 1573.609375,
+          "y": 1006,
+          "bottom": 1060,
+          "right": 1843.203125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-resonate",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 349.796875,
+        "bottom": 802.1875,
+        "header": {
+          "x": 96,
+          "y": 349.796875,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 610.859375
+        },
+        "gap": 146.953125,
+        "timer": {
+          "x": 1573.609375,
+          "y": 1006,
+          "bottom": 1060,
+          "right": 1843.203125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-reflect",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 281.5,
+        "bottom": 870.484375,
+        "header": {
+          "x": 96,
+          "y": 281.5,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 451.5625
+        },
+        "gap": 55.953125,
+        "timer": {
+          "x": 1573.609375,
+          "y": 1006,
+          "bottom": 1060,
+          "right": 1843.203125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-echo",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 380.359375,
+        "bottom": 771.640625,
+        "header": {
+          "x": 96,
+          "y": 380.359375,
+          "h": 114.109375
+        },
+        "body": {
+          "x": 96,
+          "y": 641.421875
+        },
+        "gap": 146.953125,
+        "timer": {
+          "x": 1573.609375,
+          "y": 1006,
+          "bottom": 1060,
+          "right": 1843.203125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-first",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 104.390625,
+        "bottom": 765.265625,
+        "header": {
+          "x": 96,
+          "y": 104.390625,
+          "h": 172.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 305.265625
+        },
+        "gap": 28.078125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-new",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 104.390625,
+        "bottom": 833.375,
+        "header": {
+          "x": 96,
+          "y": 104.390625,
+          "h": 172.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 305.265625
+        },
+        "gap": 28.078125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-next",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 104.390625,
+        "bottom": 924.265625,
+        "header": {
+          "x": 96,
+          "y": 104.390625,
+          "h": 172.796875
+        },
+        "body": {
+          "x": 96,
+          "y": 305.265625
+        },
+        "gap": 28.078125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "writing",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 151.828125,
+        "bottom": 1000.171875,
+        "header": {
+          "x": 96,
+          "y": 151.828125,
+          "h": 106.390625
+        },
+        "body": {
+          "x": 96,
+          "y": 392.25
+        },
+        "gap": 134.03125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "future",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 214.46875,
+        "bottom": 937.53125,
+        "header": {
+          "x": 96,
+          "y": 214.46875,
+          "h": 106.390625
+        },
+        "body": {
+          "x": 96,
+          "y": 467.8125
+        },
+        "gap": 146.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "poem",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 358.09375,
+        "bottom": 793.90625,
+        "header": {
+          "x": 96,
+          "y": 358.09375,
+          "h": 106.390625
+        },
+        "body": {
+          "x": 96,
+          "y": 681.328125
+        },
+        "gap": 216.84375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "closing",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 238.421875,
+        "bottom": 913.5625,
+        "header": {
+          "x": 96,
+          "y": 238.421875,
+          "h": 155.703125
+        },
+        "body": {
+          "x": 96,
+          "y": 913.5625
+        },
+        "gap": 519.4375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "journal",
+        "full": true,
+        "fits": true,
+        "width": 1920,
+        "height": 1080,
+        "sw": 1920,
+        "sh": 1080,
+        "top": 307.375,
+        "bottom": 844.609375,
+        "header": {
+          "x": 96,
+          "y": 307.375,
+          "h": 106.390625
+        },
+        "body": {
+          "x": 96,
+          "y": 469.71875
+        },
+        "gap": 55.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "welcome",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 133.515625,
+        "bottom": 630.484375,
+        "header": {
+          "x": 71.671875,
+          "y": 156.40625,
+          "h": 234.046875
+        },
+        "body": {
+          "x": 71.671875,
+          "y": 431.40625
+        },
+        "gap": 40.953125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "sense",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 172.140625,
+        "bottom": 603.84375,
+        "header": {
+          "x": 64,
+          "y": 172.140625,
+          "h": 119.984375
+        },
+        "body": {
+          "x": 64,
+          "y": 408.765625
+        },
+        "gap": 116.640625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "draw",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 221.046875,
+        "bottom": 554.953125,
+        "header": {
+          "x": 64,
+          "y": 221.046875,
+          "h": 51.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 309.546875
+        },
+        "gap": 37.296875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "meet",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 188.59375,
+        "bottom": 587.40625,
+        "header": {
+          "x": 64,
+          "y": 188.59375,
+          "h": 79.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 303.015625
+        },
+        "gap": 35.21875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 157.109375,
+        "bottom": 618.890625,
+        "header": {
+          "x": 64,
+          "y": 157.109375,
+          "h": 31.984375
+        },
+        "body": {
+          "x": 64,
+          "y": 231.5
+        },
+        "gap": 42.40625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-questions",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 156.96875,
+        "bottom": 619.03125,
+        "header": {
+          "x": 64,
+          "y": 156.96875,
+          "h": 31.984375
+        },
+        "body": {
+          "x": 64,
+          "y": 263.359375
+        },
+        "gap": 74.40625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-echo",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 263.71875,
+        "bottom": 512.28125,
+        "header": {
+          "x": 64,
+          "y": 263.71875,
+          "h": 31.984375
+        },
+        "body": {
+          "x": 64,
+          "y": 446.890625
+        },
+        "gap": 151.1875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-define",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 120.25,
+        "bottom": 655.75,
+        "header": {
+          "x": 64,
+          "y": 120.25,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 235.671875
+        },
+        "gap": 35.21875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-classify",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 155.28125,
+        "bottom": 620.703125,
+        "header": {
+          "x": 64,
+          "y": 155.28125,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 270.703125
+        },
+        "gap": 35.21875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-observe",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 200.875,
+        "bottom": 575.125,
+        "header": {
+          "x": 64,
+          "y": 200.875,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 318.375
+        },
+        "gap": 37.296875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-share",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 213.015625,
+        "bottom": 562.96875,
+        "header": {
+          "x": 64,
+          "y": 213.015625,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 330.515625
+        },
+        "gap": 37.296875,
+        "timer": {
+          "x": 1013.21875,
+          "y": 660,
+          "bottom": 706,
+          "right": 1228.8125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-resonate",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 232.09375,
+        "bottom": 543.890625,
+        "header": {
+          "x": 64,
+          "y": 232.09375,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 410.265625
+        },
+        "gap": 97.96875,
+        "timer": {
+          "x": 1013.21875,
+          "y": 660,
+          "bottom": 706,
+          "right": 1228.8125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-reflect",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 204.609375,
+        "bottom": 571.375,
+        "header": {
+          "x": 64,
+          "y": 204.609375,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 322.109375
+        },
+        "gap": 37.296875,
+        "timer": {
+          "x": 1013.21875,
+          "y": 660,
+          "bottom": 706,
+          "right": 1228.8125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-echo",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 254.46875,
+        "bottom": 521.53125,
+        "header": {
+          "x": 64,
+          "y": 254.46875,
+          "h": 80.203125
+        },
+        "body": {
+          "x": 64,
+          "y": 432.640625
+        },
+        "gap": 97.96875,
+        "timer": {
+          "x": 1013.21875,
+          "y": 660,
+          "bottom": 706,
+          "right": 1228.8125
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-first",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 82,
+        "bottom": 536.796875,
+        "header": {
+          "x": 64,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 64,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-new",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 82,
+        "bottom": 583.265625,
+        "header": {
+          "x": 64,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 64,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-next",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 82,
+        "bottom": 621.9375,
+        "header": {
+          "x": 64,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 64,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "writing",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 105.765625,
+        "bottom": 670.234375,
+        "header": {
+          "x": 64,
+          "y": 105.765625,
+          "h": 75
+        },
+        "body": {
+          "x": 64,
+          "y": 263.8125
+        },
+        "gap": 83.046875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "future",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 142.640625,
+        "bottom": 633.34375,
+        "header": {
+          "x": 64,
+          "y": 142.640625,
+          "h": 75
+        },
+        "body": {
+          "x": 64,
+          "y": 315.609375
+        },
+        "gap": 97.96875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "poem",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 240.671875,
+        "bottom": 535.3125,
+        "header": {
+          "x": 64,
+          "y": 240.671875,
+          "h": 75
+        },
+        "body": {
+          "x": 64,
+          "y": 460.234375
+        },
+        "gap": 144.5625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "closing",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 158.875,
+        "bottom": 617.125,
+        "header": {
+          "x": 64,
+          "y": 158.875,
+          "h": 112
+        },
+        "body": {
+          "x": 64,
+          "y": 617.125
+        },
+        "gap": 346.25,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "journal",
+        "full": true,
+        "fits": true,
+        "width": 1280,
+        "height": 720,
+        "sw": 1280,
+        "sh": 720,
+        "top": 201.4375,
+        "bottom": 574.546875,
+        "header": {
+          "x": 64,
+          "y": 201.4375,
+          "h": 75
+        },
+        "body": {
+          "x": 64,
+          "y": 313.734375
+        },
+        "gap": 37.296875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "welcome",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 128.28125,
+        "bottom": 659.71875,
+        "header": {
+          "x": 76.484375,
+          "y": 128.28125,
+          "h": 299.71875
+        },
+        "body": {
+          "x": 76.484375,
+          "y": 471.703125
+        },
+        "gap": 43.703125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "sense",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 181.65625,
+        "bottom": 642.34375,
+        "header": {
+          "x": 68.296875,
+          "y": 181.65625,
+          "h": 128.046875
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 434.1875
+        },
+        "gap": 124.484375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "draw",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 235.015625,
+        "bottom": 588.96875,
+        "header": {
+          "x": 68.296875,
+          "y": 235.015625,
+          "h": 54.09375
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 328.90625
+        },
+        "gap": 39.796875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "meet",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 207.5625,
+        "bottom": 616.4375,
+        "header": {
+          "x": 68.296875,
+          "y": 207.5625,
+          "h": 82.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 327.109375
+        },
+        "gap": 36.78125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 177.265625,
+        "bottom": 646.71875,
+        "header": {
+          "x": 68.296875,
+          "y": 177.265625,
+          "h": 34.140625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 256.671875
+        },
+        "gap": 45.265625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-questions",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 178.640625,
+        "bottom": 645.359375,
+        "header": {
+          "x": 68.296875,
+          "y": 178.640625,
+          "h": 34.140625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 288.75
+        },
+        "gap": 75.96875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-echo",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 280.265625,
+        "bottom": 543.734375,
+        "header": {
+          "x": 68.296875,
+          "y": 280.265625,
+          "h": 34.140625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 475.765625
+        },
+        "gap": 161.359375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-define",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 141.21875,
+        "bottom": 682.78125,
+        "header": {
+          "x": 68.296875,
+          "y": 141.21875,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 261.765625
+        },
+        "gap": 36.78125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-classify",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 176.71875,
+        "bottom": 647.265625,
+        "header": {
+          "x": 68.296875,
+          "y": 176.71875,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 297.265625
+        },
+        "gap": 36.78125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-observe",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 215.515625,
+        "bottom": 608.46875,
+        "header": {
+          "x": 68.296875,
+          "y": 215.515625,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 339.078125
+        },
+        "gap": 39.796875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-share",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 232.734375,
+        "bottom": 591.265625,
+        "header": {
+          "x": 68.296875,
+          "y": 232.734375,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 356.296875
+        },
+        "gap": 39.796875,
+        "timer": {
+          "x": 1093.78125,
+          "y": 708,
+          "bottom": 754,
+          "right": 1311.375
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-resonate",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 247.875,
+        "bottom": 576.109375,
+        "header": {
+          "x": 68.296875,
+          "y": 247.875,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 436.171875
+        },
+        "gap": 104.53125,
+        "timer": {
+          "x": 1093.78125,
+          "y": 708,
+          "bottom": 754,
+          "right": 1311.375
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-reflect",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 225.109375,
+        "bottom": 598.875,
+        "header": {
+          "x": 68.296875,
+          "y": 225.109375,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 348.671875
+        },
+        "gap": 39.796875,
+        "timer": {
+          "x": 1093.78125,
+          "y": 708,
+          "bottom": 754,
+          "right": 1311.375
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-echo",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 271.34375,
+        "bottom": 552.65625,
+        "header": {
+          "x": 68.296875,
+          "y": 271.34375,
+          "h": 83.765625
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 459.640625
+        },
+        "gap": 104.53125,
+        "timer": {
+          "x": 1093.78125,
+          "y": 708,
+          "bottom": 754,
+          "right": 1311.375
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-first",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 82,
+        "bottom": 536.796875,
+        "header": {
+          "x": 68.296875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-new",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 82,
+        "bottom": 584.203125,
+        "header": {
+          "x": 68.296875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-next",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 82,
+        "bottom": 621.9375,
+        "header": {
+          "x": 68.296875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "writing",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 117.515625,
+        "bottom": 706.484375,
+        "header": {
+          "x": 68.296875,
+          "y": 117.515625,
+          "h": 78
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 282.53125
+        },
+        "gap": 87.015625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "future",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 153.453125,
+        "bottom": 670.53125,
+        "header": {
+          "x": 68.296875,
+          "y": 153.453125,
+          "h": 78
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 335.984375
+        },
+        "gap": 104.53125,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "poem",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 255.828125,
+        "bottom": 568.171875,
+        "header": {
+          "x": 68.296875,
+          "y": 255.828125,
+          "h": 78
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 488.078125
+        },
+        "gap": 154.25,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "closing",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 169.40625,
+        "bottom": 654.578125,
+        "header": {
+          "x": 68.296875,
+          "y": 169.40625,
+          "h": 115.671875
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 654.578125
+        },
+        "gap": 369.5,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "journal",
+        "full": true,
+        "fits": true,
+        "width": 1366,
+        "height": 768,
+        "sw": 1366,
+        "sh": 768,
+        "top": 216.484375,
+        "bottom": 607.515625,
+        "header": {
+          "x": 68.296875,
+          "y": 216.484375,
+          "h": 78
+        },
+        "body": {
+          "x": 68.296875,
+          "y": 334.28125
+        },
+        "gap": 39.796875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "welcome",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 168.890625,
+        "bottom": 619.09375,
+        "header": {
+          "x": 58.515625,
+          "y": 168.890625,
+          "h": 212.203125
+        },
+        "body": {
+          "x": 58.515625,
+          "y": 417.09375
+        },
+        "gap": 36,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "sense",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 213.875,
+        "bottom": 610.109375,
+        "header": {
+          "x": 51.1875,
+          "y": 213.875,
+          "h": 100.359375
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 423.03125
+        },
+        "gap": 108.796875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "draw",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 237.828125,
+        "bottom": 586.171875,
+        "header": {
+          "x": 51.1875,
+          "y": 237.828125,
+          "h": 45.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 319.328125
+        },
+        "gap": 36,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "meet",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 200.953125,
+        "bottom": 623.046875,
+        "header": {
+          "x": 51.1875,
+          "y": 200.953125,
+          "h": 73.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 308.453125
+        },
+        "gap": 34,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 184.828125,
+        "bottom": 639.15625,
+        "header": {
+          "x": 51.1875,
+          "y": 184.828125,
+          "h": 31.25
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 253.4375
+        },
+        "gap": 37.359375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-questions",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 103.40625,
+        "bottom": 720.59375,
+        "header": {
+          "x": 51.1875,
+          "y": 103.40625,
+          "h": 31.25
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 207.84375
+        },
+        "gap": 73.1875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "seasons-echo",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 303.390625,
+        "bottom": 520.59375,
+        "header": {
+          "x": 51.1875,
+          "y": 303.390625,
+          "h": 31.25
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 462.875
+        },
+        "gap": 128.234375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-define",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 150.421875,
+        "bottom": 673.5625,
+        "header": {
+          "x": 51.1875,
+          "y": 150.421875,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 258.921875
+        },
+        "gap": 34,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-classify",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 205.421875,
+        "bottom": 618.5625,
+        "header": {
+          "x": 51.1875,
+          "y": 205.421875,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 313.921875
+        },
+        "gap": 34,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-observe",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 233.25,
+        "bottom": 590.75,
+        "header": {
+          "x": 51.1875,
+          "y": 233.25,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 343.75
+        },
+        "gap": 36,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-share",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 240.5625,
+        "bottom": 583.4375,
+        "header": {
+          "x": 51.1875,
+          "y": 240.5625,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 351.0625
+        },
+        "gap": 36,
+        "timer": {
+          "x": 767.453125,
+          "y": 708,
+          "bottom": 754,
+          "right": 983.046875
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-resonate",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 264.453125,
+        "bottom": 559.546875,
+        "header": {
+          "x": 51.1875,
+          "y": 264.453125,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 430.546875
+        },
+        "gap": 91.59375,
+        "timer": {
+          "x": 767.453125,
+          "y": 708,
+          "bottom": 754,
+          "right": 983.046875
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-reflect",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 232.15625,
+        "bottom": 591.84375,
+        "header": {
+          "x": 51.1875,
+          "y": 232.15625,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 342.65625
+        },
+        "gap": 36,
+        "timer": {
+          "x": 767.453125,
+          "y": 708,
+          "bottom": 754,
+          "right": 983.046875
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "wheel-echo",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 285.953125,
+        "bottom": 538.046875,
+        "header": {
+          "x": 51.1875,
+          "y": 285.953125,
+          "h": 74.5
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 452.046875
+        },
+        "gap": 91.59375,
+        "timer": {
+          "x": 767.453125,
+          "y": 708,
+          "bottom": 754,
+          "right": 983.046875
+        },
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-first",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 82,
+        "bottom": 536.796875,
+        "header": {
+          "x": 51.1875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-new",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 82,
+        "bottom": 583.1875,
+        "header": {
+          "x": 51.1875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "imagine-next",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 82,
+        "bottom": 645.734375,
+        "header": {
+          "x": 51.1875,
+          "y": 82,
+          "h": 124
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 224
+        },
+        "gap": 18,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "writing",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 124.4375,
+        "bottom": 699.546875,
+        "header": {
+          "x": 51.1875,
+          "y": 124.4375,
+          "h": 69.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 273.328125
+        },
+        "gap": 79.59375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "future",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 165.015625,
+        "bottom": 658.96875,
+        "header": {
+          "x": 51.1875,
+          "y": 165.015625,
+          "h": 69.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 325.90625
+        },
+        "gap": 91.59375,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "poem",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 276.25,
+        "bottom": 547.734375,
+        "header": {
+          "x": 51.1875,
+          "y": 276.25,
+          "h": 69.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 478.734375
+        },
+        "gap": 133.1875,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "closing",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 213.140625,
+        "bottom": 610.84375,
+        "header": {
+          "x": 51.1875,
+          "y": 213.140625,
+          "h": 106.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 610.84375
+        },
+        "gap": 291.40625,
+        "timer": null,
+        "outside": [],
+        "art": true
+      },
+      {
+        "id": "journal",
+        "full": true,
+        "fits": true,
+        "width": 1024,
+        "height": 768,
+        "sw": 1024,
+        "sh": 768,
+        "top": 235.40625,
+        "bottom": 588.59375,
+        "header": {
+          "x": 51.1875,
+          "y": 235.40625,
+          "h": 69.296875
+        },
+        "body": {
+          "x": 51.1875,
+          "y": 340.703125
+        },
+        "gap": 36,
+        "timer": null,
+        "outside": [],
+        "art": true
+      }
+    ],
+    "checks": [
+      "Control toggle is removed",
+      "Timer shows only digits and icon buttons",
+      "Timer sits in the bottom right",
+      "Play icon starts countdown",
+      "Pause icon retains remaining time",
+      "Reset icon restores duration",
+      "First card page uses the new selection invitation",
+      "Old imagination title and stage labels are absent",
+      "Question is the main title",
+      "Heading and main remain still during transition",
+      "Only imagination body animates",
+      "Heading position remains stable between card pages",
+      "Third card page keeps illustration left and guidance right",
+      "Reduced motion skips body animation",
+      "No runtime errors"
+    ],
+    "errors": []
+  },
+  "floatingTimer": {
+    "layouts": [
+      {
+        "id": "wheel-share",
+        "width": 1920,
+        "height": 1080,
+        "full": false,
+        "fits": true,
+        "sw": 1920,
+        "sh": 1080,
+        "pageBottom": 830.109375,
+        "timerBottom": 1060,
+        "timerRight": 1843.203125,
+        "timerTop": 1006,
+        "bodyBottom": 830.109375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-resonate",
+        "width": 1920,
+        "height": 1080,
+        "full": false,
+        "fits": true,
+        "sw": 1920,
+        "sh": 1080,
+        "pageBottom": 802.1875,
+        "timerBottom": 1060,
+        "timerRight": 1843.203125,
+        "timerTop": 1006,
+        "bodyBottom": 802.1875,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-reflect",
+        "width": 1920,
+        "height": 1080,
+        "full": false,
+        "fits": true,
+        "sw": 1920,
+        "sh": 1080,
+        "pageBottom": 870.484375,
+        "timerBottom": 1060,
+        "timerRight": 1843.203125,
+        "timerTop": 1006,
+        "bodyBottom": 870.484375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-echo",
+        "width": 1920,
+        "height": 1080,
+        "full": false,
+        "fits": true,
+        "sw": 1920,
+        "sh": 1080,
+        "pageBottom": 771.640625,
+        "timerBottom": 1060,
+        "timerRight": 1843.203125,
+        "timerTop": 1006,
+        "bodyBottom": 771.640625,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-share",
+        "width": 1280,
+        "height": 720,
+        "full": false,
+        "fits": true,
+        "sw": 1280,
+        "sh": 720,
+        "pageBottom": 562.96875,
+        "timerBottom": 706,
+        "timerRight": 1228.8125,
+        "timerTop": 660,
+        "bodyBottom": 562.96875,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-resonate",
+        "width": 1280,
+        "height": 720,
+        "full": false,
+        "fits": true,
+        "sw": 1280,
+        "sh": 720,
+        "pageBottom": 543.890625,
+        "timerBottom": 706,
+        "timerRight": 1228.8125,
+        "timerTop": 660,
+        "bodyBottom": 543.890625,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-reflect",
+        "width": 1280,
+        "height": 720,
+        "full": false,
+        "fits": true,
+        "sw": 1280,
+        "sh": 720,
+        "pageBottom": 571.375,
+        "timerBottom": 706,
+        "timerRight": 1228.8125,
+        "timerTop": 660,
+        "bodyBottom": 571.375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-echo",
+        "width": 1280,
+        "height": 720,
+        "full": false,
+        "fits": true,
+        "sw": 1280,
+        "sh": 720,
+        "pageBottom": 521.53125,
+        "timerBottom": 706,
+        "timerRight": 1228.8125,
+        "timerTop": 660,
+        "bodyBottom": 521.53125,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-share",
+        "width": 1366,
+        "height": 768,
+        "full": false,
+        "fits": true,
+        "sw": 1366,
+        "sh": 768,
+        "pageBottom": 591.265625,
+        "timerBottom": 754,
+        "timerRight": 1311.375,
+        "timerTop": 708,
+        "bodyBottom": 591.265625,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-resonate",
+        "width": 1366,
+        "height": 768,
+        "full": false,
+        "fits": true,
+        "sw": 1366,
+        "sh": 768,
+        "pageBottom": 576.109375,
+        "timerBottom": 754,
+        "timerRight": 1311.375,
+        "timerTop": 708,
+        "bodyBottom": 576.109375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-reflect",
+        "width": 1366,
+        "height": 768,
+        "full": false,
+        "fits": true,
+        "sw": 1366,
+        "sh": 768,
+        "pageBottom": 598.875,
+        "timerBottom": 754,
+        "timerRight": 1311.375,
+        "timerTop": 708,
+        "bodyBottom": 598.875,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-echo",
+        "width": 1366,
+        "height": 768,
+        "full": false,
+        "fits": true,
+        "sw": 1366,
+        "sh": 768,
+        "pageBottom": 552.65625,
+        "timerBottom": 754,
+        "timerRight": 1311.375,
+        "timerTop": 708,
+        "bodyBottom": 552.65625,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-share",
+        "width": 1024,
+        "height": 768,
+        "full": false,
+        "fits": true,
+        "sw": 1024,
+        "sh": 768,
+        "pageBottom": 583.4375,
+        "timerBottom": 754,
+        "timerRight": 983.046875,
+        "timerTop": 708,
+        "bodyBottom": 583.4375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-resonate",
+        "width": 1024,
+        "height": 768,
+        "full": false,
+        "fits": true,
+        "sw": 1024,
+        "sh": 768,
+        "pageBottom": 559.546875,
+        "timerBottom": 754,
+        "timerRight": 983.046875,
+        "timerTop": 708,
+        "bodyBottom": 559.546875,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-reflect",
+        "width": 1024,
+        "height": 768,
+        "full": false,
+        "fits": true,
+        "sw": 1024,
+        "sh": 768,
+        "pageBottom": 591.84375,
+        "timerBottom": 754,
+        "timerRight": 983.046875,
+        "timerTop": 708,
+        "bodyBottom": 591.84375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-echo",
+        "width": 1024,
+        "height": 768,
+        "full": false,
+        "fits": true,
+        "sw": 1024,
+        "sh": 768,
+        "pageBottom": 538.046875,
+        "timerBottom": 754,
+        "timerRight": 983.046875,
+        "timerTop": 708,
+        "bodyBottom": 538.046875,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-share",
+        "width": 1920,
+        "height": 1080,
+        "full": true,
+        "fits": true,
+        "sw": 1920,
+        "sh": 1080,
+        "pageBottom": 830.109375,
+        "timerBottom": 1060,
+        "timerRight": 1843.203125,
+        "timerTop": 1006,
+        "bodyBottom": 830.109375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-resonate",
+        "width": 1920,
+        "height": 1080,
+        "full": true,
+        "fits": true,
+        "sw": 1920,
+        "sh": 1080,
+        "pageBottom": 802.1875,
+        "timerBottom": 1060,
+        "timerRight": 1843.203125,
+        "timerTop": 1006,
+        "bodyBottom": 802.1875,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-reflect",
+        "width": 1920,
+        "height": 1080,
+        "full": true,
+        "fits": true,
+        "sw": 1920,
+        "sh": 1080,
+        "pageBottom": 870.484375,
+        "timerBottom": 1060,
+        "timerRight": 1843.203125,
+        "timerTop": 1006,
+        "bodyBottom": 870.484375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-echo",
+        "width": 1920,
+        "height": 1080,
+        "full": true,
+        "fits": true,
+        "sw": 1920,
+        "sh": 1080,
+        "pageBottom": 771.640625,
+        "timerBottom": 1060,
+        "timerRight": 1843.203125,
+        "timerTop": 1006,
+        "bodyBottom": 771.640625,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-share",
+        "width": 1280,
+        "height": 720,
+        "full": true,
+        "fits": true,
+        "sw": 1280,
+        "sh": 720,
+        "pageBottom": 562.96875,
+        "timerBottom": 706,
+        "timerRight": 1228.8125,
+        "timerTop": 660,
+        "bodyBottom": 562.96875,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-resonate",
+        "width": 1280,
+        "height": 720,
+        "full": true,
+        "fits": true,
+        "sw": 1280,
+        "sh": 720,
+        "pageBottom": 543.890625,
+        "timerBottom": 706,
+        "timerRight": 1228.8125,
+        "timerTop": 660,
+        "bodyBottom": 543.890625,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-reflect",
+        "width": 1280,
+        "height": 720,
+        "full": true,
+        "fits": true,
+        "sw": 1280,
+        "sh": 720,
+        "pageBottom": 571.375,
+        "timerBottom": 706,
+        "timerRight": 1228.8125,
+        "timerTop": 660,
+        "bodyBottom": 571.375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-echo",
+        "width": 1280,
+        "height": 720,
+        "full": true,
+        "fits": true,
+        "sw": 1280,
+        "sh": 720,
+        "pageBottom": 521.53125,
+        "timerBottom": 706,
+        "timerRight": 1228.8125,
+        "timerTop": 660,
+        "bodyBottom": 521.53125,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-share",
+        "width": 1366,
+        "height": 768,
+        "full": true,
+        "fits": true,
+        "sw": 1366,
+        "sh": 768,
+        "pageBottom": 591.265625,
+        "timerBottom": 754,
+        "timerRight": 1311.375,
+        "timerTop": 708,
+        "bodyBottom": 591.265625,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-resonate",
+        "width": 1366,
+        "height": 768,
+        "full": true,
+        "fits": true,
+        "sw": 1366,
+        "sh": 768,
+        "pageBottom": 576.109375,
+        "timerBottom": 754,
+        "timerRight": 1311.375,
+        "timerTop": 708,
+        "bodyBottom": 576.109375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-reflect",
+        "width": 1366,
+        "height": 768,
+        "full": true,
+        "fits": true,
+        "sw": 1366,
+        "sh": 768,
+        "pageBottom": 598.875,
+        "timerBottom": 754,
+        "timerRight": 1311.375,
+        "timerTop": 708,
+        "bodyBottom": 598.875,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-echo",
+        "width": 1366,
+        "height": 768,
+        "full": true,
+        "fits": true,
+        "sw": 1366,
+        "sh": 768,
+        "pageBottom": 552.65625,
+        "timerBottom": 754,
+        "timerRight": 1311.375,
+        "timerTop": 708,
+        "bodyBottom": 552.65625,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-share",
+        "width": 1024,
+        "height": 768,
+        "full": true,
+        "fits": true,
+        "sw": 1024,
+        "sh": 768,
+        "pageBottom": 583.4375,
+        "timerBottom": 754,
+        "timerRight": 983.046875,
+        "timerTop": 708,
+        "bodyBottom": 583.4375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-resonate",
+        "width": 1024,
+        "height": 768,
+        "full": true,
+        "fits": true,
+        "sw": 1024,
+        "sh": 768,
+        "pageBottom": 559.546875,
+        "timerBottom": 754,
+        "timerRight": 983.046875,
+        "timerTop": 708,
+        "bodyBottom": 559.546875,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-reflect",
+        "width": 1024,
+        "height": 768,
+        "full": true,
+        "fits": true,
+        "sw": 1024,
+        "sh": 768,
+        "pageBottom": 591.84375,
+        "timerBottom": 754,
+        "timerRight": 983.046875,
+        "timerTop": 708,
+        "bodyBottom": 591.84375,
+        "outsideMain": true
+      },
+      {
+        "id": "wheel-echo",
+        "width": 1024,
+        "height": 768,
+        "full": true,
+        "fits": true,
+        "sw": 1024,
+        "sh": 768,
+        "pageBottom": 538.046875,
+        "timerBottom": 754,
+        "timerRight": 983.046875,
+        "timerTop": 708,
+        "bodyBottom": 538.046875,
+        "outsideMain": true
+      }
+    ],
+    "checks": [
+      "Timer stays fixed while page content transitions",
+      "Icon timer restores paused after reload",
+      "No runtime errors"
+    ],
+    "errors": []
+  },
+  "isolation": {
+    "checks": [
+      "Participant Memo saves and restores after Host-only changes",
+      "Host timer and draggable keywords stay out of participant UI",
+      "Public experience still renders independent records",
+      "Public changes do not overwrite participant Memo",
+      "Host notes contain the 70-minute schedule",
+      "Fullscreen closes private host notes",
+      "Reduced-motion setting keeps phase switching without animation",
+      "No runtime errors in Host, participant or public smoke checks"
+    ],
+    "errors": []
+  }
+}
