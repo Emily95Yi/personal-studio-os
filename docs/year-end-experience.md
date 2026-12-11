@@ -161,4 +161,4 @@ Use case: text-localization / precise-object-edit. Edit target: this supplied ev
 
 02包含三页：`seasons`逐行显示行动指示与浮动关键词；`seasons-questions`在上方保留完整的小字指示，下方列出九组关键词与提问；`seasons-echo`保留同一标题，邀请参加者补充听见故事后唤醒的记忆。由主持人滚轮／方向键手动推进。沿用原`seasons`入口与本机位置键，增加两页而不重置其他偏好。回顾选择3～4张图卡，生命之轮归类指示同步这一数量。
 
-感知及天气／时间绘画文案已更新，自我介绍栏宽度改为昵称较窄、期待较宽。参加者记录、公开端和PDF机制不变。138项测试、48个宽屏普通／全屏布局检查通过，见`deliverables/year-end-host-v3/recall-flow-validation.json`。
+感知及天气／时间绘画文案已更新，绘画页移除重复小标题和选色指示。自我介绍重新平衡三栏，扩大昵称栏，期待说明按指定位置分为两行。年度回想首屏按八行段落显示，关键词与正文的距离增加；提问页上方完整指示压缩为四行，下方九组关键词与提问旁加入十二个延伸记忆线索，表格横线相应缩短。参加者记录、公开端和PDF机制不变。138项测试、48个宽屏普通／全屏布局检查通过，另检查说明两行、小字四行及关键词无重叠，见`deliverables/year-end-host-v3/recall-spacing-validation.json`。

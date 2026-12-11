@@ -555,3 +555,23 @@
 @media(prefers-reduced-motion:reduce) { .ye-year-keyword { animation:none; } }
 .ye-screen-introductions>section:last-child p { font-size:clamp(17px,1.35vw,26px); }
 .ye-year-keywords { width:100%; max-width:1000px; margin-inline:auto; }
+/* Restore a readable introduction balance and quieter recall paragraphs. */
+.ye-screen-introductions { grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr) minmax(0,1.4fr); }
+.ye-screen-introductions>section:first-child p { font-size:clamp(18px,1.35vw,26px); }
+.ye-screen-introductions>section:last-child p { font-size:clamp(19px,1.5vw,29px); }
+.ye-year-instructions p:nth-child(3),.ye-year-instructions p:nth-child(5) { margin-top:.4em!important; }
+.ye-screen-page-year-instructions .ye-year-keywords { margin-top:clamp(24px,2vw,38px); }
+.ye-year-question-layout { display:grid; grid-template-columns:minmax(0,3.1fr) minmax(160px,.8fr); gap:clamp(24px,2.8vw,54px); align-items:center; }
+.ye-year-extensions { display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:clamp(12px,1.2vw,23px) 16px; padding:10px 0; }
+.ye-year-extensions span { font-size:clamp(15px,1.1vw,21px); line-height:1.5; color:#819084; padding:4px 8px; border-radius:12px; background:var(--ye-paper); }
+.ye-year-extensions span:nth-child(2n) { translate:0 3px; }
+.ye-year-extensions span:nth-child(3n) { translate:0 -3px; }
+.ye-year-compact-instructions { font-size:clamp(13px,.92vw,18px); line-height:1.45; }
+.ye-year-compact-instructions p { font:inherit; }
+@media(max-height:800px) {
+ .ye-year-question-layout { grid-template-columns:minmax(0,4fr) minmax(145px,1fr); gap:22px; }
+ .ye-screen-page-year-questions .ye-screen-year-row { font-size:17px; line-height:1.3; padding:3px 0; gap:10px; }
+ .ye-year-compact-instructions { font-size:13px; line-height:1.4; }
+ .ye-year-extensions { gap:12px 10px; }
+ .ye-year-extensions span { font-size:14px; }
+}

@@ -39,8 +39,14 @@ const warmupScript = [
   "只是将此刻的感受，留在纸上。"
 ];
 const annualInstructions=[
-  '翻看相册、日历、收藏夹，','或是这一年发布过的某一条动态……','也可以借助屏幕上的关键词与提问，','唤醒属于这一年的记忆','带着这些记忆碎片，','选择3～4张与之有所呼应的图卡，','不必与事件或问题一一对应','又或者，让图卡带给你的感受，','唤起那些原本没有想起的点点滴滴','记下此刻浮现的片段、关键词或感受',
+  '翻看相册、日历、收藏夹，或是这一年发布过的某一条动态……',
+  '也可以借助屏幕上的关键词与提问，唤醒属于这一年的记忆',
+  '带着这些记忆碎片，','选择3～4张与之有所呼应的图卡',
+  '不必与事件或问题一一对应','让图卡带给你的感受，',
+  '唤起那些原本没有想起的点点滴滴','观察你选择的图卡，写下你的想法与感受',
 ];
+const annualCompact=[annualInstructions.slice(0,2).join(' '),annualInstructions.slice(2,5).join(' '),annualInstructions.slice(5,7).join(' '),annualInstructions[7]];
+const annualExtensions=['一个瞬间','一个地方','一次相遇','熟悉的日常','意外的消息','关系的变化','第一次尝试','悄悄的坚持','为自己鼓掌','犹豫与决定','想再体验一次','还在继续的事'];
 const annualPerspectives=[
  ['印象','如果向一个很久没见的朋友讲述这一年，你最想从哪件事说起？'],['日常','有没有一个看似普通，却值得被收藏的瞬间？'],['意外','有没有什么是年初的你完全没有预料到的？'],['变化','有没有做过一件不太像从前自己的事？'],['尝试','有没有什么曾经只是想想，今年真的去体验了？'],['隐藏成就','有没有一件别人可能没有注意到，但你想给自己鼓掌的小事？'],['选择','有没有哪个决定，是你现在依然庆幸自己做了的？'],['留恋','如果可以回到今年的某一天，什么都不改变，只是再体验一次，你会选择哪一天？'],['未完成','有没有一件还没有完成，却依然停留在你心里的事？'],
 ];
@@ -55,18 +61,18 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
     page('sense','01',{kind:'warmup-sense',title:'在年末与自己相遇',subtitle:'',menuLabel:'在年末与自己相遇',prompt:'给自己一点时间，感受此刻',lines:[
       '调整一个舒适的姿势','将注意力带回此刻','感受自己的呼吸与身体','以及此刻所在的空间',
     ],script:warmupScript,notes:['以自然、缓慢的语速朗读，根据现场状态留出停顿。感官觉察约2–3分钟，不要求进入平静、放松或积极状态。','01-A与01-B是一段连续引导，中间不进行集体分享。引导参加者睁开眼睛时，手动切换至“表达”。','不调整或统一参加者的呼吸频率。天气与时间线条各留约1分钟，全部由主持人手动掌握。']}),
-    page('draw','01',{kind:'warmup-expression',menuLabel:'天气与时间的线条',weather:{title:'此刻的天气',prompt:'如果此刻的内在状态是一种天气，会是什么？',action:'在纸上画下代表你此刻心情或状态的“天气”'},time:{title:'时间的线条',prompt:'当「一年即将结束」这个念头出现时，你有怎样的感受？',action:'选择你想使用的颜色，\n用一条线来表达你的2026年'},hint:'不必画得好看，也不必为它赋予特别的意义。',script:warmupScript.slice(warmupScript.indexOf('当你准备好了，可以慢慢睁开眼睛。')),notes:['承接上一页继续引导，不在天气与时间之间进行集体分享。使用现场纸笔，无需手机绘画。','天气与时间的两组问题和指示同时显示。按现场节奏引导，不自动推进。','天气符号约1分钟、时间线条约1分钟，按现场节奏停顿，不强制倒计时。','不提供天气与情绪的固定对应关系，不解释线条形状，不提供具体绘画范例。']}),
+    page('draw','01',{kind:'warmup-expression',menuLabel:'天气与时间的线条',weather:{title:'此刻的天气',prompt:'如果此刻的内在状态是一种天气，会是什么？',action:'在纸上画下代表你此刻心情或状态的“天气”'},time:{title:'时间的线条',prompt:'当「一年即将结束」这个念头出现时，你有怎样的感受？',action:'用一条线来表达你的2026年'},hint:'不必画得好看，也不必为它赋予特别的意义。',script:warmupScript.slice(warmupScript.indexOf('当你准备好了，可以慢慢睁开眼睛。')),notes:['承接上一页继续引导，不在天气与时间之间进行集体分享。使用现场纸笔，无需手机绘画。','天气与时间的两组问题和指示同时显示。按现场节奏引导，不自动推进。','天气符号约1分钟、时间线条约1分钟，按现场节奏停顿，不强制倒计时。','不提供天气与情绪的固定对应关系，不解释线条形状，不提供具体绘画范例。']}),
     page('meet','01',{kind:'warmup-meet',stage:'相遇 · 认识此刻的彼此',lead:'请借助刚才的涂鸦，简单介绍一下自己。',directions:[
       {keyword:'昵称',question:'怎样称呼你？',description:'你的昵称，或希望大家怎样称呼你。'},
       {keyword:'天气与线条',question:'此刻的你是什么样的？',description:'分享刚才画下的天气符号与线条，以及它们带给你的感受。'},
-      {keyword:'期待',question:'你带着怎样的期待来到这里？',description:'今天，有什么是你想体验、感受或留给自己的？'},
+      {keyword:'期待',question:'你带着怎样的期待来到这里？',description:'在今天有什么\n是你想体验、感受或留给自己的？'},
     ],shareTime:'每人约2分钟以内。',hint:'不必解释涂鸦的全部意义，分享此刻愿意表达的内容即可。',listening:['一次只听一个人。','不打断、不解读、不评价、不提供建议。'],transition:[
       '刚才，我们通过天气与线条，留意了此刻的自己。',
       '而此刻的我们，也是在过去无数个日常的积累中，慢慢来到这里的。',
       '接下来，让我们沿着时间的方向，回望这一年，看看有哪些生活片段还留在我们的记忆中。',
     ],notes:['所有人完成两项涂鸦后，再统一进行自我介绍与分享。三个方向始终同时显示。','每人约2分钟以内，按实际参加人数灵活安排。没有逐人计时器，由主持人掌握时间，不自动切换到下一位。','倾听时不打断、不解读、不评价、不提供建议。所有人完成后，口头过渡并手动切换至02四季回顾。']}),
     page('seasons','02',{kind:'year-instructions',title:'回望这一年：打捞一年的记忆',menuLabel:'唤醒记忆',actions:annualInstructions,perspectives:annualPerspectives,notes:['先一起阅读指示，关键词用于唤醒记忆，不要求逐一回答。','主持人手动向下滑动进入关键词与提问页。']}),
-    page('seasons-questions','02',{kind:'year-questions',title:'回望这一年：打捞一年的记忆',menuLabel:'关键词与提问',prompt:'回想2026年，有哪些生活片段、经历或感受，此刻浮现在你的脑海中？',actions:annualInstructions,perspectives:annualPerspectives,notes:['上方保留小字指示，九个视角自由选择，不与图卡一一对应。']}),
+    page('seasons-questions','02',{kind:'year-questions',title:'回望这一年：打捞一年的记忆',menuLabel:'关键词与提问',compact:annualCompact,extensions:annualExtensions,prompt:'回想2026年，有哪些生活片段、经历或感受，此刻浮现在你的脑海中？',actions:annualInstructions,perspectives:annualPerspectives,notes:['上方保留小字指示，九个视角自由选择，不与图卡一一对应。']}),
     page('seasons-echo','02',{kind:'year-echo',title:'回望这一年：打捞一年的记忆',menuLabel:'听见故事后的补充',prompt:'刚才听见的故事，有没有唤醒一些属于自己的记忆？',hint:'如果有，也将它们补充到自己的记录中吧'}),
     page('wheel-define','03',{kind:'wheel',stage:'定义 · 属于你的生命之轮',wheelVariant:'define',prompt:'如果由你来划分自己的生活，你想从哪些维度回看这一年？',actions:[
       '观察眼前的生命之轮。','为六个区域设定你想探索的生活维度。','将维度名称写在对应的区域中。',
