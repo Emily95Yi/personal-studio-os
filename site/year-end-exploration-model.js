@@ -22,9 +22,9 @@ const definitions = [
   { stages: [5], entering: 600, holding: 900, docking: 900 },
   { stages: [6, 7], entering: 600, holding: 1100, docking: 1000 },
 ];
-// Give each caption time to settle, then allow four characters per second.
+// Give each caption time to settle, then pace the animation by the length of the text.
 function readingTime(stage) {
-  return Math.max(7000, 1500 + Array.from(stage.title + stage.description).length * 250);
+  return Math.max(5200, 1000 + Array.from(stage.title + stage.description).length * 190);
 }
 let cursor = 0;
 export const explorationGroups = definitions.map((group, index) => {
