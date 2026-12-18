@@ -57,9 +57,8 @@ export function paintExplorationArt(art,frame,{still=false}={}){
     }
     if(art.index===2){
       if(spec.role==='heart'){pose(layer,{scale:mix(.45,1,ease(second)),opacity:ease((second-.25)/.6)});continue;}
-      const appear=ease((first-spec.sequence*.075)/.58),gather=ease(second);
-      const breathe=1+Math.sin(Math.PI*clamp((second-.68)/.32))*.018;
-      pose(layer,{x:spec.start[0]*(1-gather),y:spec.start[1]*(1-gather),rotation:mix(spec.start[2],r,gather),scale:(.74+.26*appear)*breathe,opacity:appear*entry});
+      const open=ease((first+second-spec.sequence*.28)/.50);
+      pose(layer,{x,y,rotation:r,scale:Math.max(.001,open),opacity:open*entry});
     }
     if(art.index===1){
       const seq=spec.sequence;
@@ -85,8 +84,10 @@ export function paintExplorationArt(art,frame,{still=false}={}){
     }
     if(art.index===4){
       const growth=second;
+      const dock=ease(frame.docking??0);
+      const sproutOffset=95*(dock-1);
       if(spec.role.startsWith('dandelion-')){
-        pose(layer,{opacity:entry*(1-ease((first-.72)/.28))});continue;
+        pose(layer,{opacity:Math.max(entry*(1-ease((first-.72)/.28)),ease((dock-.82)/.18))});continue;
       }
       if(spec.role==='seed'){
         const fly=ease((first-.08-spec.delay)/.42);
@@ -96,7 +97,7 @@ export function paintExplorationArt(art,frame,{still=false}={}){
         let opacity=ease(fly/.18);
         if(landingSeed){
           const fall=ease(growth/.43);
-          xx=cubic(x,115,64,95,fall);yy=cubic(y,-28,60,107,fall);
+          xx=cubic(x,80,18,0,fall);yy=cubic(y,-28,60,107,fall);
           opacity*=1-ease((growth-.45)/.09);
         }else{
           opacity*=1-ease((fly-.7)/.3);
@@ -106,10 +107,10 @@ export function paintExplorationArt(art,frame,{still=false}={}){
       if(spec.role==='stem'){
         const p=ease((growth-.50)/.32);
         attr(layer.clip,'height',layer.size.height*p);attr(layer.clip,'y',layer.size.y+layer.size.height*(1-p));
-        pose(layer,{opacity:p>0?1:0});continue;
+        pose(layer,{x:x+sproutOffset,opacity:p>0?1:0});continue;
       }
       const leafDelays=[.57,.74,.66,.81],p=ease((growth-leafDelays[spec.sequence])/.18);
-      pose(layer,{rotation:r+(1-p)*(spec.sequence%2?22:-23)+Math.sin(t*1.05+spec.sequence)*.6*p*drifting,scale:Math.max(.001,p),opacity:p});
+      pose(layer,{x:x+sproutOffset,rotation:r+(1-p)*(spec.sequence%2?22:-23)+Math.sin(t*1.05+spec.sequence)*.6*p*drifting,scale:Math.max(.001,p),opacity:p});
     }
   }
 }

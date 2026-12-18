@@ -7,7 +7,12 @@
 .echo-scene { position:relative; }
 .echo-stage { height:clamp(220px,32svh,300px); position:relative; display:grid; place-items:center; }
 .echo-drawings { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; stroke:none; z-index:1; }
-.echo-controls { position:relative; z-index:2; display:flex; align-items:center; justify-content:flex-end; min-height:44px; padding:0 4%; gap:12px; }
+.echo-caption { min-height:88px; text-align:center; }
+.echo-path.is-complete:not(.is-reduced) .echo-caption[hidden] { display:block!important; visibility:hidden; }
+.echo-caption h3 { font-size:clamp(21px,2vw,28px); font-weight:450; margin:0 0 8px!important; }
+.echo-caption h3 span:first-child { font-size:.55em; color:var(--echo-muted); margin-right:.5em; }
+.echo-caption p { font-size:clamp(16px,1.45vw,20px); margin:0!important; color:var(--echo-muted); }
+.echo-controls { position:fixed; right:max(16px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom)); z-index:3; display:flex; align-items:center; justify-content:flex-end; min-height:44px; padding:0; gap:12px; }
 .echo-controls>div { display:flex; gap:12px; }
 .echo-status { font-size:12px; letter-spacing:.04em; color:var(--echo-muted); font-variant-numeric:tabular-nums; }
 #app[data-space="experience"] .echo-controls button { display:inline-flex; align-items:center; justify-content:center; gap:6px; font:inherit; font-size:14px; padding:0 5px; min-height:44px; min-width:52px; color:var(--echo-muted); background:transparent; border:0; border-radius:3px; box-shadow:none; }
@@ -26,7 +31,7 @@
 .echo-complete>p { font-size:17px; line-height:1.9; margin:0!important; letter-spacing:.03em; }
 .echo-complete>small { display:block; margin-top:12px; font-size:13px; }
 .echo-accessible-stages { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-.echo-path.is-reduced .echo-stage,.echo-path.is-reduced .echo-controls { display:none; }
+.echo-path.is-reduced .echo-caption,.echo-path.is-reduced .echo-stage,.echo-path.is-reduced .echo-controls { display:none; }
 .echo-path.is-reduced .echo-rhythm { margin-top:30px; }
 .echo-accessible-stages h3 { font-size:18px; font-weight:450; margin:0 0 7px!important; }
 .echo-accessible-stages h3 span { color:var(--echo-muted); font-size:12px; margin-right:10px; }

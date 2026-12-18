@@ -9,6 +9,9 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
   const drawing=root.querySelector('[data-echo-drawings]');
   const figures=[...drawing.querySelectorAll('[data-echo-figure]')].map((node,i)=>bindExplorationArt(node,i));
   const buttons=[...root.querySelectorAll('[data-echo-dock]')];
+  const caption=root.querySelector('.echo-caption'),captionNumber=caption.querySelector('[data-echo-number]');
+  const captionName=caption.querySelector('[data-echo-name]'),captionDescription=caption.querySelector('[data-echo-description]');
+  let previousStage=-1;
   const reviewNode=drawing.querySelector('[data-echo-review]');
   const status=root.querySelector('[data-echo-status]'),toggle=root.querySelector('[data-echo-action="toggle"]'),toggleIcon=root.querySelector('[data-echo-toggle-icon]');
   const reveal=root.querySelector('[data-echo-curve-reveal]'),completion=root.querySelector('[data-echo-complete]');
@@ -43,13 +46,22 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
       buttons[i].disabled=frame.state!=='settled'||reduceMotion||!loaded;
       buttons[i].setAttribute('aria-pressed',String(playback.review===i));
     });
+    let shownStage=current.stage;
     if(playback.review!==null){
       const group=groups[playback.review],frame=explorationFrame(group.start+playback.reviewElapsed,group);
       frame.docking=0;if(['docking','settled'].includes(frame.state))frame.state='holding';
       if(!reviewArt||reviewArt.index!==playback.review){reviewNode.innerHTML=explorationArt(playback.review,'echo-review');reviewArt=bindExplorationArt(reviewNode,playback.review);}
       place(reviewArt,frame,{review:true});
+      shownStage=frame.stage;
       if(!current.complete)set(figures[current.group.index].root,'opacity',0);
     }else set(reviewNode,'opacity',0);
+    caption.hidden=current.complete&&playback.review===null;
+    if(previousStage!==shownStage){
+      previousStage=shownStage;
+      captionNumber.textContent=String(shownStage+1).padStart(2,'0');
+      captionName.textContent=stages[shownStage].title;
+      captionDescription.textContent=stages[shownStage].description;
+    }
     root.classList.toggle('is-complete',current.complete);
     completion.hidden=!current.complete||playback.review!==null||reduceMotion;
     root.dataset.group=String(current.group.index+1);root.dataset.stage=String(current.stage+1);root.dataset.state=current.complete?'settled':current.state;

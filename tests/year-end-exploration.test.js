@@ -63,7 +63,8 @@ test('animation and design review are independent pages in the intended presenta
   const view=explorationView();
   assert.equal((view.match(/data-echo-figure=/g)||[]).length,5);
   assert.equal((view.match(/data-echo-dock=/g)||[]).length,5);
-  assert.doesNotMatch(view,/data-echo-label|echo-heading|echo-caption|data-echo-toggle-label|五组插画 · 八个阶段/);
+  assert.doesNotMatch(view,/data-echo-label|echo-heading|点选下方插画|data-echo-toggle-label|五组插画 · 八个阶段/);
+  assert.match(view,/data-echo-name/);
   assert.ok(view.indexOf('data-echo-rhythm')<view.indexOf('data-echo-docks'));
   for(const stage of stages)assert.ok(view.includes(stage.description));
   assert.doesNotMatch(view,/<canvas|经验的重构|意义的探索|觉察的内化/);
@@ -99,16 +100,20 @@ test('every primary illustration layer is an alpha watercolor image with a recor
 test('the flower stays rooted and only the sprout remains after the seed lands',()=>{
   const attributes=()=>({setAttribute(key,value){this[key]=value;}});
   const layers=explorationIllustrations[4].layers.map(spec=>({spec,node:attributes(),clip:attributes(),size:{height:100,y:0}}));
-  const paint=(first,second)=>paintExplorationArt({index:4,layers},{actions:[first,second],elapsed:1000,entering:1},{still:true});
+  const paint=(first,second,docking=0)=>paintExplorationArt({index:4,layers},{actions:[first,second],elapsed:1000,entering:1,docking},{still:true});
   const layer=id=>layers.find(item=>item.spec.id===id).node;
   paint(0,0);
   const start=layer('dandelion-body').transform;
   paint(.6,0);
   assert.equal(layer('dandelion-body').transform,start);
   paint(1,.43);
-  assert.match(layer('seed-3').transform,/translate\(95 107\)/);
+  assert.match(layer('seed-3').transform,/translate\(0 107\)/);
   assert.equal(layer('seed-3').opacity,'1');
   assert.equal(layer('sprout-stem').opacity,'0');
   paint(1,1);
   for(const {spec,node} of layers)assert.equal(node.opacity,['stem','leaf'].includes(spec.role)?'1':'0');
+  paint(1,1,1);
+  assert.equal(layer('dandelion-body').opacity,'1');
+  assert.equal(layer('dandelion-head').opacity,'1');
+  assert.equal(layer('sprout-stem').opacity,'1');
 });
