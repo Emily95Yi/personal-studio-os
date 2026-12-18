@@ -1,4 +1,4 @@
-import { hostWheelDefaults, hostWheelKeywords, hostWheelSchedule } from '../site/year-end-host-config.js';
+import { hostWheelDefaults, hostWheelKeywords } from '../site/year-end-host-config.js';
 import { restoreHostState, hostNotes, hostMoveTarget } from '../site/year-end-host.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,27 +38,24 @@ test('public sensing is introduction only; workshop pages never expose digital c
 });
 test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   const d={...newDraft('host'),...restoreHostState()};
-  assert.equal(hostSteps.length,24);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
+  assert.equal(hostSteps.length,20);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
   assert.deepEqual([...new Set(hostSteps.map(s=>s.group).filter(Boolean))],['01','02','03','04','05','06','07']);
-  assert.equal(hostSteps.filter(s=>s.group==='01').length,4);assert.equal(hostSteps.filter(s=>s.group==='03').length,7);assert.equal(hostSteps.filter(s=>s.group==='04').length,3);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
+  assert.equal(hostSteps.filter(s=>s.group==='01').length,4);assert.equal(hostSteps.filter(s=>s.group==='03').length,4);assert.equal(hostSteps.filter(s=>s.group==='04').length,4);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
     assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal|host-controls)"|ye-screen-control-toggle|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);assert.match(html,/ye-screen-margin-art/);
     assert.match(html,/七个体验环节/);
   }
-  d.currentStepId='welcome';for(const text of ['昵称','诗歌卡','喜欢的便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
+  d.currentStepId='welcome';for(const text of ['昵称','喜欢的便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
   assert.deepEqual(availableSteps('participant').map(s=>s.id),['01','02','03','04','05','06','collection']);
 });
 test('Host wheel starts with editable defaults and preserves the seven-stage flow',()=>{
   const d={...newDraft('host'),...restoreHostState(),currentStepId:'wheel-define'};
   let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.deepEqual(d.hostDimensionNames,hostWheelDefaults);for(const word of hostWheelKeywords)assert.ok(html.includes(word));
   d.hostDimensionNames[0]='自己的<维度>';assert.match(stepView(d,'host',{}),/自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
-  d.currentStepId='wheel-classify';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,4);assert.equal((html.match(/data-zone="0"/g)||[]).length,2);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/每个维度都放上至少一张卡/);assert.match(plain(html),/同一个维度可以放入多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
+  d.currentStepId='wheel-classify';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,6);assert.equal((html.match(/data-zone="0"/g)||[]).length,3);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/全部9张图卡/);assert.match(plain(html),/一个维度可以放多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
   d.currentStepId='wheel-observe';html=stepView(d,'host',{});assert.doesNotMatch(html,/<svg|<img/);assert.equal((html.match(/<li/g)||[]).length,5);
-  d.currentStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/每人4分钟/);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
-  d.currentStepId='wheel-resonate';assert.match(plain(stepView(d,'host',{})),/其他人的分享中/);
-  d.currentStepId='wheel-reflect';for(const q of hostSteps.find(s=>s.id===d.currentStepId).actions)assert.ok(plain(stepView(d,'host',{})).includes(q));
-  d.currentStepId='wheel-echo';assert.match(plain(stepView(d,'host',{})),/刚才写下的话/);
-  assert.equal(hostWheelSchedule.reduce((n,[,minutes])=>n+minutes,0),70);
+  d.currentStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/一两个此刻想分享的发现/);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
+  assert.deepEqual(hostSteps.filter(s=>s.group==='04').map(s=>s.id),['wheel-define','wheel-classify','wheel-observe','wheel-share']);
 });
 test('Host wheel migrations retain custom names and intentional blanks; placement reverses within one page',()=>{
  assert.deepEqual(restoreHostState({hostLayoutVersion:8,hostDimensionNames:Array(6).fill('')}).hostDimensionNames,hostWheelDefaults);
@@ -67,10 +64,10 @@ test('Host wheel migrations retain custom names and intentional blanks; placemen
  assert.deepEqual(hostMoveTarget({currentStepId:'wheel-classify',hostWheelPhase:0},1),{id:'wheel-classify',wheelPhase:1});assert.deepEqual(hostMoveTarget({currentStepId:'wheel-classify',hostWheelPhase:1},-1),{id:'wheel-classify',wheelPhase:0});assert.deepEqual(hostMoveTarget({currentStepId:'wheel-observe'},-1),{id:'wheel-classify',wheelPhase:1});assert.deepEqual(hostMoveTarget({currentStepId:'wheel-classify',hostWheelPhase:1},1),{id:'wheel-observe',reveal:false});
 });
 test('Host migration preserves old positions, custom dimensions and the selected writing topic',()=>{
-  const mappings={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-define','04':'imagine-first','04-new':'imagine-new','05':'writing','06':'future','07':'poem'};
+  const mappings={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-define','04':'imagine-first','04-new':'imagine-new','05':'writing','06':'future','07':'blessing'};
   for(const [old,id] of Object.entries(mappings))assert.equal(restoreHostState({hostLayoutVersion:4,currentStepId:old}).currentStepId,id);
   assert.equal(restoreHostState({currentStepId:'02'}).currentStepId,'seasons');
-  for(const [old,id] of Object.entries({'wheel-open':'wheel-define','wheel-review':'wheel-reflect','wheel-focus':'wheel-resonate','imagine-compose':'imagine-next','writing-all':'writing'}))assert.equal(restoreHostState({hostLayoutVersion:5,currentStepId:old}).currentStepId,id);
+  for(const [old,id] of Object.entries({'wheel-open':'wheel-define','wheel-review':'wheel-observe','wheel-focus':'imagine-share','imagine-compose':'imagine-new','writing-all':'writing'}))assert.equal(restoreHostState({hostLayoutVersion:5,currentStepId:old}).currentStepId,id);
   const saved=restoreHostState({hostLayoutVersion:5,currentStepId:'writing-2',hostDimensionNames:['自己的维度']});
   assert.equal(saved.currentStepId,'writing');assert.equal(saved.hostWritingTopic,2);assert.equal(saved.hostDimensionNames[0],'自己的维度');assert.equal(restoreHostState({hostLayoutVersion:6,currentStepId:'missing'}).currentStepId,'welcome');
   assert.deepEqual(restoreHostState({hostLayoutVersion:6,currentStepId:'writing',hostWritingTopic:4,hostWritingSettings:{enabled:false,durationSeconds:40}}).hostWritingSettings,{enabled:false,durationSeconds:40});
@@ -82,16 +79,15 @@ test('Host writing has five stable tabs, all seventeen questions and only a loca
   assert.match(html,/从那里开始写吧/);assert.match(plain(html),/以下五个方向可供自由选择，不必逐一作答/);assert.doesNotMatch(html,/writing-start|writing-all|共同起点|可以继续正在进行的书写/);
   assert.ok(writingGroups[3].optional[0].includes('图像重组'));
 });
-test('Host imagination shows two story cards and distinct situation/quality roles with open outcomes',()=>{
-  const d={...newDraft('host'),...restoreHostState()};
-  for(const [i,id] of ['imagine-first','imagine-new','imagine-next'].entries()){
-    d.currentStepId=id;const step=hostSteps.find(s=>s.id===id),html=stepView(d,'host',{});
-    assert.match(html,new RegExp('data-ye-card-count="'+[1,2,4][i]+'"'));assert.doesNotMatch(html,/year-end-card-|year-end-thumb-|第三张卡|重构场景|图像重组/);
-    assert.doesNotMatch(plain(html),/进入想象：故事还有另一种可能|第[一二三]幕/);assert.ok(html.includes('<h1>'+step.prompt+'</h1>'));assert.match(html,/图卡联想 · 随机性与想象力/);
-    for(const q of step.optional)assert.ok(plain(html).includes(q));
+test('Host imagination combines one chosen card with two revealed cards before sharing and resting',()=>{
+  const steps=hostSteps.filter(s=>s.group==='03');
+  assert.deepEqual(steps.map(s=>s.id),['imagine-first','imagine-new','imagine-share','break']);
+  for(const step of steps.slice(0,2)){
+    const html=stepView({...restoreHostState(),currentStepId:step.id},'host',{});
+    assert.ok(html.includes('<h1>'+step.stage+'</h1>'));
+    assert.match(html,new RegExp('data-ye-card-count="'+step.cardCount+'"'));
+    for(const question of step.optional)assert.ok(plain(html).includes(question));
   }
-  d.currentStepId='imagine-next';for(const text of ['第三张图卡','灵感或阻碍','天使卡','内在品质'])assert.ok(stepView(d,'host',{}).includes(text));
-  d.currentStepId='imagine-first';assert.match(plain(stepView(d,'host',{})),/回看眼前的图卡，选择一张此刻最想多停留一会儿的卡/);assert.doesNotMatch(plain(stepView(d,'host',{})),/选择一个此刻想深入探索的维度/);
 });
 test('journals retain all raw content and transform values, accept blank drafts and escape user HTML',()=>{
   const d=newDraft('public');record(d,'writing').memo='<img onerror=alert(1)>\n日本語';record(d,'season-spring').memo='only memo';
@@ -113,8 +109,8 @@ test('PDF line wrapping preserves every Unicode code point, paragraph and final 
 test('Host copy removes requested labels and uses accent strips for wheel prompts',()=>{
   const d={...newDraft('host'),...restoreHostState()};
   for(const step of hostSteps){d.currentStepId=step.id;const html=stepView(d,'host',{});assert.doesNotMatch(plain(html),/若该维度有多张图卡|再次观察图卡，想象自己走进画面中的场景|此刻的你，有没有想做的事情|感官练习|选一个颜色|画一个图案|为四季留下片段|可选的探索方向|愿意的话，可以分享诗句|按照自己的意愿分享/);assert.doesNotMatch(html,/>诗歌分享(?: ·|<)/);if(step.group==='03')assert.doesNotMatch(html,/is-colored/);}
-  d.currentStepId='poem';assert.match(plain(stepView(d,'host',{})),/将卡牌背面的诗歌分享给大家/);
-  d.currentStepId='wheel-reflect';assert.match(stepView(d,'host',{}),/ye-wheel-global-guidance/);
+  d.currentStepId='blessing';assert.match(plain(stepView(d,'host',{})),/匿名交换/);
+  d.currentStepId='wheel-observe';assert.match(stepView(d,'host',{}),/is-accent/);
 });
 
 test('V3 warm-up separates all guided text from projection and shares only after both drawings',()=>{
@@ -149,16 +145,18 @@ test('Host annual recall uses nine open perspectives and simplified question hea
 });
 
 test('Host annual recall progresses from instructions through questions to shared-memory follow-up',()=>{
- assert.deepEqual(hostMoveTarget({currentStepId:'seasons'},1),{id:'seasons-questions',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-questions'},1),{id:'seasons-echo',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-echo'},1),{id:'wheel-define',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-echo'},-1),{id:'seasons-questions',reveal:false});
+ assert.deepEqual(hostMoveTarget({currentStepId:'seasons'},1),{id:'seasons-questions',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-questions'},1),{id:'imagine-first',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'imagine-first'},-1),{id:'seasons-questions',reveal:false});
  const d={...restoreHostState(),currentStepId:'seasons'},intro=stepView(d,'host',{});assert.equal((intro.match(/class="ye-year-keyword /g)||[]).length,9);assert.equal((intro.match(/<div class="ye-year-instructions">/g)||[]).length,1);assert.doesNotMatch(intro,/ye-screen-year-row|不必记得完整/);assert.match(plain(intro),/选择4张/);
- d.currentStepId='seasons-questions';const questions=stepView(d,'host',{});assert.match(questions,/ye-year-compact-instructions/);assert.equal((questions.match(/class="ye-screen-year-row"/g)||[]).length,9);assert.equal(hostSteps.find(s=>s.id===d.currentStepId).compact.length,4);for(const word of hostSteps.find(s=>s.id===d.currentStepId).extensions)assert.ok(plain(questions).includes(word));d.currentStepId='seasons-echo';assert.match(plain(stepView(d,'host',{})),/刚才听见的故事，有没有唤醒一些属于自己的记忆？/);
+ d.currentStepId='seasons-questions';const questions=stepView(d,'host',{});assert.match(questions,/ye-year-compact-instructions/);assert.equal((questions.match(/class="ye-screen-year-row"/g)||[]).length,9);assert.equal(hostSteps.find(s=>s.id===d.currentStepId).compact.length,4);for(const word of hostSteps.find(s=>s.id===d.currentStepId).extensions)assert.ok(plain(questions).includes(word));d.currentStepId='imagine-share';assert.match(hostNotes(d),/刚才听见的故事，有没有唤醒一些属于自己的记忆？/);
  d.currentStepId='draw';assert.doesNotMatch(plain(stepView(d,'host',{})),/此刻的天气|时间的线条|选择你想使用的颜色/);
 });
 
 
-test('Host restores three reflection questions before the closing invitation and uses revised card prompts',()=>{
- const d={...restoreHostState(),currentStepId:'wheel-reflect'},html=plain(stepView(d,'host',{})),restored=['这一年，你把最多的时间、心力和注意力给了什么？','有什么曾经对你很重要的东西，现在变得没那么重要了？又有什么变得更加重要了？','有没有某个不同于自己的观察角度，让你重新留意到自己的生活？'];
- for(const q of restored)assert.ok(html.includes(q)&&html.indexOf(q)<html.indexOf('记下此刻有所觉察的内容。'));
- d.currentStepId='imagine-new';let view=plain(stepView(d,'host',{}));for(const q of ['抽取第二张图卡','观察这张新卡带来新感受和联想，以及与第一张卡的关系','你觉得这张卡想进入故事里告诉你什么？'])assert.ok(view.includes(q));assert.equal(hostSteps.find(s=>s.id===d.currentStepId).optional.length,4);
- d.currentStepId='imagine-next';view=plain(stepView(d,'host',{}));for(const q of ['抽取第三张图卡和天使卡','留意其中让你感到意外、好奇或有所触动的地方','天使卡带来的内在品质，会带来什么变化？','此刻，你注意到了自己有怎样的需要或愿望？'])assert.ok(view.includes(q));assert.equal(hostSteps.find(s=>s.id===d.currentStepId).optional.length,4);assert.doesNotMatch(view,/如果这份灵感或阻碍成为故事的一部分/);
+test('Host uses two rounds of physical cards and closes with an anonymous blessing',()=>{
+  const view=id=>plain(stepView({...restoreHostState(),currentStepId:id},'host',{}));
+  assert.match(view('seasons'),/选择4张/);
+  assert.match(view('imagine-new'),/随机抽取5张.*翻开其中2张.*剩余3张/);
+  assert.match(view('wheel-classify'),/保留的3张.*全部9张/);
+  assert.match(view('blessing'),/不需要署名.*匿名交换/);
+  for(const step of hostSteps)assert.doesNotMatch(view(step.id),/诗歌卡|抽卡补全|回望四季|天使卡|设计用意/);
 });

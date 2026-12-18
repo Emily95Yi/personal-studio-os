@@ -59,7 +59,7 @@ test('animation and design review are independent pages in the intended presenta
   const ids=hostSteps.map(step=>step.id);
   assert.equal(ids[ids.indexOf('meet')+1],'exploration');
   assert.equal(ids[ids.indexOf('exploration')+1],'seasons');
-  assert.equal(ids.at(-2),'exploration-review');assert.equal(ids.at(-1),'journal');
+  assert.equal(ids.at(-2),'closing');assert.equal(ids.at(-1),'journal');
   const view=explorationView();
   assert.equal((view.match(/data-echo-figure=/g)||[]).length,5);
   assert.equal((view.match(/data-echo-dock=/g)||[]).length,5);
@@ -76,7 +76,7 @@ test('animation and design review are independent pages in the intended presenta
 test('every primary illustration layer is an alpha watercolor image with a recorded source and anchor',()=>{
   assert.equal(explorationIllustrations.length,5);
   for(const [index,group] of explorationIllustrations.entries()){
-    const html=explorationArt(index,'test');
+    const html=explorationArt([0,2,1,3,4][index],'test');
     assert.equal((html.match(/<image /g)||[]).length,group.layers.length);
     assert.doesNotMatch(html,/<path|<circle|<ellipse|<canvas/);
     for(const layer of group.layers){

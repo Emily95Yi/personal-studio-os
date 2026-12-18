@@ -216,7 +216,7 @@ function move(delta) {
   if(mode==='participant')return participantNavigation.move(delta);
   if (index+delta >= 0 && index+delta < all.length) navigate(all[index+delta].id);
 }
-const isImaginationTransition=id=>hostSteps.find(s=>s.id===draft?.currentStepId)?.group==='04'&&hostSteps.find(s=>s.id===id)?.group==='04';
+const isImaginationTransition=id=>hostSteps.find(s=>s.id===draft?.currentStepId)?.group==='03'&&hostSteps.find(s=>s.id===id)?.group==='03';
 const isExplorationTransition=id=>[draft?.currentStepId,id].some(id=>['exploration','exploration-review'].includes(id));
 async function moveHostWithFade(delta,targetId=null) {
   const next=targetId?{id:targetId}:hostMoveTarget(draft,delta);

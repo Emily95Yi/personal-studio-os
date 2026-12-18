@@ -2,13 +2,13 @@
 export const explorationColors = ['#8DD7F9', '#BDA6F6', '#A1E4B8', '#FFDA95', '#FFC1D2', '#A1E7DF'];
 export const explorationStages = [
   { title: '打捞', description: '暂时放下分类与判断，拾起散落在生活中的记忆碎片。', x: .07 },
-  { title: '拓展', description: '进入不同的生活领域，让更多细节逐渐浮现。', x: .20 },
-  { title: '连接', description: '将不同领域的经历放在一起，看见生活的整体与彼此之间的呼应。', x: .31 },
-  { title: '聚焦', description: '循着此刻的感受，选择一个想要多停留一会儿的地方。', x: .42 },
-  { title: '联想', description: '借助随机性与想象力，打开原有思考之外的可能。', x: .54 },
+  { title: '聚焦', description: '循着此刻的感受，选择一个想要多停留一会儿的地方。', x: .20 },
+  { title: '联想', description: '借助随机性与想象力，打开原有思考之外的可能。', x: .31 },
+  { title: '拓展', description: '进入不同的生活领域，让更多细节逐渐浮现。', x: .42 },
+  { title: '连接', description: '将不同领域的经历放在一起，看见生活的整体与彼此之间的呼应。', x: .54 },
   { title: '整合', description: '通过书写与自我对话，逐渐理解自己的感受、需要与愿望。', x: .66 },
-  { title: '播种', description: '将此刻浮现的愿望与可能，轻轻交给未来。', x: .80 },
-  { title: '生长', description: '带着新的觉察与期待，回到自己的生活。', x: .94 },
+  { title: '生长', description: '将此刻浮现的愿望与可能，轻轻交给未来。', x: .80 },
+  { title: '回响', description: '交换一份祝福，带着新的觉察与期待回到自己的生活。', x: .94 },
 ];
 export const explorationLayers = [
   { title: '经验的重构', stages: '打捞 · 拓展 · 连接', description: '从未经整理的生活经验中，看见细节与整体关系。', intention: '先自由打捞，再借助生活维度拓展与连接，让经验从细节走向整体，避免过早分类与判断。' },
@@ -17,8 +17,8 @@ export const explorationLayers = [
 ];
 const definitions = [
   { stages: [0], entering: 420, actions: [1500], holding: 450, docking: 700 },
-  { stages: [1, 2], entering: 400, actions: [1250, 1400], holding: 500, docking: 750 },
-  { stages: [3, 4], entering: 400, actions: [1100, 1800], holding: 500, docking: 750 },
+  { stages: [1, 2], entering: 400, actions: [1100, 1800], holding: 500, docking: 750 },
+  { stages: [3, 4], entering: 400, actions: [1250, 1400], holding: 500, docking: 750 },
   { stages: [5], entering: 400, actions: [2100], holding: 550, docking: 750 },
   { stages: [6, 7], entering: 420, actions: [1600, 2100], holding: 650, docking: 850 },
 ];

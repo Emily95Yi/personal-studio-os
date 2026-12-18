@@ -652,3 +652,10 @@
  .is-imagination .ye-screen-hint { font-size:16px; margin-top:10px!important; }
  .ye-host-timer { bottom:14px; padding:8px 12px; gap:10px; }
 }
+
+.ye-host-story-trio { display:flex; align-items:center; gap:.4em; }
+.ye-host-story-trio figure { flex:1; min-width:0; text-align:center; margin:0; }
+.ye-host-story-trio img { display:block; width:100%; }
+.ye-host-story-trio figcaption { margin-top:.7em; color:#526c70; font-size:clamp(15px,1.1vw,22px); }
+.ye-screen-page.is-imagination > .ye-screen-heading { min-height:0; }
+.ye-screen-page-closing .ye-screen-core { font-size:clamp(22px,2.1vw,40px); }

@@ -1,6 +1,7 @@
 import { explorationAssets as assets, explorationIllustrations as illustrations } from './year-end-exploration-assets.js';
 import { ease, mix, clamp } from './year-end-exploration-model.js';
 
+const artworkOrder = [0, 2, 1, 3, 4];
 export const explorationAssetUrls = [...new Set(illustrations.flatMap(group=>group.layers.map(layer=>assets[layer.asset].src)))];
 const decoded=new Map();
 export async function preloadExplorationAssets(){
@@ -27,13 +28,13 @@ function dimensions(layer){
 // SVG only positions original raster layers and reveals them through rectangular clips.
 // No illustration is redrawn as a path, icon, shape, or canvas operation.
 export function explorationArt(index,prefix='echo-main'){
-  return illustrations[index].layers.map(layer=>{
+  return illustrations[artworkOrder[index]].layers.map(layer=>{
     const {width,height,x,y}=dimensions(layer),clip=['writing','stem'].includes(layer.role),id=`${prefix}-${index}-${layer.id}`;
     return `${clip?`<defs><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><rect x="${x}" y="${y}" width="${width}" height="${height}" data-clip="${layer.id}"/></clipPath></defs>`:''}<g data-art-layer="${layer.id}" data-role="${layer.role}" opacity="0"><g${clip?` clip-path="url(#${id})"`:''}><image href="${assets[layer.asset].src}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet"/></g></g>`;
   }).join('');
 }
 export function bindExplorationArt(root,index){
-  return {root,index,layers:illustrations[index].layers.map(spec=>({spec,node:root.querySelector(`[data-art-layer="${spec.id}"]`),clip:root.querySelector(`[data-clip="${spec.id}"]`),size:dimensions(spec)}))};
+  return {root,index,layers:illustrations[artworkOrder[index]].layers.map(spec=>({spec,node:root.querySelector(`[data-art-layer="${spec.id}"]`),clip:root.querySelector(`[data-clip="${spec.id}"]`),size:dimensions(spec)}))};
 }
 const attr=(node,key,value)=>node.setAttribute(key,String(value));
 function pose(layer,{x=layer.spec.pose[0],y=layer.spec.pose[1],rotation=layer.spec.pose[2],scale=1,opacity=1}={}){
@@ -54,13 +55,13 @@ export function paintExplorationArt(art,frame,{still=false}={}){
       const floatY=Math.cos(t*(spec.frequency*.77)+art.layers.indexOf(layer))*(spec.amplitude*.75)*drifting;
       pose(layer,{x:mix(spec.start[0],x,appear)+floatX,y:mix(spec.start[1],y,appear)+floatY,scale:(.65+.35*appear)*(1+Math.sin(t*(spec.frequency+1.1))* .028*drifting),opacity:appear});
     }
-    if(art.index===1){
+    if(art.index===2){
       if(spec.role==='heart'){pose(layer,{scale:mix(.45,1,ease(second)),opacity:ease((second-.25)/.6)});continue;}
       const appear=ease((first-spec.sequence*.075)/.58),gather=ease(second);
       const breathe=1+Math.sin(Math.PI*clamp((second-.68)/.32))*.018;
       pose(layer,{x:spec.start[0]*(1-gather),y:spec.start[1]*(1-gather),rotation:mix(spec.start[2],r,gather),scale:(.74+.26*appear)*breathe,opacity:appear*entry});
     }
-    if(art.index===2){
+    if(art.index===1){
       const seq=spec.sequence;
       if(seq===0){
         const focus=ease(first),pair=ease(second/.48),trio=ease((second-.46)/.54);
