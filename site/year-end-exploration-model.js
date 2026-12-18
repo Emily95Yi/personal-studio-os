@@ -16,16 +16,21 @@ export const explorationLayers = [
   { title: '觉察的内化', stages: '整合 · 生长', description: '将探索重新带回自己，并与未来的生活建立联系。', intention: '通过书写与自我对话整理感受、需要与愿望，再带着觉察和期待回到生活。' },
 ];
 const definitions = [
-  { stages: [0], entering: 420, actions: [1500], holding: 450, docking: 700 },
-  { stages: [1, 2], entering: 400, actions: [1100, 1800], holding: 500, docking: 750 },
-  { stages: [3, 4], entering: 400, actions: [1250, 1400], holding: 500, docking: 750 },
-  { stages: [5], entering: 400, actions: [2100], holding: 550, docking: 750 },
-  { stages: [6, 7], entering: 420, actions: [1600, 2100], holding: 650, docking: 850 },
+  { stages: [0], entering: 600, holding: 900, docking: 900 },
+  { stages: [1, 2], entering: 600, holding: 900, docking: 900 },
+  { stages: [3, 4], entering: 600, holding: 900, docking: 900 },
+  { stages: [5], entering: 600, holding: 900, docking: 900 },
+  { stages: [6, 7], entering: 600, holding: 1100, docking: 1000 },
 ];
+// Give each caption time to settle, then allow four characters per second.
+function readingTime(stage) {
+  return Math.max(7000, 1500 + Array.from(stage.title + stage.description).length * 250);
+}
 let cursor = 0;
 export const explorationGroups = definitions.map((group, index) => {
-  const duration = group.entering + group.actions.reduce((a, b) => a + b, 0) + group.holding + group.docking;
-  const result = { ...group, index, start: cursor, duration, end: cursor + duration,
+  const actions = group.stages.map(stage => readingTime(explorationStages[stage]));
+  const duration = group.entering + actions.reduce((a, b) => a + b, 0) + group.holding + group.docking;
+  const result = { ...group, actions, index, start: cursor, duration, end: cursor + duration,
     x: group.stages.reduce((sum, stage) => sum + explorationStages[stage].x, 0) / group.stages.length };
   cursor += duration;
   return result;

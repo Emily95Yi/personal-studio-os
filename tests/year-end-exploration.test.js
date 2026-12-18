@@ -8,10 +8,19 @@ import { explorationAssets, explorationIllustrations } from '../site/year-end-ex
 import { explorationArt, explorationAssetUrls, paintExplorationArt } from '../site/year-end-exploration-art.js';
 import { explorationView, explorationReviewView } from '../site/year-end-exploration-view.js';
 
-test('exploration has five contiguous groups, eight stages and a finite 18–25 second story',()=>{
+test('exploration has five contiguous groups, eight stages and a reading interval for every caption',()=>{
   assert.equal(groups.length,5);assert.equal(stages.length,8);
   assert.deepEqual(groups.map(group=>group.stages),[[0],[1,2],[3,4],[5],[6,7]]);
-  assert.ok(duration>=18000&&duration<=25000);
+  for(const group of groups){
+    let start=group.start+group.entering;
+    group.stages.forEach((stage,i)=>{
+      const minimum=Math.max(7000,1500+250*[...stages[stage].title+stages[stage].description].length);
+      assert.equal(explorationAt(start).stage,stage);
+      assert.equal(explorationAt(start+minimum-1).stage,stage);
+      assert.ok(group.actions[i]>=minimum);
+      start+=group.actions[i];
+    });
+  }
   groups.forEach((group,i)=>{
     assert.equal(group.start,i===0?0:groups[i-1].end);
     assert.equal(explorationAt(group.end-.01).group.index,i);
