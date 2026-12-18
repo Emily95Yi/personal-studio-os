@@ -84,26 +84,27 @@ export function paintExplorationArt(art,frame,{still=false}={}){
       pose(layer,{x:mix(x+side*82,x,p),y:mix(y+(spec.sequence%3-1)*64,y,p),rotation:mix(r+side*25,r,p),scale:mix(.8,1,p),opacity:p});
     }
     if(art.index===4){
-      const sow=ease(first),growth=second;
+      const growth=second;
       if(spec.role.startsWith('dandelion-')){
-        const shift=102*(1-ease((first-.17)/.83));
-        pose(layer,{x:x+shift,rotation:r+(spec.role==='dandelion-head'?Math.sin(t*1.2)*1.15*drifting:0),opacity:entry});continue;
+        pose(layer,{opacity:entry*(1-ease((first-.72)/.28))});continue;
       }
       if(spec.role==='seed'){
-        const p=clamp((first-.17-spec.delay)/.56),fly=ease(p);
-        const launchX=-102+102*(1-ease(spec.delay/.83));
-        let xx=cubic(launchX, -30,spec.bend[0],x,fly),yy=cubic(-57,-130,spec.bend[1],y,fly);
-        let opacity=ease(p/.2)*(1-ease((p-.72)/.28)*.67);
-        if(spec.sequence===3)opacity=ease(p/.2);
-        if(spec.sequence===3&&growth>0){
+        const fly=ease((first-.08-spec.delay)/.42);
+        const landingSeed=spec.sequence===3;
+        let xx=cubic(-99,-30,spec.bend[0],x,fly);
+        let yy=cubic(-57,-130,spec.bend[1],y,fly);
+        let opacity=ease(fly/.18);
+        if(landingSeed){
           const fall=ease(growth/.43);
           xx=cubic(x,115,64,95,fall);yy=cubic(y,-28,60,107,fall);
-          opacity=p>0?1-ease((growth-.32)/.13):0;
+          opacity*=1-ease((growth-.45)/.09);
+        }else{
+          opacity*=1-ease((fly-.7)/.3);
         }
-        pose(layer,{x:xx,y:yy,rotation:r+Math.sin(t*.7+spec.sequence)*12*drifting+fly*(spec.sequence%2?22:-28),opacity,scale:1});continue;
+        pose(layer,{x:xx,y:yy,rotation:r+Math.sin(t*.7+spec.sequence)*12*drifting+fly*(spec.sequence%2?22:-28),opacity});continue;
       }
       if(spec.role==='stem'){
-        const p=ease((growth-.39)/.36);
+        const p=ease((growth-.50)/.32);
         attr(layer.clip,'height',layer.size.height*p);attr(layer.clip,'y',layer.size.y+layer.size.height*(1-p));
         pose(layer,{opacity:p>0?1:0});continue;
       }

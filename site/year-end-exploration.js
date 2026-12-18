@@ -8,12 +8,11 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
   const surface=root.querySelector('[data-echo-surface]'),stage=root.querySelector('[data-echo-stage]'),docks=root.querySelector('[data-echo-docks]');
   const drawing=root.querySelector('[data-echo-drawings]');
   const figures=[...drawing.querySelectorAll('[data-echo-figure]')].map((node,i)=>bindExplorationArt(node,i));
-  const buttons=[...root.querySelectorAll('[data-echo-dock]')],labels=[...root.querySelectorAll('[data-echo-label]')];
-  const reviewNode=drawing.querySelector('[data-echo-review]'),caption=root.querySelector('.echo-caption');
-  const number=root.querySelector('[data-echo-number]'),name=root.querySelector('[data-echo-name]'),description=root.querySelector('[data-echo-description]');
-  const status=root.querySelector('[data-echo-status]'),toggle=root.querySelector('[data-echo-action="toggle"]'),toggleLabel=root.querySelector('[data-echo-toggle-label]'),toggleIcon=root.querySelector('[data-echo-toggle-icon]');
+  const buttons=[...root.querySelectorAll('[data-echo-dock]')];
+  const reviewNode=drawing.querySelector('[data-echo-review]');
+  const status=root.querySelector('[data-echo-status]'),toggle=root.querySelector('[data-echo-action="toggle"]'),toggleIcon=root.querySelector('[data-echo-toggle-icon]');
   const reveal=root.querySelector('[data-echo-curve-reveal]'),completion=root.querySelector('[data-echo-complete]');
-  let raf=0,lastTime=0,visible=false,destroyed=false,geometry,reviewArt,previousStage=-1,previousStatus='';
+  let raf=0,lastTime=0,visible=false,destroyed=false,geometry,reviewArt;
   const set=(node,key,value)=>node.setAttribute(key,String(value));
 
   function measure(){
@@ -21,12 +20,6 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
     geometry={width:box.width,height:box.height,cx:hero.left-box.left+hero.width/2,cy:hero.top-box.top+hero.height/2,
       dockY:dock.top-box.top+dock.height/2,mainScale:Math.min(hero.height/340,hero.width/440,1.05),dockScale:Math.min(.24,box.width/1950)};
     set(drawing,'viewBox',`0 0 ${Math.max(1,box.width)} ${Math.max(1,box.height)}`);paint();
-  }
-  function updateCaption(index){
-    if(index===previousStage)return;
-    previousStage=index;number.textContent=String(index+1).padStart(2,'0');name.textContent=stages[index].title;description.textContent=stages[index].description;
-    if(!reduceMotion){caption.getAnimations().forEach(animation=>animation.cancel());caption.animate([{opacity:.2},{opacity:1}],{duration:300,easing:'ease-out'});}
-    labels.forEach((node,i)=>node.classList.toggle('is-current',i===index));
   }
   function place(art,frame,{review=false}={}){
     art.root.dataset.state=frame.state;
@@ -50,27 +43,23 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
       buttons[i].disabled=frame.state!=='settled'||reduceMotion||!loaded;
       buttons[i].setAttribute('aria-pressed',String(playback.review===i));
     });
-    let captionStage=current.stage;
     if(playback.review!==null){
       const group=groups[playback.review],frame=explorationFrame(group.start+playback.reviewElapsed,group);
       frame.docking=0;if(['docking','settled'].includes(frame.state))frame.state='holding';
       if(!reviewArt||reviewArt.index!==playback.review){reviewNode.innerHTML=explorationArt(playback.review,'echo-review');reviewArt=bindExplorationArt(reviewNode,playback.review);}
-      place(reviewArt,frame,{review:true});captionStage=frame.stage;
+      place(reviewArt,frame,{review:true});
       if(!current.complete)set(figures[current.group.index].root,'opacity',0);
     }else set(reviewNode,'opacity',0);
-    updateCaption(captionStage);
-    caption.style.opacity=current.state==='docking'&&playback.review===null?1-Math.sin(Math.PI*current.docking)*.78:1;
     root.classList.toggle('is-complete',current.complete);
     completion.hidden=!current.complete||playback.review!==null||reduceMotion;
     root.dataset.group=String(current.group.index+1);root.dataset.stage=String(current.stage+1);root.dataset.state=current.complete?'settled':current.state;
     const progress=current.complete?1:mix(stages[current.group.stages[0]].x,stages[current.group.stages.at(-1)].x+.055,clamp((playback.elapsed-current.group.start)/current.group.duration));
     set(reveal,'width',progress*1000+100);
-    toggleLabel.textContent=playback.review!==null?'继续路径':current.complete?'已完成':playback.paused?'继续':'暂停';
     toggle.setAttribute('aria-label',playback.review!==null?'结束回看，继续探索路径':current.complete?'探索动画已完成':playback.paused?'继续探索动画':'暂停探索动画');
+    status.hidden=!loadFailed;
+    if(loadFailed)status.textContent='素材加载未完成，请点重播重试';
     toggle.disabled=!loaded||reduceMotion||(current.complete&&playback.review===null);
     set(toggleIcon,'d',playback.review!==null||playback.paused?'M5 3.5 12 8 5 12.5Z':'M5.5 4v8m5-8v8');
-    const text=!loaded?(loadFailed?'素材加载未完成，请点重播重试':'正在准备水彩插画…'):playback.review!==null?'回看 · '+groups[playback.review].stages.map(i=>stages[i].title).join('与'):current.complete?'五组插画 · 八个阶段':playback.paused?'已暂停':!visible?'返回画面后继续':`${String(current.stage+1).padStart(2,'0')} / 08`;
-    if(text!==previousStatus){status.textContent=text;previousStatus=text;}
   }
   function canRun(){
     if(!loaded||destroyed||!visible||document.hidden||reduceMotion||root.closest('.ye-screen')?.querySelector('dialog[open]'))return false;
@@ -87,7 +76,7 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
   function sync(){if(canRun()){if(!raf)raf=requestAnimationFrame(tick);}else{if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0;}}
   function preference(event){
     reduceMotion=event?.matches??reduced.matches;root.classList.toggle('is-reduced',reduceMotion);
-    if(reduceMotion){playback.elapsed=duration;playback.review=null;caption.getAnimations().forEach(animation=>animation.cancel());}
+    if(reduceMotion){playback.elapsed=duration;playback.review=null;}
     figures.forEach(art=>{art.paintedSettled=false;});measure();sync();
   }
   async function prepare(){
@@ -114,5 +103,5 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
   const resizeObserver=new ResizeObserver(measure);resizeObserver.observe(surface);
   const dialogs=new MutationObserver(sync);root.closest('.ye-screen')?.querySelectorAll('dialog').forEach(dialog=>dialogs.observe(dialog,{attributes:true,attributeFilter:['open']}));
   preference();void prepare();
-  return ()=>{destroyed=true;cancelAnimationFrame(raf);abort.abort();observer.disconnect();resizeObserver.disconnect();dialogs.disconnect();caption.getAnimations().forEach(animation=>animation.cancel());};
+  return ()=>{destroyed=true;cancelAnimationFrame(raf);abort.abort();observer.disconnect();resizeObserver.disconnect();dialogs.disconnect();};
 }
