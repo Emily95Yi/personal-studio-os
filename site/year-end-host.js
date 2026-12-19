@@ -50,7 +50,7 @@ const current=draft=>hostSteps.find(s=>s.id===draft.currentStepId)??hostSteps[0]
 const qrIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3z"/></g><path fill="currentColor" d="M5 5h2v2H5zM17 5h2v2h-2zM5 17h2v2H5zM12 12h3v3h-3zM18 12h3v2h-3zM16 16h2v2h-2zM12 18h2v3h-2zM18 19h3v2h-3z"/></svg>';
 export function hostCards(count=1) {
   if(count===3){
-    const cards=[['sun','主动选择'],['sea','随机翻开'],['plant','随机翻开']];
+    const cards=[['sun','原有故事'],['sea','第一张随机卡'],['plant','第二张随机卡']];
     return `<div class="ye-host-story-trio" data-ye-card-count="3">${cards.map(([asset,label])=>`<figure><img src="./exploration/cards/${asset}.webp" alt=""><figcaption>${label}</figcaption></figure>`).join('')}</div>`;
   }
   const poses=count===1?[[120,125,-4]]:[[35,70,-7],[205,215,5]];
@@ -75,19 +75,37 @@ export function hostNotes(draft) {
 function expressionBody(step){
   return `<div class="ye-screen-expression is-revealed" data-ye-expression><section class="ye-screen-expression-weather"><p class="ye-screen-expression-question">${copy(step.weather.prompt)}</p><p class="ye-screen-expression-action">${copy(step.weather.action)}</p></section><section class="ye-screen-expression-time"><div class="ye-screen-time-content" data-ye-time-content aria-hidden="false"><p class="ye-screen-expression-question">${copy(step.time.prompt)}</p><p class="ye-screen-expression-action">${copy(step.time.action)}</p></div></section></div>`;
 }
+function memoryLine(){
+  const cards=[
+    ['cards/sun',48,133,-9],['cards/sea',185,47,6],
+    ['cards/plant',305,192,-4],['completed/dandelion',411,35,9],
+  ];
+  const drawings=cards.map(([asset,x,y,angle])=>`<g transform="translate(${x} ${y}) rotate(${angle} 42 57)">${asset.startsWith('completed/')?'<rect x="3" y="4" width="80" height="106" rx="6" fill="#faf4e7" stroke="#d1c5a9"/>':''}<image href="./exploration/${asset}.webp" width="85" height="115"/></g>`).join('');
+  return `<figure class="memory-line"><svg viewBox="0 0 520 350" role="img" aria-label="四张图卡散放在起伏的线旁，其中一张独立放置"><path d="M6 220 C52 188 77 291 133 215 S189 89 239 139 S293 263 351 194 S427 142 499 179" fill="none" stroke="#9abaaa" stroke-width="4" stroke-linecap="round"/>${drawings}</svg><figcaption>随你摆放，这只是其中一种可能。</figcaption></figure>`;
+}
+function workshopBody(step){
+  const blocks=(style)=>`<div class="${style}">${step.groups.map(([title,...lines],i)=>`<section class="ye-tone-${i}"><h2>${esc(title)}</h2>${lines.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
+  const lead=step.lead?`<p class="ws-lead">${esc(step.lead)}</p>`:'';
+  switch(step.kind){
+    case 'memory-action': return `<div class="ws-action">${blocks('ws-stack')}${memoryLine()}</div>`;
+    case 'memory-clues': return lead+`<div class="ws-clues">${step.clues.map(([q,words],i)=>`<section><p>${esc(q)}</p><div>${words.split(' ').map((w,j)=>`<span class="ye-tone-${(i+j)%4}">${esc(w)}</span>`).join('')}</div></section>`).join('')}</div>`;
+    case 'story-focus': return lead+'<p>对于这个故事，此刻的你……</p>'+blocks('ws-intents');
+    case 'story-reveal': return `<div class="ws-reveal"><div>${step.actions.map(p=>`<p>${esc(p)}</p>`).join('')}</div>${hostCards(3)}</div>`+blocks('ws-prompts');
+    case 'pair-share': return lead+blocks('ws-pair')+(step.closing?`<aside class="ws-close"><p>${esc(step.closing)}</p><strong>「它让我想到了……」</strong></aside>`:'');
+  }
+}
 export function hostPage(draft) {
   const step=current(draft);
   if(step.kind==='arrival')return welcomePage(step);
   if(step.kind==='exploration')return `<article class="ye-screen-page ye-screen-page-exploration" data-ye-host-page="${step.id}">${explorationView()}</article>`;
-  const imagination=step.kind==='imagine';
-  const core=step.prompt&&!imagination?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
+  const workshop=workshopBody(step);
+  if(workshop)return `<article class="ye-screen-page ws-page" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1><p class="ye-screen-stage">${esc(step.stage)}</p></header><div class="ye-screen-body ws-body">${workshop}</div>${step.hint?`<p class="ws-hint">${text(step.hint)}</p>`:''}</article>`;
+  const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
   let body='';
   if(step.kind==='exploration-review')body=explorationReviewView();
   if(step.kind==='warmup-sense')body=`<div class="ye-screen-warmup-sense">${step.lines.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
   if(step.kind==='warmup-expression')body=expressionBody(step);
   if(step.kind==='warmup-meet')body=`<p class="ye-screen-warmup-lead">${esc(step.lead)}</p><div class="ye-screen-introductions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.question)}</h2><p>${copy(d.description)}</p></section>`).join('')}</div><p class="ye-screen-warmup-time">${esc(step.shareTime)}</p><div class="ye-screen-warmup-listening" aria-label="倾听提示">${step.listening.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
-  if(step.kind==='year-instructions')body=`<div class="ye-year-instructions">${step.actions.map(line=>`<p>${esc(line)}</p>`).join('')}</div><div class="ye-year-keywords" aria-label="唤醒记忆的关键词">${step.perspectives.map(([label],i)=>`<span class="ye-year-keyword ye-tone-${i%4}">${esc(label)}</span>`).join('')}</div>`;
-  if(step.kind==='year-questions')body=`<div class="ye-year-compact-instructions">${step.compact.map(line=>`<p>${esc(line)}</p>`).join('')}</div><div class="ye-year-question-layout"><div class="ye-screen-year-perspectives">${step.perspectives.map(([label,prompt])=>`<div class="ye-screen-year-row"><h2>${esc(label)}</h2><p>${copy(prompt)}</p></div>`).join('')}</div><aside class="ye-year-extensions" aria-label="更多记忆线索">${step.extensions.map((word,i)=>`<span class="ye-tone-${i%4}">${esc(word)}</span>`).join('')}</aside></div>`;
   if(step.kind==='wheel-define')body=`<div class="ye-wheel-define-layout"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'define')}</div><div class="ye-wheel-definition-copy"><div class="ye-wheel-definition-guidance">${step.actions.map(line=>`<p>${copy(line)}</p>`).join('')}</div><div class="ye-wheel-dimensions" aria-label="六个可调整的默认维度">${draft.hostDimensionNames.map((name,i)=>`<label class="ye-tone-${i%5}"><span>${i+1}</span><input type="text" data-ye-host-dimension="${i}" value="${esc(name)}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false"></label>`).join('')}</div></div></div><div class="ye-wheel-keywords" data-ye-keyword-cloud aria-label="可拖动的维度参考词">${step.keywords.map((word,i)=>`<button type="button" data-ye-wheel-keyword="${i}" class="ye-tone-${i%5}" aria-label="${esc(word)}，可拖动或用方向键移动">${esc(word)}</button>`).join('')}</div>`;
   if(step.kind==='wheel-placement')body=`<div class="ye-wheel-placement-layout ${draft.hostWheelPhase===1?'is-supplement':''}" data-ye-wheel-placement data-phase="${draft.hostWheelPhase===1?1:0}"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'placement')}</div><div>${actions(step.actions)}<div class="ye-wheel-phase-controls" aria-label="图卡放置示意"><button type="button" data-ye-action="host-wheel-phase" data-phase="0" aria-pressed="${draft.hostWheelPhase!==1}">已翻开的6张</button><button type="button" data-ye-action="host-wheel-phase" data-phase="1" aria-pressed="${draft.hostWheelPhase===1}">翻开保留的3张</button></div></div></div>`;
   if(step.kind==='wheel-global')body=`<div class="ye-wheel-global-guidance">${step.actions.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
@@ -95,13 +113,12 @@ export function hostPage(draft) {
   if(step.kind==='sharing')body=`<div class="ye-screen-sharing"><div>${section('轮流向大家介绍',actions(step.actions))}<p class="ye-screen-share"><strong>${esc(step.shareTime)}</strong></p></div>${section('一起倾听',questions(step.listening))}</div>`;
   if(step.kind==='resonance')body=`<div class="ye-screen-resonance">${step.sources.map((s,i)=>`<section class="ye-tone-${i}"><h2>${esc(s.title)}</h2><p>${copy(s.action)}</p></section>`).join('')}</div><div class="ye-screen-resonance-questions">${questions(step.optional)}</div>`;
   if(step.kind==='wheel-reflection')body=`<p class="ye-screen-reflect-guidance">${copy(step.guidance)}</p><div class="ye-screen-reflect-regions">${step.exploration.map(g=>section(g.title,questions(g.questions,{accent:true}))).join('')}</div>`;
-  if(step.kind==='imagine')body=`<div class="ye-screen-illustrated is-imagine">${hostCards(step.cardCount)}<div class="ye-screen-image-copy">${section('',actions(step.actions))}${section('',questions(step.optional))}</div></div>`;
   if(step.kind==='writing')body=writingBody(step,draft);
   if(step.kind==='future')body=`<div class="ye-screen-future-directions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.title)}</h2><p>${copy(d.question)}</p></section>`).join('')}</div><div class="ye-screen-future-action">${step.actions.map(p=>`<p>${copy(p)}</p>`).join('')}</div>`;
   if(step.kind==='journal')body=`${actions(step.actions)}<div class="ye-screen-journal-entry"><button type="button" data-ye-action="qr">${qrIcon}<span>打开参加者二维码</span></button></div>`;
   const writing=step.group==='05';
   const hint=step.hint?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:'';
-  const article = `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}${imagination?' is-imagination':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(imagination?step.stage:step.title)}</h1>${step.kind==='warmup-sense'?breath():''}${step.stage&&!imagination?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}${imagination?hint:''}</div>${!imagination?hint:''}</article>`;
+  const article = `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.kind==='warmup-sense'?breath():''}${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${hint}</article>`;
   return article;
 }
 export function hostWheel(names = [],variant='define') {

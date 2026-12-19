@@ -659,3 +659,43 @@
 .ye-host-story-trio figcaption { margin-top:.7em; color:#526c70; font-size:clamp(15px,1.1vw,22px); }
 .ye-screen-page.is-imagination > .ye-screen-heading { min-height:0; }
 .ye-screen-page-closing .ye-screen-core { font-size:clamp(22px,2.1vw,40px); }
+
+/* Annual recall and imagination share a fixed heading position on the projection. */
+.ye-screen-main:has(.ws-page) { justify-content:flex-start; padding-top:clamp(18px,3vh,40px); }
+.ws-page { min-height:calc(92svh - var(--ye-host-header)); gap:clamp(12px,2vh,25px); font-size:clamp(19px,1.5vw,30px); line-height:1.5; color:#334f4b; }
+.ws-page .ye-screen-heading { margin:0; }
+.ws-page .ye-screen-heading h1 { font-size:clamp(30px,2.55vw,52px); }
+.ws-page .ye-screen-stage { font-size:clamp(22px,1.85vw,38px); }
+.ws-body { display:grid; align-content:center; flex:1; gap:clamp(18px,3.2vh,42px); }
+.ws-page h2, .ws-close strong { font-size:1.14em; font-weight:550; color:#476762; }
+.ws-page h2 { margin:0 0 .35em; }
+.ws-page .ws-hint,.memory-line figcaption { font-size:clamp(16px,1.22vw,24px); color:#596e67; }
+.ws-page:has(.ws-pair) .ws-hint { padding-right:170px; }
+.ws-action,.ws-reveal,.ws-pair,.ws-clues section,.ws-prompts,.ws-intents { display:grid; align-items:center; gap:3vw; }
+.ws-action { grid-template-columns:3fr 2fr; }
+.ws-stack,.ws-clues { display:grid; gap:clamp(14px,2.5vh,30px); }
+.memory-line { margin:0; text-align:center; }
+.memory-line svg { display:block; width:100%; }
+.ws-clues section { grid-template-columns:1.2fr 1fr; }
+.ws-clues section div { display:flex; gap:.38em; flex-wrap:wrap; }
+.ws-clues span,.ws-intents section { background:var(--ye-paper,#e7e8ec); }
+.ws-clues span { white-space:nowrap; padding:.16em .62em; border-radius:1em; font-size:.84em; }
+.ws-page .ws-lead { max-width:45em; font-size:1.1em; }
+.ws-pair,.ws-intents,.ws-prompts { align-items:stretch; }
+.ws-pair { grid-template-columns:repeat(2,1fr); }
+.ws-pair section,.ws-prompts section { border-top:3px solid var(--ye-paper); padding:1em 0; }
+.ws-pair p+p,.ws-reveal p+p { margin-top:.5em!important; }
+.ws-close { border-left:4px solid #c8bcd1; padding:.3em 1em; }
+.ws-intents { grid-template-columns:repeat(4,1fr); gap:1.2vw; }
+.ws-intents section { padding:1.1em; border-radius:12px; }
+.ws-prompts { grid-template-columns:repeat(3,1fr); }
+.ws-reveal { grid-template-columns:1.3fr 1fr; }
+.ws-reveal .ye-host-story-trio img { height:clamp(110px,17vh,195px); object-fit:contain; }
+.ws-reveal figcaption { white-space:nowrap; }
+@media(prefers-reduced-motion:no-preference){
+ .ws-reveal figure:nth-child(2),.ws-reveal figure:nth-child(3) { animation:ws-card-arrive .65s both; animation-delay:.8s; }
+ .ws-reveal figure:nth-child(3) { animation-delay:2.2s; }
+ @keyframes ws-card-arrive { from { opacity:0; transform:translateY(10px) rotate(-3deg); } to { opacity:1; transform:none; } }
+}
+@media(max-width:1100px){ .ws-intents { grid-template-columns:repeat(2,1fr); } }
+@media(max-width:700px){ .ws-action,.ws-clues section,.ws-reveal,.ws-pair,.ws-prompts { grid-template-columns:1fr; } .ws-page { min-height:0; } }

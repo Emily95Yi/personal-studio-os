@@ -38,7 +38,7 @@ test('public sensing is introduction only; workshop pages never expose digital c
 });
 test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   const d={...newDraft('host'),...restoreHostState()};
-  assert.equal(hostSteps.length,20);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
+  assert.equal(hostSteps.length,21);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
   assert.deepEqual([...new Set(hostSteps.map(s=>s.group).filter(Boolean))],['01','02','03','04','05','06','07']);
   assert.equal(hostSteps.filter(s=>s.group==='01').length,4);assert.equal(hostSteps.filter(s=>s.group==='03').length,4);assert.equal(hostSteps.filter(s=>s.group==='04').length,4);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
@@ -82,12 +82,13 @@ test('Host writing has five stable tabs, all seventeen questions and only a loca
 test('Host imagination combines one chosen card with two revealed cards before sharing and resting',()=>{
   const steps=hostSteps.filter(s=>s.group==='03');
   assert.deepEqual(steps.map(s=>s.id),['imagine-first','imagine-new','imagine-share','break']);
-  for(const step of steps.slice(0,2)){
+  for(const step of steps.slice(0,3)){
     const html=stepView({...restoreHostState(),currentStepId:step.id},'host',{});
-    assert.ok(html.includes('<h1>'+step.stage+'</h1>'));
-    assert.match(html,new RegExp('data-ye-card-count="'+step.cardCount+'"'));
-    for(const question of step.optional)assert.ok(plain(html).includes(question));
+    assert.ok(html.includes('<h1>'+step.title+'</h1>'));
+    assert.ok(html.includes(step.stage));
+    for(const group of step.groups) for(const line of group) assert.ok(plain(html).includes(line));
   }
+  assert.equal(steps[2].timerSeconds,240);
 });
 test('journals retain all raw content and transform values, accept blank drafts and escape user HTML',()=>{
   const d=newDraft('public');record(d,'writing').memo='<img onerror=alert(1)>\n日本語';record(d,'season-spring').memo='only memo';
@@ -138,24 +139,28 @@ test('Host expression shows both instructions and advances directly while preser
   assert.equal(restoreHostState({hostLayoutVersion:7,currentStepId:'draw'}).hostExpressionRevealed,false);
 });
 
-test('Host annual recall uses nine open perspectives and simplified question headings',()=>{
- const d={...restoreHostState(),currentStepId:'seasons-questions'},html=stepView(d,'host',{});assert.match(plain(html),/回想2026年，有哪些生活片段、经历或感受，此刻浮现在你的脑海中？/);assert.equal((html.match(/class="ye-screen-year-row"/g)||[]).length,9);assert.doesNotMatch(html,/ye-screen-season-symbols|时间维度 · 主动选卡|春|夏|秋|冬/);
- for(const step of hostSteps.filter(s=>['01','02','03'].includes(s.group))){d.currentStepId=step.id;assert.doesNotMatch(stepView(d,'host',{}),/感官觉察 · 直觉涂鸦 · 彼此认识|时间维度 · 主动选卡|自主定义 · 图卡联想 · 彼此看见/);}
- d.currentStepId='meet';const meet=stepView(d,'host',{});assert.doesNotMatch(meet,/带着此刻的自己，认识彼此。|<h2>天气与线条<|<h2>期待</);assert.match(meet,/<h2>此刻的你是什么样的？<\/h2>/);
+test('Annual recall pairs five memory prompts with their clues before timed sharing',()=>{
+  const recall=hostSteps.filter(s=>s.group==='02');
+  assert.deepEqual(recall.map(s=>s.id),['seasons','seasons-questions','memory-share']);
+  const view=id=>stepView({...restoreHostState(),currentStepId:id},'host',{});
+  assert.equal((view('seasons').match(/<image /g)||[]).length,4);
+  assert.equal(recall[1].clues.length,5);
+  for(const [question,words] of recall[1].clues){
+    assert.ok(plain(view(recall[1].id)).includes(question));
+    for(const word of words.split(' '))assert.ok(plain(view(recall[1].id)).includes(word));
+  }
+  assert.equal(recall[2].timerSeconds,120);
+  const sequence=['exploration',...recall.map(s=>s.id),'imagine-first'];
+  for(let i=1;i<sequence.length;i++){
+    assert.equal(hostMoveTarget({currentStepId:sequence[i-1]},1).id,sequence[i]);
+    assert.equal(hostMoveTarget({currentStepId:sequence[i]},-1).id,sequence[i-1]);
+  }
 });
-
-test('Host annual recall progresses from instructions through questions to shared-memory follow-up',()=>{
- assert.deepEqual(hostMoveTarget({currentStepId:'seasons'},1),{id:'seasons-questions',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'seasons-questions'},1),{id:'imagine-first',reveal:false});assert.deepEqual(hostMoveTarget({currentStepId:'imagine-first'},-1),{id:'seasons-questions',reveal:false});
- const d={...restoreHostState(),currentStepId:'seasons'},intro=stepView(d,'host',{});assert.equal((intro.match(/class="ye-year-keyword /g)||[]).length,9);assert.equal((intro.match(/<div class="ye-year-instructions">/g)||[]).length,1);assert.doesNotMatch(intro,/ye-screen-year-row|不必记得完整/);assert.match(plain(intro),/选择4张/);
- d.currentStepId='seasons-questions';const questions=stepView(d,'host',{});assert.match(questions,/ye-year-compact-instructions/);assert.equal((questions.match(/class="ye-screen-year-row"/g)||[]).length,9);assert.equal(hostSteps.find(s=>s.id===d.currentStepId).compact.length,4);for(const word of hostSteps.find(s=>s.id===d.currentStepId).extensions)assert.ok(plain(questions).includes(word));d.currentStepId='imagine-share';assert.match(hostNotes(d),/刚才听见的故事，有没有唤醒一些属于自己的记忆？/);
- d.currentStepId='draw';assert.doesNotMatch(plain(stepView(d,'host',{})),/此刻的天气|时间的线条|选择你想使用的颜色/);
-});
-
 
 test('Host uses two rounds of physical cards and closes with an anonymous blessing',()=>{
   const view=id=>plain(stepView({...restoreHostState(),currentStepId:id},'host',{}));
   assert.match(view('seasons'),/选择4张/);
-  assert.match(view('imagine-new'),/随机抽取5张.*翻开其中2张.*剩余3张/);
+  assert.match(view('imagine-new'),/随机抽取5张.*其中2张依次翻开.*剩余3张/);
   assert.match(view('wheel-classify'),/保留的3张.*全部9张/);
   assert.match(view('blessing'),/不需要署名.*匿名交换/);
   for(const step of hostSteps)assert.doesNotMatch(view(step.id),/诗歌卡|抽卡补全|回望四季|天使卡|设计用意/);
