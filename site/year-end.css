@@ -699,3 +699,10 @@
 }
 @media(max-width:1100px){ .ws-intents { grid-template-columns:repeat(2,1fr); } }
 @media(max-width:700px){ .ws-action,.ws-clues section,.ws-reveal,.ws-pair,.ws-prompts { grid-template-columns:1fr; } .ws-page { min-height:0; } }
+
+.ws-echo { border-left:4px solid #bdcdb8; padding:.35em 1em; }
+.ws-echo[aria-hidden="true"] { visibility:hidden; }
+@media(prefers-reduced-motion:no-preference){
+ .ws-echo[aria-hidden="false"] { animation:ye-echo-in .55s both; }
+ @keyframes ye-echo-in { from { opacity:0; } to { opacity:1; } }
+}

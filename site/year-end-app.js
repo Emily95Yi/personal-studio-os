@@ -67,7 +67,7 @@ function updateHostTimer(value){
 }
 function syncHostTimer(){
   if(mode!=='host'||!hostTimer)return;
-  const step=hostSteps.find(s=>s.id===draft.currentStepId),nextId=step?.timerSeconds?step.id:null;
+  const step=hostSteps.find(s=>s.id===draft.currentStepId),nextId=step?.timerSeconds&&draft.currentSubStepId!=='memory:echo'?step.id:null;
   if(nextId===hostTimerId){if(nextId)updateHostTimer(hostTimer.snapshot());return;}
   if(hostTimerId)hostTimer.leave();
   hostTimerId=nextId;hostTimerSavedSecond=null;
@@ -208,9 +208,9 @@ function setHostExpression(revealed) {
 function move(delta) {
   if(mode==='host'){
     const next=hostMoveTarget(draft,delta);if(!next)return;
-    if(next.id===draft.currentStepId){if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
+    if(next.id===draft.currentStepId){if(next.sub!==undefined)navigate(next.id,next.sub);else if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
     if(isImaginationTransition(next.id)||isExplorationTransition(next.id)){if(!hostTransitioning)void moveHostWithFade(delta).catch(error=>toast(readableError(error),true));return;}
-    navigate(next.id,next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0');return;
+    navigate(next.id,next.sub??(next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0'));return;
   }
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
   if(mode==='participant')return participantNavigation.move(delta);
@@ -221,7 +221,7 @@ const isExplorationTransition=id=>[draft?.currentStepId,id].some(id=>['explorati
 async function moveHostWithFade(delta,targetId=null) {
   const next=targetId?{id:targetId}:hostMoveTarget(draft,delta);
   if (!next || hostTransitioning) return;
-  if(next.id===draft.currentStepId){if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
+  if(next.id===draft.currentStepId){if(next.sub!==undefined)navigate(next.id,next.sub);else if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
   hostTransitioning = true;
   const revision = navigationRevision, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, imagination=isImaginationTransition(next.id);
   const selector=imagination?'.ye-screen-body':'.ye-screen-main',axis=imagination?'X':'Y',distance=isExplorationTransition(next.id)?0:imagination?24:12;
@@ -236,7 +236,7 @@ async function moveHostWithFade(delta,targetId=null) {
     // A menu or keyboard selection takes precedence over an unfinished wheel gesture.
     if (revision !== navigationRevision) return;
     if(next.id==='writing')draft.hostWritingTopic=delta>0?0:4;
-    navigate(next.id,next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0');
+    navigate(next.id,next.sub??(next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0'));
     const nextMain = app.querySelector(selector);
     nextMain?.setAttribute('aria-busy','true');
     if (!reduced && nextMain?.animate) {

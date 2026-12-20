@@ -27,10 +27,12 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
   function place(art,frame,{review=false}={}){
     art.root.dataset.state=frame.state;
     if(frame.state==='waiting'){set(art.root,'opacity',0);art.paintedSettled=false;return;}
-    const dock=review?0:ease(frame.docking);
-    // The very same raster layers travel from the central stage to their final positions.
-    set(art.root,'transform',`translate(${mix(geometry.cx,geometry.width*groups[art.index].x,dock)} ${mix(geometry.cy,geometry.dockY,dock)}) scale(${mix(geometry.mainScale,geometry.dockScale,dock)})`);
-    set(art.root,'opacity',frame.state==='entering'?ease(frame.entering):1);
+    const dock=review?0:frame.docking;
+    const below=dock>=.5;
+    const x=below?geometry.width*groups[art.index].x:geometry.cx;
+    set(art.root,'transform',`translate(${x} ${below?geometry.dockY:geometry.cy}) scale(${below?geometry.dockScale:geometry.mainScale})`);
+    const opacity=frame.state==='entering'?ease(frame.entering):ease(Math.abs(2*dock-1));
+    set(art.root,'opacity',opacity);
     if(frame.state==='settled'&&art.paintedSettled)return;
     paintExplorationArt(art,frame,{still:reduceMotion||frame.state==='settled'});
     art.paintedSettled=frame.state==='settled';

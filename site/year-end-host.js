@@ -4,7 +4,7 @@ import { hostGroups, hostWheelDefaults } from './year-end-host-config.js';
 import { normalizeWritingSettings } from './year-end-host-player.js';
 import { explorationView, explorationReviewView } from './year-end-exploration-view.js';
 
-export const HOST_LAYOUT_VERSION = 10;
+export const HOST_LAYOUT_VERSION = 11;
 export function restoreHostState(saved = {}) {
   const previous={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-open','04':'imagine-first','04-new':'imagine-new','05':'writing-start','06':'future','07':'poem'};
   const original={'00':'welcome','01':'sense','02':'seasons','03':'wheel-open','04':'imagine-first','05':'writing-start','06':'future','07':'poem'};
@@ -19,25 +19,31 @@ export function restoreHostState(saved = {}) {
   const id=old==='wheel-supplement'?'wheel-classify':topic?'writing':replacements[old]??old;
   const names=Array.isArray(saved?.hostDimensionNames)&&(saved.hostLayoutVersion>=9||saved.hostDimensionNames.some(name=>typeof name==='string'&&name.trim()))?saved.hostDimensionNames:hostWheelDefaults;
   const wheelPhase=old==='wheel-supplement'?1:saved?.hostWheelPhase===1?1:0;
-  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:id==='wheel-classify'?'wheel:placement:'+wheelPhase:id==='draw'&&saved?.hostExpressionRevealed===true?'warmup:time':'0',hostLayoutVersion:HOST_LAYOUT_VERSION,
+  const timers={...saved?.hostTimers};
+  if(saved?.hostLayoutVersion<11)delete timers['memory-share'];
+  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:id==='memory-share'&&saved.currentSubStepId==='memory:echo'?'memory:echo':id==='wheel-classify'?'wheel:placement:'+wheelPhase:id==='draw'&&saved?.hostExpressionRevealed===true?'warmup:time':'0',hostLayoutVersion:HOST_LAYOUT_VERSION,
     hostExpressionRevealed:saved?.hostExpressionRevealed===true,
     hostWritingTopic:topic?Number(topic[1]):Math.max(0,Math.min(4,Math.trunc(Number(saved?.hostWritingTopic)||0))),
     hostWritingSettings:normalizeWritingSettings(saved?.hostWritingSettings),
     hostDimensionNames:Array.from({length:6},(_,i)=>typeof names[i]==='string'?names[i].slice(0,32):''),
     hostWheelPhase:wheelPhase,
     hostKeywordPositions:saved?.hostKeywordPositions&&typeof saved.hostKeywordPositions==='object'?saved.hostKeywordPositions:{},
-    hostTimers:saved?.hostTimers&&typeof saved.hostTimers==='object'?saved.hostTimers:{},
+    hostTimers:timers,
   };
 }
 // Both expression prompts are visible immediately; each navigation gesture changes page.
 export function hostMoveTarget(draft,delta) {
   if(delta!==1&&delta!==-1)return null;
+  if(draft.currentStepId==='memory-share'){
+    const echo=draft.currentSubStepId==='memory:echo';
+    if((delta===1&&!echo)||(delta===-1&&echo))return {id:'memory-share',sub:echo?'0':'memory:echo'};
+  }
   if(draft.currentStepId==='wheel-classify'){
     if(delta===1&&draft.hostWheelPhase!==1)return {id:'wheel-classify',wheelPhase:1};
     if(delta===-1&&draft.hostWheelPhase===1)return {id:'wheel-classify',wheelPhase:0};
   }
   const next=hostSteps[hostSteps.findIndex(step=>step.id===draft.currentStepId)+delta];
-  return next?{id:next.id,...(next.id==='wheel-classify'?{wheelPhase:delta<0?1:0}:{reveal:next.id==='draw'})}:null;
+  return next?{id:next.id,...(next.id==='memory-share'&&delta<0?{sub:'memory:echo'}:next.id==='wheel-classify'?{wheelPhase:delta<0?1:0}:{reveal:next.id==='draw'})}:null;
 }
 const text=value=>esc(value??'').replaceAll('\n','<br>');
 // Keep clauses together when a column has room; only a clause wider than the column may wrap internally.
@@ -64,7 +70,7 @@ function writingBody(step,draft) {
 export function hostShell(draft,content) {
   const step=current(draft),first=id=>hostSteps.find(s=>s.group===id).id;
   const menu=hostGroups.map(g=>`<div class="ye-screen-menu-group"><strong>${g.id} ${esc(g.title.split('：')[0])}</strong>${hostSteps.filter(s=>s.group===g.id).map((s,i)=>`<button type="button" data-ye-step="${s.id}" ${step.id===s.id?'aria-current="step"':''}><span>${String.fromCharCode(65+i)}</span>${esc(s.menuLabel??s.stage??g.title.split('：')[0])}</button>`).join('')}</div>`).join('');
-  return `<div class="ye-shell ye-host ye-screen" data-ye-root><header class="ye-screen-header"><div class="ye-screen-brand"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="" width="52" height="32"><span>一期一会<small>in Tokyo</small></span></a><span class="ye-screen-position" aria-label="当前环节">${step.group?step.group+' / 07':step.id==='welcome'?'欢迎':'手帐整理'}</span></div><nav class="ye-screen-progress" aria-label="七个体验环节">${hostGroups.map(g=>`<button type="button" data-ye-step="${first(g.id)}" aria-label="${esc(g.id+' '+g.title)}" ${step.group===g.id?'aria-current="step"':''}>${g.id}</button>`).join('')}</nav><div class="ye-screen-header-actions"><button type="button" class="ye-screen-qr" data-ye-action="qr" aria-label="参加者入口二维码" title="参加者入口二维码">${qrIcon}</button><button type="button" data-ye-action="fullscreen">全屏</button><button type="button" data-ye-action="settings" aria-label="更多设置">···</button></div></header><details class="ye-screen-menu" data-ye-host-menu><summary aria-label="打开活动环节">环节</summary><nav aria-label="环节与子阶段"><button type="button" data-ye-step="welcome" ${step.id==='welcome'?'aria-current="step"':''}>欢迎与入场</button>${menu}<button type="button" data-ye-step="journal" ${step.id==='journal'?'aria-current="step"':''}>整理我的年度手帐</button></nav></details><main id="main" class="ye-screen-main${step.kind==='arrival'?' ye-screen-main-welcome':''}" tabindex="-1">${content}</main>${step.timerSeconds?hostTimer(step):''}<aside class="ye-screen-margin-art" aria-hidden="true">${hostOrnament(step)}</aside><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
+  return `<div class="ye-shell ye-host ye-screen" data-ye-root><header class="ye-screen-header"><div class="ye-screen-brand"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="" width="52" height="32"><span>一期一会<small>in Tokyo</small></span></a><span class="ye-screen-position" aria-label="当前环节">${step.group?step.group+' / 07':step.id==='welcome'?'欢迎':'手帐整理'}</span></div><nav class="ye-screen-progress" aria-label="七个体验环节">${hostGroups.map(g=>`<button type="button" data-ye-step="${first(g.id)}" aria-label="${esc(g.id+' '+g.title)}" ${step.group===g.id?'aria-current="step"':''}>${g.id}</button>`).join('')}</nav><div class="ye-screen-header-actions"><button type="button" class="ye-screen-qr" data-ye-action="qr" aria-label="参加者入口二维码" title="参加者入口二维码">${qrIcon}</button><button type="button" data-ye-action="fullscreen">全屏</button><button type="button" data-ye-action="settings" aria-label="更多设置">···</button></div></header><details class="ye-screen-menu" data-ye-host-menu><summary aria-label="打开活动环节">环节</summary><nav aria-label="环节与子阶段"><button type="button" data-ye-step="welcome" ${step.id==='welcome'?'aria-current="step"':''}>欢迎与入场</button>${menu}<button type="button" data-ye-step="journal" ${step.id==='journal'?'aria-current="step"':''}>整理我的年度手帐</button></nav></details><main id="main" class="ye-screen-main${step.kind==='arrival'?' ye-screen-main-welcome':''}" tabindex="-1">${content}</main>${step.timerSeconds&&draft.currentSubStepId!=='memory:echo'?hostTimer(step):''}<aside class="ye-screen-margin-art" aria-hidden="true">${hostOrnament(step)}</aside><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
 }
 export function hostNotes(draft) {
   const step=current(draft),notes=step.notes??['按参加者的节奏留出停顿。可以跳过不想回答的问题，不催促切换。'];
@@ -88,7 +94,7 @@ function workshopBody(step){
   const lead=step.lead?`<p class="ws-lead">${esc(step.lead)}</p>`:'';
   switch(step.kind){
     case 'memory-action': return `<div class="ws-action">${blocks('ws-stack')}${memoryLine()}</div>`;
-    case 'memory-clues': return lead+`<div class="ws-clues">${step.clues.map(([q,words],i)=>`<section><p>${esc(q)}</p><div>${words.split(' ').map((w,j)=>`<span class="ye-tone-${(i+j)%4}">${esc(w)}</span>`).join('')}</div></section>`).join('')}</div>`;
+    case 'memory-clues': return `<div class="ws-clues">${step.clues.map(([q,words],i)=>`<section><p>${esc(q)}</p><div>${words.split(' ').map((w,j)=>`<span class="ye-tone-${(i+j)%4}">${esc(w)}</span>`).join('')}</div></section>`).join('')}</div>`;
     case 'story-focus': return lead+'<p>对于这个故事，此刻的你……</p>'+blocks('ws-intents');
     case 'story-reveal': return `<div class="ws-reveal"><div>${step.actions.map(p=>`<p>${esc(p)}</p>`).join('')}</div>${hostCards(3)}</div>`+blocks('ws-prompts');
     case 'pair-share': return lead+blocks('ws-pair')+(step.closing?`<aside class="ws-close"><p>${esc(step.closing)}</p><strong>「它让我想到了……」</strong></aside>`:'');
@@ -99,7 +105,8 @@ export function hostPage(draft) {
   if(step.kind==='arrival')return welcomePage(step);
   if(step.kind==='exploration')return `<article class="ye-screen-page ye-screen-page-exploration" data-ye-host-page="${step.id}">${explorationView()}</article>`;
   const workshop=workshopBody(step);
-  if(workshop)return `<article class="ye-screen-page ws-page" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1><p class="ye-screen-stage">${esc(step.stage)}</p></header><div class="ye-screen-body ws-body">${workshop}</div>${step.hint?`<p class="ws-hint">${text(step.hint)}</p>`:''}</article>`;
+  if(workshop)return `<article class="ye-screen-page ws-page" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header><div class="ye-screen-body ws-body">${workshop}${step.echo?`<p class="ws-echo" aria-hidden="${draft.currentSubStepId!=='memory:echo'}">${esc(step.echo)}</p>`:''}</div>${step.hint?`<p class="ws-hint">${text(step.hint)}</p>`:''}</article>`;
+  if(step.id==='break')return `<article class="ye-screen-page ye-screen-page-closing" data-ye-host-page="break"><p class="ye-screen-core">${text(step.prompt)}</p></article>`;
   const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
   let body='';
   if(step.kind==='exploration-review')body=explorationReviewView();
@@ -107,7 +114,7 @@ export function hostPage(draft) {
   if(step.kind==='warmup-expression')body=expressionBody(step);
   if(step.kind==='warmup-meet')body=`<p class="ye-screen-warmup-lead">${esc(step.lead)}</p><div class="ye-screen-introductions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.question)}</h2><p>${copy(d.description)}</p></section>`).join('')}</div><p class="ye-screen-warmup-time">${esc(step.shareTime)}</p><div class="ye-screen-warmup-listening" aria-label="倾听提示">${step.listening.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
   if(step.kind==='wheel-define')body=`<div class="ye-wheel-define-layout"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'define')}</div><div class="ye-wheel-definition-copy"><div class="ye-wheel-definition-guidance">${step.actions.map(line=>`<p>${copy(line)}</p>`).join('')}</div><div class="ye-wheel-dimensions" aria-label="六个可调整的默认维度">${draft.hostDimensionNames.map((name,i)=>`<label class="ye-tone-${i%5}"><span>${i+1}</span><input type="text" data-ye-host-dimension="${i}" value="${esc(name)}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false"></label>`).join('')}</div></div></div><div class="ye-wheel-keywords" data-ye-keyword-cloud aria-label="可拖动的维度参考词">${step.keywords.map((word,i)=>`<button type="button" data-ye-wheel-keyword="${i}" class="ye-tone-${i%5}" aria-label="${esc(word)}，可拖动或用方向键移动">${esc(word)}</button>`).join('')}</div>`;
-  if(step.kind==='wheel-placement')body=`<div class="ye-wheel-placement-layout ${draft.hostWheelPhase===1?'is-supplement':''}" data-ye-wheel-placement data-phase="${draft.hostWheelPhase===1?1:0}"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'placement')}</div><div>${actions(step.actions)}<div class="ye-wheel-phase-controls" aria-label="图卡放置示意"><button type="button" data-ye-action="host-wheel-phase" data-phase="0" aria-pressed="${draft.hostWheelPhase!==1}">已翻开的6张</button><button type="button" data-ye-action="host-wheel-phase" data-phase="1" aria-pressed="${draft.hostWheelPhase===1}">翻开保留的3张</button></div></div></div>`;
+  if(step.kind==='wheel-placement')body=`<div class="ye-wheel-placement-layout ${draft.hostWheelPhase===1?'is-supplement':''}" data-ye-wheel-placement data-phase="${draft.hostWheelPhase===1?1:0}"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'placement')}</div><div>${actions(step.actions)}</div></div>`;
   if(step.kind==='wheel-global')body=`<div class="ye-wheel-global-guidance">${step.actions.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
   if(step.kind==='reflection')body=actions(step.actions)+questions(step.optional??[],{accent:true});
   if(step.kind==='sharing')body=`<div class="ye-screen-sharing"><div>${section('轮流向大家介绍',actions(step.actions))}<p class="ye-screen-share"><strong>${esc(step.shareTime)}</strong></p></div>${section('一起倾听',questions(step.listening))}</div>`;
@@ -131,7 +138,7 @@ export function hostWheel(names = [],variant='define') {
   const card=([x,y,zone,r],kind)=>`<g class="ye-wheel-card-${kind}"><rect data-ye-wheel-card="${kind}" data-zone="${zone}" x="${x}" y="${y}" width="40" height="57" rx="4" transform="rotate(${r} ${x+20} ${y+28})" fill="${kind==='existing'?'#fffdf9':'#f8f0df'}" stroke="#899f97" stroke-width="1.5"/></g>`;
   const cards=variant==='define'?'':positions.map(p=>card(p,'existing')).join('')+waiting.map(p=>card(p,'waiting')).join('');
   const labels=dimensions.map((_,i)=>{const angle=(-60+i*60)*Math.PI/180;return `<text x="${200+112*Math.cos(angle)}" y="${200+112*Math.sin(angle)}" class="ye-wheel-zone-label" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;}).join('');
-  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'六个可调整维度的生命之轮':'已翻开六张，再翻开保留的三张，共九张图卡'}">${sectors}${labels}${cards}</svg></div>`;
+  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'六个可调整维度的生命之轮':'图卡落在生活维度中的摆放示意'}">${sectors}${labels}${cards}</svg></div>`;
 }
 
 function hostTimer(step){

@@ -52,8 +52,8 @@ test('Host wheel starts with editable defaults and preserves the seven-stage flo
   const d={...newDraft('host'),...restoreHostState(),currentStepId:'wheel-define'};
   let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.deepEqual(d.hostDimensionNames,hostWheelDefaults);for(const word of hostWheelKeywords)assert.ok(html.includes(word));
   d.hostDimensionNames[0]='自己的<维度>';assert.match(stepView(d,'host',{}),/自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
-  d.currentStepId='wheel-classify';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,6);assert.equal((html.match(/data-zone="0"/g)||[]).length,3);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/全部9张图卡/);assert.match(plain(html),/一个维度可以放多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
-  d.currentStepId='wheel-observe';html=stepView(d,'host',{});assert.doesNotMatch(html,/<svg|<img/);assert.equal((html.match(/<li/g)||[]).length,5);
+  d.currentStepId='wheel-classify';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,6);assert.equal((html.match(/data-zone="0"/g)||[]).length,3);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/手上全部图卡/);assert.match(plain(html),/一个维度可以放多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
+  d.currentStepId='wheel-observe';html=stepView(d,'host',{});assert.doesNotMatch(html,/<svg|<img/);assert.match(plain(html),/充了电，还是花了力气/);assert.match(plain(html),/自由书写3分钟/);
   d.currentStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/一两个此刻想分享的发现/);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
   assert.deepEqual(hostSteps.filter(s=>s.group==='04').map(s=>s.id),['wheel-define','wheel-classify','wheel-observe','wheel-share']);
 });
@@ -149,8 +149,13 @@ test('Annual recall pairs five memory prompts with their clues before timed shar
     assert.ok(plain(view(recall[1].id)).includes(question));
     for(const word of words.split(' '))assert.ok(plain(view(recall[1].id)).includes(word));
   }
-  assert.equal(recall[2].timerSeconds,120);
-  const sequence=['exploration',...recall.map(s=>s.id),'imagine-first'];
+  assert.equal(recall[2].timerSeconds,180);
+  const sequence=['exploration',...recall.map(s=>s.id)];
+  const sharing={currentStepId:'memory-share'},echo={...sharing,currentSubStepId:'memory:echo'};
+  assert.equal(hostMoveTarget(sharing,1).sub,'memory:echo');
+  assert.equal(hostMoveTarget(echo,-1).sub,'0');
+  assert.equal(hostMoveTarget(echo,1).id,'imagine-first');
+  assert.equal(hostMoveTarget({currentStepId:'imagine-first'},-1).sub,'memory:echo');
   for(let i=1;i<sequence.length;i++){
     assert.equal(hostMoveTarget({currentStepId:sequence[i-1]},1).id,sequence[i]);
     assert.equal(hostMoveTarget({currentStepId:sequence[i]},-1).id,sequence[i-1]);
@@ -159,9 +164,9 @@ test('Annual recall pairs five memory prompts with their clues before timed shar
 
 test('Host uses two rounds of physical cards and closes with an anonymous blessing',()=>{
   const view=id=>plain(stepView({...restoreHostState(),currentStepId:id},'host',{}));
-  assert.match(view('seasons'),/选择4张/);
+  assert.match(view('seasons'),/选择图卡/);
   assert.match(view('imagine-new'),/随机抽取5张.*其中2张依次翻开.*剩余3张/);
-  assert.match(view('wheel-classify'),/保留的3张.*全部9张/);
+  assert.match(view('wheel-classify'),/手上全部图卡/);
   assert.match(view('blessing'),/不需要署名.*匿名交换/);
   for(const step of hostSteps)assert.doesNotMatch(view(step.id),/诗歌卡|抽卡补全|回望四季|天使卡|设计用意/);
 });
