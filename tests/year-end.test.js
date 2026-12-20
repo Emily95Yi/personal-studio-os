@@ -38,9 +38,9 @@ test('public sensing is introduction only; workshop pages never expose digital c
 });
 test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   const d={...newDraft('host'),...restoreHostState()};
-  assert.equal(hostSteps.length,21);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
+  assert.equal(hostSteps.length,19);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
   assert.deepEqual([...new Set(hostSteps.map(s=>s.group).filter(Boolean))],['01','02','03','04','05','06','07']);
-  assert.equal(hostSteps.filter(s=>s.group==='01').length,4);assert.equal(hostSteps.filter(s=>s.group==='03').length,4);assert.equal(hostSteps.filter(s=>s.group==='04').length,4);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
+  assert.equal(hostSteps.filter(s=>s.group==='01').length,4);assert.equal(hostSteps.filter(s=>s.group==='03').length,3);assert.equal(hostSteps.filter(s=>s.group==='04').length,3);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
     assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal|host-controls)"|ye-screen-control-toggle|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);assert.match(html,/ye-screen-margin-art/);
     assert.match(html,/七个体验环节/);
@@ -53,9 +53,9 @@ test('Host wheel starts with editable defaults and preserves the seven-stage flo
   let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.deepEqual(d.hostDimensionNames,hostWheelDefaults);for(const word of hostWheelKeywords)assert.ok(html.includes(word));
   d.hostDimensionNames[0]='自己的<维度>';assert.match(stepView(d,'host',{}),/自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
   d.currentStepId='wheel-classify';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,6);assert.equal((html.match(/data-zone="0"/g)||[]).length,3);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/手上全部图卡/);assert.match(plain(html),/一个维度可以放多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
-  d.currentStepId='wheel-observe';html=stepView(d,'host',{});assert.doesNotMatch(html,/<svg|<img/);assert.match(plain(html),/充了电，还是花了力气/);assert.match(plain(html),/自由书写3分钟/);
-  d.currentStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/一两个此刻想分享的发现/);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
-  assert.deepEqual(hostSteps.filter(s=>s.group==='04').map(s=>s.id),['wheel-define','wheel-classify','wheel-observe','wheel-share']);
+  d.currentStepId='wheel-observe';html=stepView(d,'host',{});assert.doesNotMatch(html,/<svg|<img/);assert.match(plain(html),/满意度/);assert.match(plain(html),/自由书写3分钟/);
+  d.currentSubStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/每人约4分钟/);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
+  assert.deepEqual(hostSteps.filter(s=>s.group==='04').map(s=>s.id),['wheel-define','wheel-classify','wheel-observe']);
 });
 test('Host wheel migrations retain custom names and intentional blanks; placement reverses within one page',()=>{
  assert.deepEqual(restoreHostState({hostLayoutVersion:8,hostDimensionNames:Array(6).fill('')}).hostDimensionNames,hostWheelDefaults);
@@ -64,10 +64,11 @@ test('Host wheel migrations retain custom names and intentional blanks; placemen
  assert.deepEqual(hostMoveTarget({currentStepId:'wheel-classify',hostWheelPhase:0},1),{id:'wheel-classify',wheelPhase:1});assert.deepEqual(hostMoveTarget({currentStepId:'wheel-classify',hostWheelPhase:1},-1),{id:'wheel-classify',wheelPhase:0});assert.deepEqual(hostMoveTarget({currentStepId:'wheel-observe'},-1),{id:'wheel-classify',wheelPhase:1});assert.deepEqual(hostMoveTarget({currentStepId:'wheel-classify',hostWheelPhase:1},1),{id:'wheel-observe',reveal:false});
 });
 test('Host migration preserves old positions, custom dimensions and the selected writing topic',()=>{
+  assert.equal(restoreHostState(null).currentStepId,'welcome');
   const mappings={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-define','04':'imagine-first','04-new':'imagine-new','05':'writing','06':'future','07':'blessing'};
   for(const [old,id] of Object.entries(mappings))assert.equal(restoreHostState({hostLayoutVersion:4,currentStepId:old}).currentStepId,id);
   assert.equal(restoreHostState({currentStepId:'02'}).currentStepId,'seasons');
-  for(const [old,id] of Object.entries({'wheel-open':'wheel-define','wheel-review':'wheel-observe','wheel-focus':'imagine-share','imagine-compose':'imagine-new','writing-all':'writing'}))assert.equal(restoreHostState({hostLayoutVersion:5,currentStepId:old}).currentStepId,id);
+  for(const [old,id] of Object.entries({'wheel-open':'wheel-define','wheel-review':'wheel-observe','wheel-focus':'imagine-new','imagine-compose':'imagine-new','writing-all':'writing'}))assert.equal(restoreHostState({hostLayoutVersion:5,currentStepId:old}).currentStepId,id);
   const saved=restoreHostState({hostLayoutVersion:5,currentStepId:'writing-2',hostDimensionNames:['自己的维度']});
   assert.equal(saved.currentStepId,'writing');assert.equal(saved.hostWritingTopic,2);assert.equal(saved.hostDimensionNames[0],'自己的维度');assert.equal(restoreHostState({hostLayoutVersion:6,currentStepId:'missing'}).currentStepId,'welcome');
   assert.deepEqual(restoreHostState({hostLayoutVersion:6,currentStepId:'writing',hostWritingTopic:4,hostWritingSettings:{enabled:false,durationSeconds:40}}).hostWritingSettings,{enabled:false,durationSeconds:40});
@@ -81,14 +82,18 @@ test('Host writing has five stable tabs, all seventeen questions and only a loca
 });
 test('Host imagination combines one chosen card with two revealed cards before sharing and resting',()=>{
   const steps=hostSteps.filter(s=>s.group==='03');
-  assert.deepEqual(steps.map(s=>s.id),['imagine-first','imagine-new','imagine-share','break']);
-  for(const step of steps.slice(0,3)){
+  assert.deepEqual(steps.map(s=>s.id),['imagine-first','imagine-new','break']);
+  for(const step of steps.slice(0,2)){
     const html=stepView({...restoreHostState(),currentStepId:step.id},'host',{});
     assert.ok(html.includes('<h1>'+step.title+'</h1>'));
     assert.ok(html.includes(step.stage));
     for(const group of step.groups) for(const line of group) assert.ok(plain(html).includes(line));
   }
-  assert.equal(steps[2].timerSeconds,240);
+  const restored=restoreHostState({hostLayoutVersion:11,currentStepId:'imagine-share'});
+  assert.equal(restored.currentSubStepId,'imagine-share');
+  assert.equal(hostMoveTarget(restored,1).sub,'story:echo');
+  assert.equal(hostMoveTarget(restored,-1).sub,'0');
+  assert.equal(hostMoveTarget({currentStepId:'break'},-1).sub,'story:echo');
 });
 test('journals retain all raw content and transform values, accept blank drafts and escape user HTML',()=>{
   const d=newDraft('public');record(d,'writing').memo='<img onerror=alert(1)>\n日本語';record(d,'season-spring').memo='only memo';

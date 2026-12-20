@@ -4,7 +4,16 @@ import { hostGroups, hostWheelDefaults } from './year-end-host-config.js';
 import { normalizeWritingSettings } from './year-end-host-player.js';
 import { explorationView, explorationReviewView } from './year-end-exploration-view.js';
 
-export const HOST_LAYOUT_VERSION = 11;
+export const HOST_LAYOUT_VERSION = 12;
+const phases={
+  'memory-share':['0','memory:echo'],
+  'imagine-new':['0','imagine-share','story:echo'],
+  'wheel-observe':['0','wheel-share'],
+};
+export function hostTimerStep(step,sub){
+  if(sub==='imagine-share'||sub==='wheel-share')return {id:sub,timerSeconds:240};
+  return sub==='memory:echo'||!step?.timerSeconds?null:step;
+}
 export function restoreHostState(saved = {}) {
   const previous={'01':'welcome','02':'sense','03':'seasons','03-wheel':'wheel-open','04':'imagine-first','04-new':'imagine-new','05':'writing-start','06':'future','07':'poem'};
   const original={'00':'welcome','01':'sense','02':'seasons','03':'wheel-open','04':'imagine-first','05':'writing-start','06':'future','07':'poem'};
@@ -16,12 +25,15 @@ export function restoreHostState(saved = {}) {
     'writing-start':'writing','writing-all':'writing','poem':'blessing','exploration-review':'closing',
   };
   const topic=/^writing-([0-4])$/.exec(old??'');
-  const id=old==='wheel-supplement'?'wheel-classify':topic?'writing':replacements[old]??old;
+  const previousId=old==='wheel-supplement'?'wheel-classify':topic?'writing':replacements[old]??old;
+  const id=previousId==='imagine-share'?'imagine-new':previousId==='wheel-share'?'wheel-observe':previousId;
+  const savedSub=id===previousId?saved?.currentSubStepId:previousId;
+  const phase=phases[id]?.includes(savedSub)?savedSub:'0';
   const names=Array.isArray(saved?.hostDimensionNames)&&(saved.hostLayoutVersion>=9||saved.hostDimensionNames.some(name=>typeof name==='string'&&name.trim()))?saved.hostDimensionNames:hostWheelDefaults;
   const wheelPhase=old==='wheel-supplement'?1:saved?.hostWheelPhase===1?1:0;
   const timers={...saved?.hostTimers};
   if(saved?.hostLayoutVersion<11)delete timers['memory-share'];
-  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:id==='memory-share'&&saved.currentSubStepId==='memory:echo'?'memory:echo':id==='wheel-classify'?'wheel:placement:'+wheelPhase:id==='draw'&&saved?.hostExpressionRevealed===true?'warmup:time':'0',hostLayoutVersion:HOST_LAYOUT_VERSION,
+  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:id==='wheel-classify'?'wheel:placement:'+wheelPhase:id==='draw'&&saved?.hostExpressionRevealed===true?'warmup:time':phase,hostLayoutVersion:HOST_LAYOUT_VERSION,
     hostExpressionRevealed:saved?.hostExpressionRevealed===true,
     hostWritingTopic:topic?Number(topic[1]):Math.max(0,Math.min(4,Math.trunc(Number(saved?.hostWritingTopic)||0))),
     hostWritingSettings:normalizeWritingSettings(saved?.hostWritingSettings),
@@ -34,16 +46,17 @@ export function restoreHostState(saved = {}) {
 // Both expression prompts are visible immediately; each navigation gesture changes page.
 export function hostMoveTarget(draft,delta) {
   if(delta!==1&&delta!==-1)return null;
-  if(draft.currentStepId==='memory-share'){
-    const echo=draft.currentSubStepId==='memory:echo';
-    if((delta===1&&!echo)||(delta===-1&&echo))return {id:'memory-share',sub:echo?'0':'memory:echo'};
+  const sequence=phases[draft.currentStepId];
+  if(sequence){
+    const sub=sequence[sequence.indexOf(draft.currentSubStepId??'0')+delta];
+    if(sub)return {id:draft.currentStepId,sub};
   }
   if(draft.currentStepId==='wheel-classify'){
     if(delta===1&&draft.hostWheelPhase!==1)return {id:'wheel-classify',wheelPhase:1};
     if(delta===-1&&draft.hostWheelPhase===1)return {id:'wheel-classify',wheelPhase:0};
   }
   const next=hostSteps[hostSteps.findIndex(step=>step.id===draft.currentStepId)+delta];
-  return next?{id:next.id,...(next.id==='memory-share'&&delta<0?{sub:'memory:echo'}:next.id==='wheel-classify'?{wheelPhase:delta<0?1:0}:{reveal:next.id==='draw'})}:null;
+  return next?{id:next.id,...(phases[next.id]&&delta<0?{sub:phases[next.id].at(-1)}:next.id==='wheel-classify'?{wheelPhase:delta<0?1:0}:{reveal:next.id==='draw'})}:null;
 }
 const text=value=>esc(value??'').replaceAll('\n','<br>');
 // Keep clauses together when a column has room; only a clause wider than the column may wrap internally.
@@ -69,8 +82,9 @@ function writingBody(step,draft) {
 }
 export function hostShell(draft,content) {
   const step=current(draft),first=id=>hostSteps.find(s=>s.group===id).id;
+  const timer=hostTimerStep(step,draft.currentSubStepId);
   const menu=hostGroups.map(g=>`<div class="ye-screen-menu-group"><strong>${g.id} ${esc(g.title.split('：')[0])}</strong>${hostSteps.filter(s=>s.group===g.id).map((s,i)=>`<button type="button" data-ye-step="${s.id}" ${step.id===s.id?'aria-current="step"':''}><span>${String.fromCharCode(65+i)}</span>${esc(s.menuLabel??s.stage??g.title.split('：')[0])}</button>`).join('')}</div>`).join('');
-  return `<div class="ye-shell ye-host ye-screen" data-ye-root><header class="ye-screen-header"><div class="ye-screen-brand"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="" width="52" height="32"><span>一期一会<small>in Tokyo</small></span></a><span class="ye-screen-position" aria-label="当前环节">${step.group?step.group+' / 07':step.id==='welcome'?'欢迎':'手帐整理'}</span></div><nav class="ye-screen-progress" aria-label="七个体验环节">${hostGroups.map(g=>`<button type="button" data-ye-step="${first(g.id)}" aria-label="${esc(g.id+' '+g.title)}" ${step.group===g.id?'aria-current="step"':''}>${g.id}</button>`).join('')}</nav><div class="ye-screen-header-actions"><button type="button" class="ye-screen-qr" data-ye-action="qr" aria-label="参加者入口二维码" title="参加者入口二维码">${qrIcon}</button><button type="button" data-ye-action="fullscreen">全屏</button><button type="button" data-ye-action="settings" aria-label="更多设置">···</button></div></header><details class="ye-screen-menu" data-ye-host-menu><summary aria-label="打开活动环节">环节</summary><nav aria-label="环节与子阶段"><button type="button" data-ye-step="welcome" ${step.id==='welcome'?'aria-current="step"':''}>欢迎与入场</button>${menu}<button type="button" data-ye-step="journal" ${step.id==='journal'?'aria-current="step"':''}>整理我的年度手帐</button></nav></details><main id="main" class="ye-screen-main${step.kind==='arrival'?' ye-screen-main-welcome':''}" tabindex="-1">${content}</main>${step.timerSeconds&&draft.currentSubStepId!=='memory:echo'?hostTimer(step):''}<aside class="ye-screen-margin-art" aria-hidden="true">${hostOrnament(step)}</aside><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
+  return `<div class="ye-shell ye-host ye-screen" data-ye-root><header class="ye-screen-header"><div class="ye-screen-brand"><a href="#/public/yiqiyihui" aria-label="一期一会首页"><img src="./yiqiyihui-web-logo-dark.svg" alt="" width="52" height="32"><span>一期一会<small>in Tokyo</small></span></a><span class="ye-screen-position" aria-label="当前环节">${step.group?step.group+' / 07':step.id==='welcome'?'欢迎':'手帐整理'}</span></div><nav class="ye-screen-progress" aria-label="七个体验环节">${hostGroups.map(g=>`<button type="button" data-ye-step="${first(g.id)}" aria-label="${esc(g.id+' '+g.title)}" ${step.group===g.id?'aria-current="step"':''}>${g.id}</button>`).join('')}</nav><div class="ye-screen-header-actions"><button type="button" class="ye-screen-qr" data-ye-action="qr" aria-label="参加者入口二维码" title="参加者入口二维码">${qrIcon}</button><button type="button" data-ye-action="fullscreen">全屏</button><button type="button" data-ye-action="settings" aria-label="更多设置">···</button></div></header><details class="ye-screen-menu" data-ye-host-menu><summary aria-label="打开活动环节">环节</summary><nav aria-label="环节与子阶段"><button type="button" data-ye-step="welcome" ${step.id==='welcome'?'aria-current="step"':''}>欢迎与入场</button>${menu}<button type="button" data-ye-step="journal" ${step.id==='journal'?'aria-current="step"':''}>整理我的年度手帐</button></nav></details><main id="main" class="ye-screen-main${step.kind==='arrival'?' ye-screen-main-welcome':''}" tabindex="-1">${content}</main>${timer?hostTimer(timer):''}<aside class="ye-screen-margin-art" aria-hidden="true">${hostOrnament(step)}</aside><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog" data-ye-dialog></dialog></div>`;
 }
 export function hostNotes(draft) {
   const step=current(draft),notes=step.notes??['按参加者的节奏留出停顿。可以跳过不想回答的问题，不催促切换。'];
@@ -89,23 +103,33 @@ function memoryLine(){
   const drawings=cards.map(([asset,x,y,angle])=>`<g transform="translate(${x} ${y}) rotate(${angle} 42 57)">${asset.startsWith('completed/')?'<rect x="3" y="4" width="80" height="106" rx="6" fill="#faf4e7" stroke="#d1c5a9"/>':''}<image href="./exploration/${asset}.webp" width="85" height="115"/></g>`).join('');
   return `<figure class="memory-line"><svg viewBox="0 0 520 350" role="img" aria-label="四张图卡散放在起伏的线旁，其中一张独立放置"><path d="M6 220 C52 188 77 291 133 215 S189 89 239 139 S293 263 351 194 S427 142 499 179" fill="none" stroke="#9abaaa" stroke-width="4" stroke-linecap="round"/>${drawings}</svg><figcaption>随你摆放，这只是其中一种可能。</figcaption></figure>`;
 }
-function workshopBody(step){
+function workshopBody(step,sub){
   const blocks=(style)=>`<div class="${style}">${step.groups.map(([title,...lines],i)=>`<section class="ye-tone-${i}"><h2>${esc(title)}</h2>${lines.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
   const lead=step.lead?`<p class="ws-lead">${esc(step.lead)}</p>`:'';
   switch(step.kind){
     case 'memory-action': return `<div class="ws-action">${blocks('ws-stack')}${memoryLine()}</div>`;
     case 'memory-clues': return `<div class="ws-clues">${step.clues.map(([q,words],i)=>`<section><p>${esc(q)}</p><div>${words.split(' ').map((w,j)=>`<span class="ye-tone-${(i+j)%4}">${esc(w)}</span>`).join('')}</div></section>`).join('')}</div>`;
     case 'story-focus': return lead+'<p>对于这个故事，此刻的你……</p>'+blocks('ws-intents');
-    case 'story-reveal': return `<div class="ws-reveal"><div>${step.actions.map(p=>`<p>${esc(p)}</p>`).join('')}</div>${hostCards(3)}</div>`+blocks('ws-prompts');
-    case 'pair-share': return lead+blocks('ws-pair')+(step.closing?`<aside class="ws-close"><p>${esc(step.closing)}</p><strong>「它让我想到了……」</strong></aside>`:'');
+    case 'story-reveal': {
+      if(sub==='imagine-share'||sub==='story:echo'){
+        const closing=sub==='story:echo'?`<aside class="ws-close"><p>${esc(step.closing)}</p><strong>「它让我想到了……」</strong><p class="ws-hint">${esc(step.boundary)}</p></aside>`:'';
+        return `<h2>分享你的新发现</h2>${blocks('ws-prompts')}<section><h2>听见他人的联想</h2><p>${esc(step.listening)}</p></section>${closing}`;
+      }
+      return `<div class="ws-reveal"><div>${step.actions.map(p=>`<p>${esc(p)}</p>`).join('')}</div>${hostCards(3)}</div>`+blocks('ws-prompts');
+    }
+    case 'pair-share': return lead+blocks('ws-pair');
+    case 'wheel-overview': return `<div class="ws-whole">${actions(step.actions)}${questions(step.optional,{accent:true})}</div>`;
+
   }
 }
 export function hostPage(draft) {
   const step=current(draft);
   if(step.kind==='arrival')return welcomePage(step);
   if(step.kind==='exploration')return `<article class="ye-screen-page ye-screen-page-exploration" data-ye-host-page="${step.id}">${explorationView()}</article>`;
-  const workshop=workshopBody(step);
-  if(workshop)return `<article class="ye-screen-page ws-page" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header><div class="ye-screen-body ws-body">${workshop}${step.echo?`<p class="ws-echo" aria-hidden="${draft.currentSubStepId!=='memory:echo'}">${esc(step.echo)}</p>`:''}</div>${step.hint?`<p class="ws-hint">${text(step.hint)}</p>`:''}</article>`;
+  const workshop=workshopBody(step,draft.currentSubStepId);
+  const sharing=draft.currentSubStepId==='imagine-share'||draft.currentSubStepId==='story:echo';
+  const workshopHint=sharing?'':draft.currentSubStepId==='wheel-share'?'自由分享，每人约4分钟':step.hint;
+  if(workshop)return `<article class="ye-screen-page ws-page" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header><div class="ye-screen-body ws-body${sharing?' ws-sharing':''}">${workshop}${step.echo?`<p class="ws-echo" aria-hidden="${draft.currentSubStepId!=='memory:echo'}">${esc(step.echo)}</p>`:''}</div>${workshopHint?`<p class="ws-hint">${text(workshopHint)}</p>`:''}</article>`;
   if(step.id==='break')return `<article class="ye-screen-page ye-screen-page-closing" data-ye-host-page="break"><p class="ye-screen-core">${text(step.prompt)}</p></article>`;
   const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
   let body='';

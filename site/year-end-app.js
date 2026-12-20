@@ -3,7 +3,7 @@ import { removeParticipantPhoto } from './year-end-participant-model.js';
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
 import { createHostTimer } from './year-end-host-timer.js';
 import { createWritingPlayer, writingWheelTarget } from './year-end-host-player.js';
-import { restoreHostState, HOST_LAYOUT_VERSION, hostNotes, hostMoveTarget } from './year-end-host.js';
+import { restoreHostState, HOST_LAYOUT_VERSION, hostTimerStep, hostNotes, hostMoveTarget } from './year-end-host.js';
 import { eventConfig, seasons, dimensions, deck, steps, hostSteps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
 import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
 import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
@@ -67,7 +67,8 @@ function updateHostTimer(value){
 }
 function syncHostTimer(){
   if(mode!=='host'||!hostTimer)return;
-  const step=hostSteps.find(s=>s.id===draft.currentStepId),nextId=step?.timerSeconds&&draft.currentSubStepId!=='memory:echo'?step.id:null;
+  const step=hostTimerStep(hostSteps.find(s=>s.id===draft.currentStepId),draft.currentSubStepId);
+  const nextId=step?.id??null;
   if(nextId===hostTimerId){if(nextId)updateHostTimer(hostTimer.snapshot());return;}
   if(hostTimerId)hostTimer.leave();
   hostTimerId=nextId;hostTimerSavedSecond=null;
