@@ -14,7 +14,7 @@ function memo(draft,field){
   const hideLabel=['writing','future','year-review'].includes(field.slot);
   return `<div class="yp-field${dimension?' yp-dimension':''}${field.size?' yp-size-'+field.size:''}" data-ye-record="${esc(field.slot)}">${hideLabel?'':label}<textarea id="yp-memo-${esc(field.slot)}" data-ye-memo="${esc(field.slot)}" aria-label="${esc(field.title)} Memo" rows="${field.size==='writing'?9:field.size==='future'?6:dimension?1:2}" placeholder="Memo">${esc(content)}</textarea></div>`;
 }
-export function participantWelcome(){return `<section class="yp-welcome" data-yp-welcome><div class="yp-welcome-intro"><h1>留一点时间给自己</h1><p>活动时随手记下，<br>结束后再慢慢整理。</p></div><div class="yp-welcome-notes"><p>关闭后再次进入，可以继续记录。<br>请使用同一设备和浏览器。</p></div>${button('<span>向下滑动开始</span><span aria-hidden="true">↓</span>','start','class="yp-start-cue"')}</section>`;}
+export function participantWelcome(){return `<section class="yp-welcome" data-yp-welcome><div class="yp-welcome-intro"><h1>留一点时间给自己</h1><p>借助图卡、书写和分享，慢慢回望2026，<br>为新的一年留一点空间。</p><p>活动时随手记下，<br>结束后生成属于你的年末梳理手帐。</p></div><div class="yp-welcome-notes"><p>关闭后再次进入，可以继续记录。<br>请使用同一设备和浏览器。</p></div>${button('<span>向下滑动开始</span><span aria-hidden="true">↓</span>','start','class="yp-start-cue"')}</section>`;}
 export function participantShell(draft,content,state){
   const journal=state.view==='journal',section=participantPages.find(s=>s.key===draft.currentStepId),collection=!journal&&draft.started&&draft.currentStepId==="collection";
   const title=journal?'我的年度梳理手帐':collection?'回看我的记录':section?.title??'留一点时间给自己';

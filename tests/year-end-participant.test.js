@@ -41,6 +41,8 @@ test('swipe through writing, paper prompts and a shared recap',()=>{
    assert.ok(collectionView(restored).includes(value));
    assert.equal(journalData(restored).records.filter(r=>r.memo===value).length,1);
  }
+ assert.ok(welcome('participant').includes('借助图卡、书写和分享，慢慢回望2026，<br>为新的一年留一点空间。'));
+ assert.ok(welcome('participant').includes('活动时随手记下，<br>结束后生成属于你的年末梳理手帐。'));
  assert.doesNotMatch(welcome('participant'),/默认选中投屏|记得导出手帐|清理浏览器数据/);
  assert.equal(journalData(draft).records.filter(r=>r.memo==='联想记录').length,1);
 });
