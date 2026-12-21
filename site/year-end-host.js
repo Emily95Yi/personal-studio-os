@@ -123,7 +123,11 @@ export function hostPage(draft) {
   if(step.kind==='exploration')return `<article class="ye-screen-page ye-screen-page-exploration" data-ye-host-page="${step.id}">${explorationView()}</article>`;
   const workshop=workshopBody(step,draft.currentSubStepId);
   const sharing=draft.currentSubStepId==='imagine-share'||draft.currentSubStepId==='story:echo';
-  const workshopHint=sharing?step.revisit:draft.currentSubStepId==='wheel-share'?'自由分享，每人约4分钟':step.hint;
+  const workshopHint={
+    'imagine-share':'',
+    'story:echo':step.revisit,
+    'wheel-share':'自由分享，每人约4分钟',
+  }[draft.currentSubStepId]??step.hint;
   if(workshop)return `<article class="ye-screen-page ws-page" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header><div class="ye-screen-body ws-body${sharing?' ws-sharing':''}">${workshop}${step.echo?`<p class="ws-echo" aria-hidden="${draft.currentSubStepId!=='memory:echo'}">${esc(step.echo)}</p>`:''}</div>${workshopHint?`<p class="ws-hint">${text(workshopHint)}</p>`:''}</article>`;
   if(step.id==='break')return `<article class="ye-screen-page ye-screen-page-closing" data-ye-host-page="break"><p class="ye-screen-core">${text(step.prompt)}</p></article>`;
   const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';

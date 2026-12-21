@@ -97,6 +97,10 @@ test('Host imagination combines one chosen card with two revealed cards before s
   }
   const restored=restoreHostState({hostLayoutVersion:11,currentStepId:'imagine-share'});
   assert.equal(restored.currentSubStepId,'imagine-share');
+  assert.ok(!stepView(restored,'host',{}).includes(steps[1].revisit));
+  const echo=stepView({...restored,currentSubStepId:'story:echo'},'host',{});
+  assert.ok(echo.includes('它让我想到了……'));
+  assert.ok(echo.indexOf(steps[1].revisit)>echo.indexOf('它让我想到了……'));
   assert.equal(hostMoveTarget(restored,1).sub,'story:echo');
   assert.equal(hostMoveTarget(restored,-1).sub,'0');
   assert.equal(hostMoveTarget({currentStepId:'break'},-1).sub,'story:echo');
