@@ -339,7 +339,6 @@
 .ye-screen-future-directions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
 .ye-screen-future-directions>section { background:var(--ye-paper); border-radius:7px; padding:clamp(18px,1.6vw,32px); }
 .ye-screen-future-directions h2 { font-size:clamp(22px,1.5vw,30px); line-height:1.4; font-weight:500; margin-bottom:18px!important; }
-.ye-screen-future-action { color:#536c69; font-size:clamp(20px,1.5vw,30px); line-height:1.55; }
 #app[data-space="experience"] .ye-screen-journal-entry button { display:inline-flex; align-items:center; gap:12px; border:0; background:#dce7e8; font-size:clamp(18px,1.3vw,26px); padding:10px 18px; }
 .ye-screen-menu { position:fixed; z-index:30; top:18px; right:4vw; width:60px; min-height:36px; }
 .ye-screen-menu>summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:center; height:36px; font-size:16px; color:#536c69; border-radius:6px; }

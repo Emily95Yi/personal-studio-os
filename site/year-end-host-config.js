@@ -78,8 +78,7 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
       topics:writingGroups.map((g,i)=>({...g,optional:[...g.optional.map(q=>q.replace('图像重组','图卡探索')),...(i===1?['我产生了哪些新的感受？这些感受让我意识到了怎样的内在需要？']:[])],tone:i})),
     }),
     page('future','06',{kind:'future',timerSeconds:120,
-      prompt:'回看刚刚写下的文字，哪一句可以成为送给2026年自己的赞颂词？',
-      actions:['为2027年的自己写下一段揭幕词，带着好奇与期待迈进新一年。'],
+      prompt:'为2026年的自己写下一段赞颂词，感谢一路走来的自己。\n为2027年的自己写下一段揭幕词，带着好奇与期待迈进新一年。',
       directions:[
       {title:'想体验什么？',question:source('06').optional[0]}, {title:'想怎样生活？',question:source('06').optional[1]}, {title:'想为它留出怎样的空间？',question:source('06').optional[2]},
     ],hint:'不必急于制定计划，也不必将期待变成承诺。'}),
