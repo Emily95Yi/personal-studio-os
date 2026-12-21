@@ -228,7 +228,17 @@
 .ye-screen-brand small { display:block; font-size:.72em; font-weight:400; letter-spacing:.08em; }
 .ye-screen-progress { display:flex; gap:8px; justify-content:center; }
 :fullscreen .ye-screen-progress { display:none; }
-:fullscreen .ye-screen-header { grid-template-columns:1fr auto; }
+/* Keep full-screen controls below the window's top drag area. */
+:fullscreen .ye-screen { --ye-host-header:96px; }
+:fullscreen .ye-screen-header { grid-template-columns:1fr auto; padding-block:48px 4px; }
+:fullscreen .ye-screen-menu { top:52px; }
+:fullscreen .ye-screen-menu>nav { max-height:calc(100svh - 104px); }
+.ye-screen-header { position:relative; z-index:29; }
+.ye-screen-header-actions,.ye-screen-header-actions button,.ye-screen-menu,.ye-screen-menu summary {
+  -webkit-app-region:no-drag; app-region:no-drag; pointer-events:auto; cursor:pointer;
+}
+.ye-screen-qr svg { pointer-events:none; }
+#app[data-space="experience"] .ye-screen-header-actions button:is(:hover,:focus-visible) { background:#e4ebd9; border-radius:6px; }
 #app[data-space="experience"] .ye-screen-progress button { min-height:30px; width:32px; padding:0; border:0; background:transparent; color:#82938e; font-size:clamp(13px,1vw,18px); border-radius:50%; }
 #app[data-space="experience"] .ye-screen-progress button[aria-current] { background:#e4ebd9; color:#345454; }
 .ye-screen-header-actions { display:flex; gap:10px; align-items:center; }

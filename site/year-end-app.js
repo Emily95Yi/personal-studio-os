@@ -539,6 +539,11 @@ async function action(name, el) {
   }
 }
 app.addEventListener('click', e => {
+  // A mouse entering the summary already opened the menu. Keep it open on the first click.
+  const summary=e.target.closest('[data-ye-host-menu] > summary');
+  if(summary&&e.detail&&summary.parentElement.open&&summary.parentElement.hasAttribute('data-hover-open')){
+    e.preventDefault();summary.parentElement.removeAttribute('data-hover-open');return;
+  }
   const actionEl=e.target.closest('[data-ye-action]');
   if(isHostWriting()&&actionEl?.dataset.yeAction!=='close-dialog')hostWritingPlayer.pause();
   if(actionEl) { e.preventDefault(); void action(actionEl.dataset.yeAction,actionEl).catch(error=>toast(readableError(error),true)); return; }
@@ -557,9 +562,9 @@ app.addEventListener('click', e => {
   if(gallery) { gallerySelection=gallery.dataset.yeGalleryCard; app.querySelector('[data-ye-gallery-preview]').innerHTML=cardImage(gallerySelection,'ye-card-large'); app.querySelectorAll('[data-ye-gallery-card]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.yeGalleryCard===gallerySelection)); }
   const composed=e.target.closest('[data-ye-composed]'); if(composed && state.selectedComposition!==Number(composed.dataset.yeComposed)) { state.selectedComposition=Number(composed.dataset.yeComposed); render(); }
 });
-app.addEventListener('pointerover',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && e.pointerType==='mouse'){menu.open=true;} });
-app.addEventListener('pointerout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && e.pointerType==='mouse' && !menu.contains(e.relatedTarget)){menu.open=false;} });
-app.addEventListener('focusout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && !menu.contains(e.relatedTarget)){menu.open=false;} });
+app.addEventListener('pointerover',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && e.pointerType==='mouse'&&!menu.contains(e.relatedTarget)&&!menu.open){menu.setAttribute('data-hover-open','');menu.open=true;} });
+app.addEventListener('pointerout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && e.pointerType==='mouse' && !menu.contains(e.relatedTarget)){menu.removeAttribute('data-hover-open');menu.open=false;} });
+app.addEventListener('focusout',e=>{ const menu=e.target.closest('[data-ye-host-menu]'); if(menu && !menu.contains(e.relatedTarget)){menu.removeAttribute('data-hover-open');menu.open=false;} });
 app.addEventListener('close',e=>{if(e.target.matches('[data-ye-dialog]')&&isHostWriting())hostWritingPlayer.setBlocked('dialog',false);},true);
 window.addEventListener('pagehide',event=>{hostWritingPlayer?.destroy();hostTimer?.leave();hostTimer?.destroy();if(!event.persisted)participantNavigation?.destroy();});
 app.addEventListener('input',e=>{
