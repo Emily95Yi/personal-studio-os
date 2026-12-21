@@ -710,6 +710,13 @@
 .ws-body.ws-sharing { gap:1.5vh; }
 .ws-sharing .ws-prompts section { padding:.45em 0; }
 .ws-sharing .ws-close { margin-top:1vh; }
+.ws-wheel-overview { display:grid; grid-template-columns:minmax(0,1fr) 30%; align-items:center; gap:3vw; }
+.ws-wheel-overview .ye-screen-wheel { width:min(100%,50vh); }
+.ws-wheel-overview .ye-wheel-card-existing { animation:none; }
+.ws-wheel-overview .ye-wheel-card-waiting { opacity:1; transform:none; transition:none; }
+@media(max-width:700px) {
+ .ws-wheel-overview { grid-template-columns:1fr; }
+}
 .ws-whole { display:grid; gap:3vh; }
 .ws-whole .ye-screen-questions { font-size:inherit; }
 @media(prefers-reduced-motion:no-preference){

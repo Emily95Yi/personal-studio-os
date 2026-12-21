@@ -53,7 +53,9 @@ test('Host wheel starts with editable defaults and preserves the seven-stage flo
   let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.deepEqual(d.hostDimensionNames,hostWheelDefaults);for(const word of hostWheelKeywords)assert.ok(html.includes(word));
   d.hostDimensionNames[0]='自己的<维度>';assert.match(stepView(d,'host',{}),/自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
   d.currentSubStepId='wheel:placement:0';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,6);assert.equal((html.match(/data-zone="0"/g)||[]).length,3);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/手上全部图卡/);assert.match(plain(html),/一个维度可以放多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
-  d.currentStepId='wheel-observe';d.currentSubStepId='0';html=stepView(d,'host',{});assert.doesNotMatch(html,/<svg|<img/);assert.match(plain(html),/心力/);assert.match(plain(html),/自由书写3分钟/);
+  d.currentStepId='wheel-observe';d.currentSubStepId='0';html=stepView(d,'host',{});
+  assert.match(html,/data-ye-wheel-variant="overview"/);
+  assert.match(plain(html),/心力/);assert.match(plain(html),/自由书写3分钟/);
   d.currentSubStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/每人约4分钟/);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
   assert.deepEqual(hostSteps.filter(s=>s.group==='04').map(s=>s.id),['wheel-define','wheel-observe']);
 });

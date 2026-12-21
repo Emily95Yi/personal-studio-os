@@ -113,7 +113,10 @@ function workshopBody(step,sub){
       return `<div class="ws-reveal"><div>${step.actions.map(p=>`<p>${esc(p)}</p>`).join('')}</div>${hostCards(3)}</div>`+blocks('ws-prompts');
     }
     case 'pair-share': return lead+blocks('ws-pair');
-    case 'wheel-overview': return `<div class="ws-whole">${actions(step.actions)}${questions(step.optional,{accent:true})}</div>`;
+    case 'wheel-overview': return `<div class="ws-wheel-overview">
+      <div class="ws-whole">${actions(step.actions)}${questions(step.optional,{accent:true})}</div>
+      <div class="ye-screen-wheel-visual">${hostWheel([], 'overview')}</div>
+    </div>`;
 
   }
 }
