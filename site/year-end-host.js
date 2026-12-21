@@ -4,10 +4,11 @@ import { hostGroups, hostWheelDefaults } from './year-end-host-config.js';
 import { normalizeWritingSettings } from './year-end-host-player.js';
 import { explorationView, explorationReviewView } from './year-end-exploration-view.js';
 
-export const HOST_LAYOUT_VERSION = 12;
+export const HOST_LAYOUT_VERSION = 13;
 const phases={
   'memory-share':['0','memory:echo'],
   'imagine-new':['0','imagine-share','story:echo'],
+  'wheel-define':['0','wheel:placement:0','wheel:placement:1'],
   'wheel-observe':['0','wheel-share'],
 };
 export function hostTimerStep(step,sub){
@@ -26,19 +27,17 @@ export function restoreHostState(saved = {}) {
   };
   const topic=/^writing-([0-4])$/.exec(old??'');
   const previousId=old==='wheel-supplement'?'wheel-classify':topic?'writing':replacements[old]??old;
-  const id=previousId==='imagine-share'?'imagine-new':previousId==='wheel-share'?'wheel-observe':previousId;
-  const savedSub=id===previousId?saved?.currentSubStepId:previousId;
+  const id=previousId==='wheel-classify'?'wheel-define':previousId==='imagine-share'?'imagine-new':previousId==='wheel-share'?'wheel-observe':previousId;
+  const savedSub=previousId==='wheel-classify'?'wheel:placement:'+(old==='wheel-supplement'||saved?.hostWheelPhase===1?1:0):id===previousId?saved?.currentSubStepId:previousId;
   const phase=phases[id]?.includes(savedSub)?savedSub:'0';
   const names=Array.isArray(saved?.hostDimensionNames)&&(saved.hostLayoutVersion>=9||saved.hostDimensionNames.some(name=>typeof name==='string'&&name.trim()))?saved.hostDimensionNames:hostWheelDefaults;
-  const wheelPhase=old==='wheel-supplement'?1:saved?.hostWheelPhase===1?1:0;
   const timers={...saved?.hostTimers};
   if(saved?.hostLayoutVersion<11)delete timers['memory-share'];
-  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:id==='wheel-classify'?'wheel:placement:'+wheelPhase:id==='draw'&&saved?.hostExpressionRevealed===true?'warmup:time':phase,hostLayoutVersion:HOST_LAYOUT_VERSION,
+  return {started:true,currentStepId:hostSteps.some(s=>s.id===id)?id:'welcome',currentSubStepId:id==='draw'&&saved?.hostExpressionRevealed===true?'warmup:time':phase,hostLayoutVersion:HOST_LAYOUT_VERSION,
     hostExpressionRevealed:saved?.hostExpressionRevealed===true,
     hostWritingTopic:topic?Number(topic[1]):Math.max(0,Math.min(4,Math.trunc(Number(saved?.hostWritingTopic)||0))),
     hostWritingSettings:normalizeWritingSettings(saved?.hostWritingSettings),
     hostDimensionNames:Array.from({length:6},(_,i)=>typeof names[i]==='string'?names[i].slice(0,32):''),
-    hostWheelPhase:wheelPhase,
     hostKeywordPositions:saved?.hostKeywordPositions&&typeof saved.hostKeywordPositions==='object'?saved.hostKeywordPositions:{},
     hostTimers:timers,
   };
@@ -51,12 +50,8 @@ export function hostMoveTarget(draft,delta) {
     const sub=sequence[sequence.indexOf(draft.currentSubStepId??'0')+delta];
     if(sub)return {id:draft.currentStepId,sub};
   }
-  if(draft.currentStepId==='wheel-classify'){
-    if(delta===1&&draft.hostWheelPhase!==1)return {id:'wheel-classify',wheelPhase:1};
-    if(delta===-1&&draft.hostWheelPhase===1)return {id:'wheel-classify',wheelPhase:0};
-  }
   const next=hostSteps[hostSteps.findIndex(step=>step.id===draft.currentStepId)+delta];
-  return next?{id:next.id,...(phases[next.id]&&delta<0?{sub:phases[next.id].at(-1)}:next.id==='wheel-classify'?{wheelPhase:delta<0?1:0}:{reveal:next.id==='draw'})}:null;
+  return next?{id:next.id,...(phases[next.id]&&delta<0?{sub:phases[next.id].at(-1)}:{reveal:next.id==='draw'})}:null;
 }
 const text=value=>esc(value??'').replaceAll('\n','<br>');
 // Keep clauses together when a column has room; only a clause wider than the column may wrap internally.
@@ -128,7 +123,7 @@ export function hostPage(draft) {
   if(step.kind==='exploration')return `<article class="ye-screen-page ye-screen-page-exploration" data-ye-host-page="${step.id}">${explorationView()}</article>`;
   const workshop=workshopBody(step,draft.currentSubStepId);
   const sharing=draft.currentSubStepId==='imagine-share'||draft.currentSubStepId==='story:echo';
-  const workshopHint=sharing?'':draft.currentSubStepId==='wheel-share'?'自由分享，每人约4分钟':step.hint;
+  const workshopHint=sharing?step.revisit:draft.currentSubStepId==='wheel-share'?'自由分享，每人约4分钟':step.hint;
   if(workshop)return `<article class="ye-screen-page ws-page" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header><div class="ye-screen-body ws-body${sharing?' ws-sharing':''}">${workshop}${step.echo?`<p class="ws-echo" aria-hidden="${draft.currentSubStepId!=='memory:echo'}">${esc(step.echo)}</p>`:''}</div>${workshopHint?`<p class="ws-hint">${text(workshopHint)}</p>`:''}</article>`;
   if(step.id==='break')return `<article class="ye-screen-page ye-screen-page-closing" data-ye-host-page="break"><p class="ye-screen-core">${text(step.prompt)}</p></article>`;
   const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
@@ -137,8 +132,25 @@ export function hostPage(draft) {
   if(step.kind==='warmup-sense')body=`<div class="ye-screen-warmup-sense">${step.lines.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
   if(step.kind==='warmup-expression')body=expressionBody(step);
   if(step.kind==='warmup-meet')body=`<p class="ye-screen-warmup-lead">${esc(step.lead)}</p><div class="ye-screen-introductions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.question)}</h2><p>${copy(d.description)}</p></section>`).join('')}</div><p class="ye-screen-warmup-time">${esc(step.shareTime)}</p><div class="ye-screen-warmup-listening" aria-label="倾听提示">${step.listening.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
-  if(step.kind==='wheel-define')body=`<div class="ye-wheel-define-layout"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'define')}</div><div class="ye-wheel-definition-copy"><div class="ye-wheel-definition-guidance">${step.actions.map(line=>`<p>${copy(line)}</p>`).join('')}</div><div class="ye-wheel-dimensions" aria-label="六个可调整的默认维度">${draft.hostDimensionNames.map((name,i)=>`<label class="ye-tone-${i%5}"><span>${i+1}</span><input type="text" data-ye-host-dimension="${i}" value="${esc(name)}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false"></label>`).join('')}</div></div></div><div class="ye-wheel-keywords" data-ye-keyword-cloud aria-label="可拖动的维度参考词">${step.keywords.map((word,i)=>`<button type="button" data-ye-wheel-keyword="${i}" class="ye-tone-${i%5}" aria-label="${esc(word)}，可拖动或用方向键移动">${esc(word)}</button>`).join('')}</div>`;
-  if(step.kind==='wheel-placement')body=`<div class="ye-wheel-placement-layout ${draft.hostWheelPhase===1?'is-supplement':''}" data-ye-wheel-placement data-phase="${draft.hostWheelPhase===1?1:0}"><div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'placement')}</div><div>${actions(step.actions)}</div></div>`;
+  if(step.kind==='wheel-define'){
+    const phase=draft.currentSubStepId??'0';
+    return `<article class="ye-screen-page ye-screen-page-wheel-define" data-ye-host-page="wheel-define" data-wheel-stage="${phase}">
+      <header class="ye-screen-heading"><h1>${esc(step.title)}</h1>
+        <p class="ye-screen-stage"><span class="wheel-setup">${esc(step.stage)}</span><span class="wheel-place">${esc(step.placementTitle)}</span></p>
+      </header>
+      <div class="ye-screen-body">
+        <div class="ye-wheel-define-layout">
+          <div class="ye-screen-wheel-visual">${hostWheel(draft.hostDimensionNames,'placement')}</div>
+          <div class="ye-wheel-definition-copy wheel-setup">
+            <div class="ye-wheel-definition-guidance">${step.actions.map(line=>`<p>${copy(line)}</p>`).join('')}</div>
+            <div class="ye-wheel-dimensions" aria-label="六个可调整的默认维度">${draft.hostDimensionNames.map((name,i)=>`<label class="ye-tone-${i%5}"><span>${i+1}</span><input type="text" data-ye-host-dimension="${i}" value="${esc(name)}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false"></label>`).join('')}</div>
+          </div>
+          <div class="wheel-place">${actions(step.placement)}</div>
+        </div>
+        <div class="ye-wheel-keywords wheel-setup" data-ye-keyword-cloud aria-label="可拖动的维度参考词">${step.keywords.map((word,i)=>`<button type="button" data-ye-wheel-keyword="${i}" class="ye-tone-${i%5}" aria-label="${esc(word)}，可拖动或用方向键移动">${esc(word)}</button>`).join('')}</div>
+      </div>
+    </article>`;
+  }
   if(step.kind==='wheel-global')body=`<div class="ye-wheel-global-guidance">${step.actions.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
   if(step.kind==='reflection')body=actions(step.actions)+questions(step.optional??[],{accent:true});
   if(step.kind==='sharing')body=`<div class="ye-screen-sharing"><div>${section('轮流向大家介绍',actions(step.actions))}<p class="ye-screen-share"><strong>${esc(step.shareTime)}</strong></p></div>${section('一起倾听',questions(step.listening))}</div>`;

@@ -589,7 +589,7 @@
 #app[data-space="experience"] .ye-wheel-phase-controls button { border:0; background:transparent; color:#7e8d83; font-size:clamp(16px,1.2vw,23px); padding:6px 12px; }
 .ye-screen .ye-wheel-phase-controls button[aria-pressed="true"] { background:#e4ebd9; color:#4f6763; }
 .ye-wheel-card-waiting { opacity:0; transform:translateY(45px) scale(.92); transform-origin:center; transition:opacity .65s,transform .8s cubic-bezier(.2,.7,.2,1); }
-.is-supplement .ye-wheel-card-waiting { opacity:1; transform:translateY(0) scale(1); }
+[data-wheel-stage="wheel:placement:1"] .ye-wheel-card-waiting { opacity:1; transform:translateY(0) scale(1); }
 .ye-wheel-card-existing { animation:ye-wheel-place .8s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes ye-wheel-place { from { opacity:0; translate:-35px 25px; } to { opacity:1; translate:0 0; } }
 .ye-wheel-global-guidance { max-width:1500px; display:grid; gap:clamp(16px,1.4vw,27px); font-size:clamp(23px,1.7vw,33px); line-height:1.55; }
@@ -715,3 +715,12 @@
 @media(prefers-reduced-motion:no-preference){
  .ws-sharing .ws-close,.ws-sharing>section { animation:ye-echo-in .45s both; }
 }
+
+/* Keep the wheel and the reserved space for dimension names fixed across gestures. */
+[data-wheel-stage] .ye-wheel-definition-copy,
+[data-wheel-stage] .ye-wheel-define-layout>.wheel-place { grid-area:1/2; }
+[data-wheel-stage="0"] .wheel-place,
+[data-wheel-stage="0"] .ye-wheel-card-existing,
+[data-wheel-stage]:not([data-wheel-stage="0"]) .ye-screen-stage .wheel-setup { display:none; }
+[data-wheel-stage]:not([data-wheel-stage="0"]) .ye-screen-body .wheel-setup { visibility:hidden; }
+[data-ye-host-page="imagine-new"]:has(.ws-sharing) .ws-hint { padding-right:180px; }

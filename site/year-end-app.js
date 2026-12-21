@@ -74,11 +74,12 @@ function syncHostTimer(){
   hostTimerId=nextId;hostTimerSavedSecond=null;
   if(nextId)hostTimer.enter(step.timerSeconds,draft.hostTimers[nextId]);
 }
-function setHostWheelPhase(phase){
-  if(mode!=='host'||draft.currentStepId!=='wheel-classify')return;
-  navigationRevision++;draft.hostWheelPhase=phase===1?1:0;draft.currentSubStepId='wheel:placement:'+draft.hostWheelPhase;
-  const layout=app.querySelector('[data-ye-wheel-placement]');if(layout){layout.classList.toggle('is-supplement',draft.hostWheelPhase===1);layout.dataset.phase=String(draft.hostWheelPhase);}
-  for(const button of app.querySelectorAll('[data-ye-action="host-wheel-phase"]'))button.setAttribute('aria-pressed',String(Number(button.dataset.phase)===draft.hostWheelPhase));
+function moveWithinHostPage(next){
+  if(next.id!=='wheel-define')return navigate(next.id,next.sub);
+  navigationRevision++;
+  draft.currentSubStepId=next.sub;
+  app.querySelector('[data-wheel-stage]').dataset.wheelStage=next.sub;
+  app.querySelector('main')?.focus({preventScroll:true});
   void persist();
 }
 function placeHostKeyword(key,x,y){
@@ -161,7 +162,7 @@ function updateSaveStatus() {
 }
 function persist() {
   if (mode === 'host') {
-    try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId, hostLayoutVersion: HOST_LAYOUT_VERSION, hostDimensionNames: draft.hostDimensionNames, hostWritingTopic:draft.hostWritingTopic, hostWritingSettings:draft.hostWritingSettings, hostExpressionRevealed:draft.hostExpressionRevealed,hostWheelPhase:draft.hostWheelPhase,hostKeywordPositions:draft.hostKeywordPositions,hostTimers:draft.hostTimers })); } catch {}
+    try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId, hostLayoutVersion: HOST_LAYOUT_VERSION, hostDimensionNames: draft.hostDimensionNames, hostWritingTopic:draft.hostWritingTopic, hostWritingSettings:draft.hostWritingSettings, hostExpressionRevealed:draft.hostExpressionRevealed,hostKeywordPositions:draft.hostKeywordPositions,hostTimers:draft.hostTimers })); } catch {}
     return Promise.resolve();
   }
   const snapshot = structuredClone(draft); pending++; updateSaveStatus();
@@ -192,7 +193,6 @@ function navigate(id, sub = '0') {
   if (busy) { toast('照片正在本机处理中，请稍等。'); return; }
   navigationRevision++;
   if(mode==='host'&&id==='draw')draft.hostExpressionRevealed=sub==='warmup:time';
-  if(mode==='host'&&id==='wheel-classify')draft.hostWheelPhase=sub==='wheel:placement:1'?1:0;
   const participantHome=mode==='participant'&&id==='welcome';
   draft.started = !participantHome; draft.currentStepId = participantHome?'01':id; draft.currentSubStepId = sub; state.view = 'step';
   if (id === '04') state.scene = 0;
@@ -209,9 +209,9 @@ function setHostExpression(revealed) {
 function move(delta) {
   if(mode==='host'){
     const next=hostMoveTarget(draft,delta);if(!next)return;
-    if(next.id===draft.currentStepId){if(next.sub!==undefined)navigate(next.id,next.sub);else if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
+    if(next.id===draft.currentStepId){return moveWithinHostPage(next);}
     if(isImaginationTransition(next.id)||isExplorationTransition(next.id)){if(!hostTransitioning)void moveHostWithFade(delta).catch(error=>toast(readableError(error),true));return;}
-    navigate(next.id,next.sub??(next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0'));return;
+    navigate(next.id,next.sub??(next.reveal?'warmup:time':'0'));return;
   }
   const all = availableSteps(mode), index = all.findIndex(s=>s.id === draft.currentStepId);
   if(mode==='participant')return participantNavigation.move(delta);
@@ -222,7 +222,7 @@ const isExplorationTransition=id=>[draft?.currentStepId,id].some(id=>['explorati
 async function moveHostWithFade(delta,targetId=null) {
   const next=targetId?{id:targetId}:hostMoveTarget(draft,delta);
   if (!next || hostTransitioning) return;
-  if(next.id===draft.currentStepId){if(next.sub!==undefined)navigate(next.id,next.sub);else if(next.wheelPhase!==undefined)setHostWheelPhase(next.wheelPhase);else setHostExpression(next.reveal);return;}
+  if(next.id===draft.currentStepId){return moveWithinHostPage(next);}
   hostTransitioning = true;
   const revision = navigationRevision, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, imagination=isImaginationTransition(next.id);
   const selector=imagination?'.ye-screen-body':'.ye-screen-main',axis=imagination?'X':'Y',distance=isExplorationTransition(next.id)?0:imagination?24:12;
@@ -237,7 +237,7 @@ async function moveHostWithFade(delta,targetId=null) {
     // A menu or keyboard selection takes precedence over an unfinished wheel gesture.
     if (revision !== navigationRevision) return;
     if(next.id==='writing')draft.hostWritingTopic=delta>0?0:4;
-    navigate(next.id,next.sub??(next.wheelPhase!==undefined?'wheel:placement:'+next.wheelPhase:next.reveal?'warmup:time':'0'));
+    navigate(next.id,next.sub??(next.reveal?'warmup:time':'0'));
     const nextMain = app.querySelector(selector);
     nextMain?.setAttribute('aria-busy','true');
     if (!reduced && nextMain?.animate) {
@@ -378,7 +378,6 @@ async function action(name, el) {
   if (name === 'settings') return settings();
   if(name==='host-timer-toggle'&&mode==='host'&&hostTimerId){hostTimer.snapshot().running?hostTimer.pause():hostTimer.start();return;}
   if(name==='host-timer-reset'&&mode==='host'&&hostTimerId){hostTimer.reset();return;}
-  if(name==='host-wheel-phase'&&mode==='host'){setHostWheelPhase(Number(el.dataset.phase));return;}
   if(name==='host-expression'&&mode==='host'){setHostExpression(true);return;}
   if(name==='host-writing-pause'&&isHostWriting()){hostWritingPlayer.snapshot().paused?hostWritingPlayer.resume():hostWritingPlayer.pause();return;}
   if((name==='host-writing-previous'||name==='host-writing-next')&&isHostWriting()){hostWritingPlayer.select(hostWritingPlayer.snapshot().topic+(name==='host-writing-next'?1:-1));return;}
