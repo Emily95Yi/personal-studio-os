@@ -17,7 +17,7 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
   return [
     page('welcome',null,{kind:'arrival',title:'留一点时间给自己',intro:'借助图卡、书写和分享，\n慢慢回望2026，\n为新的一年留一点空间。',actions:[
       '在空白卡上写下自己的昵称。','拿一张喜欢的便签，写下一句此刻的心情和对活动的期待',
-      '把写好的便签贴到白板上。',
+      '活动开始前可以随意查看桌上的卡牌',
     ]}),
     page('sense','01',{kind:'warmup-sense',title:'在年末与自己相遇',subtitle:'',menuLabel:'在年末与自己相遇',prompt:'给自己一点时间，感受此刻',lines:[
       '调整一个舒适的姿势','将注意力带回此刻','感受自己的呼吸与身体','以及此刻所在的空间',
@@ -66,14 +66,14 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
       '将手上全部图卡放在生命之轮对应的维度上。',
       '一个维度可以放多张卡，一张卡也可以联系不同的维度。',
       '暂时找不到归属的卡可以放在轮的边缘，也可以让某个维度保持空白。',
-    ]}),
-    page('wheel-observe','04',{kind:'wheel-overview',stage:'看见整体与连接',actions:[
+    ],reflection:[
       '逐一看看每个维度，在旁边写下一个形容你今年感受的词。',
       '如果愿意，用颜色的深浅标出这一年每个维度花了多少心力。花的心力越多，颜色越深。',
-    ],optional:[
+    ],reflectionHint:'自由书写3分钟',reflectionSeconds:180}),
+    page('wheel-observe','04',{kind:'wheel-overview',stage:'看见整体与连接',optional:[
       '当你从整体观察时，最先注意到了什么？','不同的生活维度之间，似乎存在怎样的联系？',
       '有哪些原本没有被留意的部分，现在进入了你的视野？','对照这些感受和心力的分布，明年你想继续为哪些事留出时间？',
-    ],hint:'自由书写3分钟',timerSeconds:180}),
+    ],hint:'自由分享，每人约2分钟',timerSeconds:120}),
     page('writing','05',{kind:'writing',prompt:'回看刚刚的图卡、生命之轮，以及在探索与倾听中浮现的感受。',lead:'此刻，有什么仍然停留在你的心里？经过刚刚的探索，你又会怎样重新看待这一年的生活？从那里开始写吧。',guidance:'以下五个方向可供自由选择，不必逐一作答，也不必急于为自己找到答案。',
       topics:writingGroups.map((g,i)=>({...g,optional:[...g.optional.map(q=>q.replace('图像重组','图卡探索')),...(i===1?['我产生了哪些新的感受？这些感受让我意识到了怎样的内在需要？']:[])],tone:i})),
     }),

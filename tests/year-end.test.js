@@ -1,5 +1,5 @@
 import { hostWheelDefaults, hostWheelKeywords } from '../site/year-end-host-config.js';
-import { restoreHostState, hostMoveTarget } from '../site/year-end-host.js';
+import { restoreHostState, hostMoveTarget, hostTimerStep } from '../site/year-end-host.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { eventConfig, deck, steps, hostSteps, writingGroups, availableSteps, drawCard, experienceHref, experienceRoute, recordSlots } from '../site/year-end-config.js';
@@ -46,7 +46,7 @@ test('Host V3 has three warm-up stages and preserves the later sections',()=>{
     assert.match(html,/七个体验环节/);
     assert.doesNotMatch(html,/ye-screen-position|data-ye-action="settings"|host-notes|更多设置/);
   }
-  d.currentStepId='welcome';for(const text of ['昵称','喜欢的便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
+  d.currentStepId='welcome';for(const text of ['昵称','喜欢的便签','活动开始前可以随意查看桌上的卡牌','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
   assert.deepEqual(availableSteps('participant').map(s=>s.id),['01','02','03','04','05','06','collection']);
 });
 test('Host wheel starts with editable defaults and preserves the seven-stage flow',()=>{
@@ -54,10 +54,12 @@ test('Host wheel starts with editable defaults and preserves the seven-stage flo
   let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.deepEqual(d.hostDimensionNames,hostWheelDefaults);for(const word of hostWheelKeywords)assert.ok(html.includes(word));
   d.hostDimensionNames[0]='自己的<维度>';assert.match(stepView(d,'host',{}),/自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
   d.currentSubStepId='wheel:placement:0';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,6);assert.equal((html.match(/data-zone="0"/g)||[]).length,3);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/手上全部图卡/);assert.match(plain(html),/一个维度可以放多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
+  assert.match(plain(html),/逐一看看每个维度.*用颜色的深浅/);
+  assert.equal(hostTimerStep(hostSteps.find(s=>s.id==='wheel-define'),'wheel:placement:1').timerSeconds,180);
   d.currentStepId='wheel-observe';d.currentSubStepId='0';html=stepView(d,'host',{});
   assert.match(html,/data-ye-wheel-variant="overview"/);
-  assert.match(plain(html),/心力/);assert.match(plain(html),/自由书写3分钟/);
-  d.currentSubStepId='wheel-share';assert.match(plain(stepView(d,'host',{})),/每人约4分钟/);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
+  assert.match(plain(html),/心力/);assert.doesNotMatch(plain(html),/逐一看看每个维度|用颜色的深浅|自由书写3分钟/);
+  assert.match(plain(html),/每人约2分钟/);assert.equal(hostSteps.find(s=>s.id==='wheel-observe').timerSeconds,120);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
   assert.deepEqual(hostSteps.filter(s=>s.group==='04').map(s=>s.id),['wheel-define','wheel-observe']);
 });
 test('Host wheel migrations retain custom names and intentional blanks; placement reverses within one page',()=>{
@@ -100,7 +102,8 @@ test('Host imagination combines one chosen card with two revealed cards before s
   }
   const restored=restoreHostState({hostLayoutVersion:11,currentStepId:'imagine-share'});
   assert.equal(restored.currentSubStepId,'imagine-share');
-  assert.ok(!stepView(restored,'host',{}).includes(steps[1].revisit));
+  assert.match(stepView(restored,'host',{}),/data-story-phase="imagine-share"/);
+  assert.ok(stepView(restored,'host',{}).includes(steps[1].actions[0]));
   const echo=stepView({...restored,currentSubStepId:'story:echo'},'host',{});
   assert.ok(echo.includes('它让我想到了……'));
   assert.ok(echo.indexOf(steps[1].revisit)>echo.indexOf('它让我想到了……'));

@@ -699,9 +699,6 @@
  @keyframes ye-echo-in { from { opacity:0; } to { opacity:1; } }
 }
 
-.ws-body.ws-sharing { gap:1.5vh; }
-.ws-sharing .ws-prompts section { padding:.45em 0; }
-.ws-sharing .ws-close { margin-top:1vh; }
 .ws-wheel-overview { display:grid; grid-template-columns:minmax(0,1fr) 30%; align-items:center; gap:3vw; }
 .ws-wheel-overview .ye-screen-wheel { width:min(100%,50vh); }
 .ws-wheel-overview .ye-wheel-card-existing { animation:none; }
@@ -711,9 +708,6 @@
 }
 .ws-whole { display:grid; gap:3vh; }
 .ws-whole .ye-screen-questions { font-size:inherit; }
-@media(prefers-reduced-motion:no-preference){
- .ws-sharing .ws-close,.ws-sharing>section { animation:ye-echo-in .45s both; }
-}
 
 /* Keep the wheel and the reserved space for dimension names fixed across gestures. */
 [data-wheel-stage] .ye-wheel-definition-copy,
@@ -744,3 +738,24 @@
 .ye-wall-grid.ye-showing:not(:has(.ye-enlarged)) figure:nth-child(even) { transform:rotate(3deg) translateY(.7vh); }
 .ye-wall-grid.ye-showing:not(:has(.ye-enlarged)) figure:nth-child(3n) { transform:rotate(-1.5deg) translateY(1vh); }
 .ye-wall-grid.ye-showing:not(:has(.ye-enlarged)) figure:not(:only-child) img { height:40vh; background:transparent; padding:0; }
+
+/* 03 B: keep the same nodes and reserve each reveal's place. */
+.ws-body:has(.ws-story) { align-content:start; }
+.ws-story { display:grid; grid-template-columns:minmax(0,1fr); gap:1.05vh; font-size:clamp(16px,min(1.44vw,2.45vh),29px); line-height:1.38; }
+.ws-story .ws-reveal .ye-host-story-trio img { height:14vh; }
+.ws-story .ye-host-story-trio figcaption { margin-top:.25em; }
+.ws-story .ws-prompts section { padding:.4em 0; text-wrap:pretty; }
+.ws-story h2 { margin:0 0 .18em; }
+[data-story-phase]:not([data-story-phase="0"]) .ws-reveal figure { animation:none; }
+.ws-story .ws-listen { padding-right:180px; }
+[data-story-phase="0"] :is(.ws-share-title,.ws-listen),
+[data-story-phase]:not([data-story-phase="story:echo"]) :is(.ws-close,.ws-boundary) { visibility:hidden; }
+[data-wheel-stage]:not([data-wheel-stage="wheel:placement:1"]) .wheel-reflect { visibility:hidden; }
+.ye-wheel-define-layout .wheel-place .ye-screen-actions { font-size:clamp(17px,min(1.55vw,2.6vh),31px); line-height:1.42; }
+.wheel-reflect { margin-top:1em; padding-top:.8em; border-top:1px solid #c9d7ce; }
+.wheel-reflect .ye-screen-hint { margin-top:.6em!important; }
+@media(prefers-reduced-motion:no-preference){
+ [data-story-phase="imagine-share"] :is(.ws-share-title,.ws-listen),
+ [data-story-phase="story:echo"] :is(.ws-close,.ws-boundary),
+ [data-wheel-stage="wheel:placement:1"] .wheel-reflect { animation:ye-echo-in .45s both; }
+}

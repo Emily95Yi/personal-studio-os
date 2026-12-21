@@ -4,7 +4,7 @@ import { galleryIds, removeParticipantPhoto } from './year-end-participant-model
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
 import { createHostTimer } from './year-end-host-timer.js';
 import { createWritingPlayer, writingWheelTarget } from './year-end-host-player.js';
-import { restoreHostState, HOST_LAYOUT_VERSION, hostTimerStep, hostMoveTarget } from './year-end-host.js';
+import { restoreHostState, HOST_LAYOUT_VERSION, hostTimerMarkup, hostTimerStep, hostMoveTarget } from './year-end-host.js';
 import { eventConfig, seasons, dimensions, deck, steps, hostSteps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
 import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
 import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
@@ -69,10 +69,15 @@ function syncHostTimer(){
   if(nextId)hostTimer.enter(step.timerSeconds,draft.hostTimers[nextId]);
 }
 function moveWithinHostPage(next){
-  if(next.id!=='wheel-define')return navigate(next.id,next.sub);
+  if(!['wheel-define','imagine-new'].includes(next.id))return navigate(next.id,next.sub);
   navigationRevision++;
   draft.currentSubStepId=next.sub;
-  app.querySelector('[data-wheel-stage]').dataset.wheelStage=next.sub;
+  if(next.id==='imagine-new')app.querySelector('[data-story-phase]').dataset.storyPhase=next.sub;
+  else app.querySelector('[data-wheel-stage]').dataset.wheelStage=next.sub;
+  const timer=hostTimerStep(hostSteps.find(s=>s.id===next.id),next.sub);
+  app.querySelector('.ye-host-timer')?.remove();
+  if(timer)app.querySelector('main').insertAdjacentHTML('afterend',hostTimerMarkup(timer));
+  syncHostTimer();
   app.querySelector('main')?.focus({preventScroll:true});
   void persist();
 }

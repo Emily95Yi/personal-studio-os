@@ -63,9 +63,10 @@ export function participantStepView(draft){
     '04':[wheel,'wheel-overall',wheel.stage,prompts(wheel.optional)],
   };
   const [item,slot,lead,extra]=blocks[draft.currentStepId]??blocks['02'];
+  const writingSeconds=item===wheel?step('wheel-define').reflectionSeconds:item.timerSeconds;
   return `<section class="yp-paper" data-yp-step="${item.group}">
     <div class="yp-guidance" tabindex="0"><p>${text(lead)}</p>${extra}</div>
-    ${item.timerSeconds?`<small class="yp-duration">自由书写 ${item.timerSeconds/60} 分钟</small>`:''}
+    ${writingSeconds?`<small class="yp-duration">自由书写 ${writingSeconds/60} 分钟</small>`:''}
     <textarea id="yp-entry" data-ye-memo="${slot}" aria-label="${esc(item.title)} Memo" placeholder="写下想留下的话…">${esc(draft.records[slot]?.memo??'')}</textarea>
   </section>`;
 }
