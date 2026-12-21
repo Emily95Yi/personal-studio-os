@@ -9,7 +9,7 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
   const drawing=root.querySelector('[data-echo-drawings]');
   const figures=[...drawing.querySelectorAll('[data-echo-figure]')].map((node,i)=>bindExplorationArt(node,i));
   const buttons=[...root.querySelectorAll('[data-echo-dock]')];
-  const caption=root.querySelector('.echo-caption'),captionNumber=caption.querySelector('[data-echo-number]');
+  const caption=root.querySelector('.echo-caption');
   const captionName=caption.querySelector('[data-echo-name]'),captionDescription=caption.querySelector('[data-echo-description]');
   let previousStage=-1;
   const reviewNode=drawing.querySelector('[data-echo-review]');
@@ -60,7 +60,6 @@ export function mountExploration(root,playback={elapsed:0,paused:false,review:nu
     caption.hidden=current.complete&&playback.review===null;
     if(previousStage!==shownStage){
       previousStage=shownStage;
-      captionNumber.textContent=String(shownStage+1).padStart(2,'0');
       captionName.textContent=stages[shownStage].title;
       captionDescription.textContent=stages[shownStage].description;
     }

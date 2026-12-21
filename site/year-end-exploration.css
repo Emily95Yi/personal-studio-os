@@ -10,7 +10,6 @@
 .echo-caption { min-height:88px; text-align:center; }
 .echo-path.is-complete:not(.is-reduced) .echo-caption[hidden] { display:block!important; visibility:hidden; }
 .echo-caption h3 { font-size:clamp(21px,2vw,28px); font-weight:450; margin:0 0 8px!important; }
-.echo-caption h3 span:first-child { font-size:.55em; color:var(--echo-muted); margin-right:.5em; }
 .echo-caption p { font-size:clamp(16px,1.45vw,20px); margin:0!important; color:var(--echo-muted); }
 .echo-controls { position:fixed; right:max(16px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom)); z-index:3; display:flex; align-items:center; justify-content:flex-end; min-height:44px; padding:0; gap:12px; }
 .echo-controls>div { display:flex; gap:12px; }
@@ -34,7 +33,6 @@
 .echo-path.is-reduced .echo-caption,.echo-path.is-reduced .echo-stage,.echo-path.is-reduced .echo-controls { display:none; }
 .echo-path.is-reduced .echo-rhythm { margin-top:30px; }
 .echo-accessible-stages h3 { font-size:18px; font-weight:450; margin:0 0 7px!important; }
-.echo-accessible-stages h3 span { color:var(--echo-muted); font-size:12px; margin-right:10px; }
 .echo-accessible-stages p { font-size:16px; line-height:1.8; color:var(--echo-muted); margin:0!important; }
 .echo-recap { color:var(--ye-ink,#344345); }
 .echo-recap-lead { font-size:clamp(19px,1.7vw,30px); color:#5B7270; margin:0 0 clamp(24px,3vw,48px)!important; }

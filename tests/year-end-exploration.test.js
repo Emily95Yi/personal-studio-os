@@ -75,6 +75,8 @@ test('animation and design review are independent pages in the intended presenta
   assert.equal((view.match(/data-echo-dock=/g)||[]).length,5);
   assert.doesNotMatch(view,/data-echo-label|echo-heading|点选下方插画|data-echo-toggle-label|五组插画 · 八个阶段/);
   assert.match(view,/data-echo-name/);
+  assert.doesNotMatch(view,/data-echo-number/);
+  assert.deepEqual([...new Set(stages.map(stage=>stage.title))],['感知此刻：在年末与自己相遇','回望2026：打捞记忆碎片','图卡联想：听见故事里的自己','生命之轮：看见更多的自己','内在回声：与自己慢慢对话','心之所向：写给未来的自己','一期一会：为此刻的相遇留下祝福']);
   assert.ok(view.indexOf('data-echo-rhythm')<view.indexOf('data-echo-docks'));
   for(const stage of stages)assert.ok(view.includes(stage.description));
   assert.doesNotMatch(view,/<canvas|经验的重构|意义的探索|觉察的内化/);

@@ -1,14 +1,16 @@
+import { hostGroups } from './year-end-host-config.js';
+
 // One narrative clock. Complete the current group and its shared-layer docking before the next enters.
 export const explorationColors = ['#8DD7F9', '#BDA6F6', '#A1E4B8', '#FFDA95', '#FFC1D2', '#A1E7DF'];
 export const explorationStages = [
-  { title: '打捞', description: '暂时放下分类与判断，拾起散落在生活中的记忆碎片', x: .07 },
-  { title: '聚焦', description: '循着此刻的感受，选择一个想要多停留一会儿的地方', x: .20 },
-  { title: '联想', description: '跟着图像展开联想，听听故事里的自己在意什么', x: .31 },
-  { title: '拓展', description: '进入不同的生活领域，让更多细节逐渐浮现', x: .42 },
-  { title: '连接', description: '将不同领域的经历放在一起，看见生活的整体与彼此之间的呼应', x: .54 },
-  { title: '整合', description: '通过书写与自我对话，逐渐理解自己的感受、需要与愿望', x: .66 },
-  { title: '生长', description: '将此刻浮现的愿望与可能，轻轻交给未来', x: .80 },
-  { title: '回响', description: '交换一份祝福，带着新的觉察与期待回到自己的生活', x: .94 },
+  { title: hostGroups[0].title, description: '从呼吸、身体和此刻的感受出发，用颜色与线条认识彼此', x: .07 },
+  { title: hostGroups[1].title, description: '从图卡出发，拾起散落在这一年里的记忆碎片', x: .20 },
+  { title: hostGroups[2].title, description: '跟着图像展开联想，听听故事里的自己在意什么', x: .31 },
+  { title: hostGroups[3].title, description: '进入不同的生活领域，让更多细节逐渐浮现', x: .42 },
+  { title: hostGroups[3].title, description: '将不同领域的经历放在一起，看见生活的整体与彼此之间的呼应', x: .54 },
+  { title: hostGroups[4].title, description: '通过书写与自我对话，逐渐理解自己的感受、需要与愿望', x: .66 },
+  { title: hostGroups[5].title, description: '将此刻浮现的愿望与可能，轻轻交给未来', x: .80 },
+  { title: hostGroups[6].title, description: '交换一份祝福，带着新的觉察与期待回到自己的生活', x: .94 },
 ];
 export const explorationLayers = [
   { title: '经验的重构', stages: '打捞 · 拓展 · 连接', description: '从未经整理的生活经验中，看见细节与整体关系。', intention: '先自由打捞，再借助生活维度拓展与连接，让经验从细节走向整体，避免过早分类与判断。' },
@@ -24,7 +26,7 @@ const definitions = [
 ];
 // Give each caption time to settle, then pace the animation by the length of the text.
 function readingTime(stage) {
-  return Math.max(5200, 1200 + Array.from(stage.title + stage.description).length * 190);
+  return Math.max(5200, 1580 + Array.from(stage.description).length * 190);
 }
 let cursor = 0;
 export const explorationGroups = definitions.map((group, index) => {
