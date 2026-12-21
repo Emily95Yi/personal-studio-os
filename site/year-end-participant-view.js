@@ -63,7 +63,7 @@ export function participantStepView(draft){
     '04':[wheel,'wheel-overall',wheel.stage,prompts(wheel.optional)],
   };
   const [item,slot,lead,extra]=blocks[draft.currentStepId]??blocks['02'];
-  const writingSeconds=item===wheel?step('wheel-define').reflectionSeconds:item.timerSeconds;
+  const writingSeconds=item===wheel?null:item.timerSeconds;
   return `<section class="yp-paper" data-yp-step="${item.group}">
     <div class="yp-guidance" tabindex="0"><p>${text(lead)}</p>${extra}</div>
     ${writingSeconds?`<small class="yp-duration">自由书写 ${writingSeconds/60} 分钟</small>`:''}

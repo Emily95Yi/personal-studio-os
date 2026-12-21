@@ -54,8 +54,13 @@ test('Host wheel starts with editable defaults and preserves the seven-stage flo
   let html=stepView(d,'host',{});assert.equal((html.match(/data-ye-host-dimension=/g)||[]).length,6);assert.deepEqual(d.hostDimensionNames,hostWheelDefaults);for(const word of hostWheelKeywords)assert.ok(html.includes(word));
   d.hostDimensionNames[0]='自己的<维度>';assert.match(stepView(d,'host',{}),/自己的&lt;维度&gt;/);assert.deepEqual(d.records,{});
   d.currentSubStepId='wheel:placement:0';html=stepView(d,'host',{});assert.equal((html.match(/data-ye-wheel-card="existing"/g)||[]).length,6);assert.equal((html.match(/data-zone="0"/g)||[]).length,3);assert.equal((html.match(/data-ye-wheel-card="waiting"/g)||[]).length,3);assert.match(plain(html),/手上全部图卡/);assert.match(plain(html),/一个维度可以放多张/);assert.ok(!hostSteps.some(s=>s.id==='wheel-supplement'));
-  assert.match(plain(html),/逐一看看每个维度.*用颜色的深浅/);
-  assert.equal(hostTimerStep(hostSteps.find(s=>s.id==='wheel-define'),'wheel:placement:1').timerSeconds,180);
+  assert.match(plain(html),/逐一看看每个维度.*两种不同颜色的笔.*线段.*离圆心越远.*花了多少心力.*满意度.*连接同色的点.*雷达图/s);
+  assert.doesNotMatch(plain(html),/翻开刚才保留的3张图卡|也可以让某个维度保持空白|用颜色的深浅|自由书写3分钟/);
+  assert.equal((html.match(/<polygon /g)||[]).length,2);
+  assert.equal((html.match(/<line x1="200" y1="200"/g)||[]).length,6);
+  assert.equal((html.match(/<circle [^>]*r="5.5"/g)||[]).length,12);
+  assert.match(plain(html),/示例.*心力投入.*满意度/);
+  assert.equal(hostTimerStep(hostSteps.find(s=>s.id==='wheel-define'),'wheel:placement:1'),null);
   d.currentStepId='wheel-observe';d.currentSubStepId='0';html=stepView(d,'host',{});
   assert.match(html,/data-ye-wheel-variant="overview"/);
   assert.match(plain(html),/心力/);assert.doesNotMatch(plain(html),/逐一看看每个维度|用颜色的深浅|自由书写3分钟/);

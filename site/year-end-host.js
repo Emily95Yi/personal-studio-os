@@ -12,7 +12,6 @@ const phases={
 };
 export function hostTimerStep(step,sub){
   if(sub==='imagine-share')return {id:sub,timerSeconds:240};
-  if(step?.id==='wheel-define'&&sub==='wheel:placement:1')return {id:'wheel-writing',timerSeconds:step.reflectionSeconds};
   return sub==='memory:echo'||!step?.timerSeconds?null:step;
 }
 export function restoreHostState(saved = {}) {
@@ -150,7 +149,10 @@ export function hostPage(draft) {
             <div class="ye-wheel-dimensions" aria-label="六个可调整的默认维度">${draft.hostDimensionNames.map((name,i)=>`<label class="ye-tone-${i%5}"><span>${i+1}</span><input type="text" data-ye-host-dimension="${i}" value="${esc(name)}" maxlength="32" aria-label="自定义维度${i+1}，可留白" autocomplete="off" spellcheck="false"></label>`).join('')}</div>
           </div>
           <div class="wheel-place">${actions(step.placement)}
-            <div class="wheel-reflect">${actions(step.reflection)}<p class="ye-screen-hint">${esc(step.reflectionHint)}</p></div>
+            <div class="wheel-reflect">${actions(step.reflection)}
+              <div class="wheel-measures">${step.measures.map(q=>`<p>${esc(q)}</p>`).join('')}</div>
+              <p class="ye-screen-hint">${copy(step.connect)}</p>
+            </div>
           </div>
         </div>
         <div class="ye-wheel-keywords wheel-setup" data-ye-keyword-cloud aria-label="可拖动的维度参考词">${step.keywords.map((word,i)=>`<button type="button" data-ye-wheel-keyword="${i}" class="ye-tone-${i%5}" aria-label="${esc(word)}，可拖动或用方向键移动">${esc(word)}</button>`).join('')}</div>
@@ -170,6 +172,25 @@ export function hostPage(draft) {
   const article = `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.kind==='warmup-sense'?breath():''}${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${hint}</article>`;
   return article;
 }
+function radarExample(){
+  const point=(i,radius)=>{
+    const angle=(i-1)*Math.PI/3;
+    return [200+radius*Math.cos(angle),200+radius*Math.sin(angle)];
+  };
+  const axes=dimensions.map((_,i)=>{
+    const [x,y]=point(i,184);
+    return `<line x1="200" y1="200" x2="${x}" y2="${y}" stroke="#75887f" stroke-width="1.5"/>`;
+  }).join('');
+  const series=[[145,82,130,72,146,102],[81,135,91,142,97,156]];
+  return `<g class="wheel-radar" pointer-events="none">${axes}
+    ${series.map((radii,i)=>{
+      const points=radii.map((r,j)=>point(j,r));
+      return `<g class="wheel-series"><polygon points="${points.join(' ')}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" ${i?'stroke-dasharray="8 4"':''}/>
+        ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="currentColor" stroke="#fff" stroke-width="1.5"/>`).join('')}</g>`;
+    }).join('')}
+    <circle cx="200" cy="200" r="3" fill="#52655f"/>
+  </g>`;
+}
 export function hostWheel(names = [],variant='define') {
   const sectors = dimensions.map((d,i)=>{
     const a=(-90+i*60)*Math.PI/180,b=a+Math.PI/3;
@@ -180,7 +201,8 @@ export function hostWheel(names = [],variant='define') {
   const card=([x,y,zone,r],kind)=>`<g class="ye-wheel-card-${kind}"><rect data-ye-wheel-card="${kind}" data-zone="${zone}" x="${x}" y="${y}" width="40" height="57" rx="4" transform="rotate(${r} ${x+20} ${y+28})" fill="${kind==='existing'?'#fffdf9':'#f8f0df'}" stroke="#899f97" stroke-width="1.5"/></g>`;
   const cards=variant==='define'?'':positions.map(p=>card(p,'existing')).join('')+waiting.map(p=>card(p,'waiting')).join('');
   const labels=dimensions.map((_,i)=>{const angle=(-60+i*60)*Math.PI/180;return `<text x="${200+112*Math.cos(angle)}" y="${200+112*Math.sin(angle)}" class="ye-wheel-zone-label" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;}).join('');
-  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'六个可调整维度的生命之轮':'图卡落在生活维度中的摆放示意'}">${sectors}${labels}${cards}</svg></div>`;
+  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'六个可调整维度的生命之轮':'图卡落在生活维度中的摆放示意'}">${sectors}${labels}${cards}${variant==='define'?'':radarExample()}</svg>
+    ${variant==='define'?'':'<div class="wheel-legend">示例　<span>心力投入</span><span>满意度</span></div>'}</div>`;
 }
 
 export function hostTimerMarkup(step){
