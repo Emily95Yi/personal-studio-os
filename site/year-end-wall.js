@@ -10,16 +10,22 @@ async function request(path,method='GET',secret,body){
   const headers={'X-Studio-Request':'1'};
   if(secret)headers['X-Wall-Host']=secret;
   const response=await fetch(api+path,{method,headers,body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw new Error(response.status===409?'照片墙已满。':'现场连接不可用，请重新扫描主持人的二维码。');
+  if(!response.ok)throw Object.assign(new Error(response.status===409?'照片墙已满。':'现场连接不可用，请重新扫描主持人的二维码。'),{status:response.status});
   return response;
+}
+let creating;
+async function createRoom(){
+  const secret=crypto.randomUUID();
+  const result=await (await request('','POST',secret)).json();
+  const session={...result,secret};
+  sessionStorage.setItem(key,JSON.stringify(session));
+  return session;
 }
 export async function roomLink(base){
   let session=current();
   if(!session){
-    const secret=crypto.randomUUID();
-    const result=await (await request('','POST',secret)).json();
-    session={...result,secret};
-    sessionStorage.setItem(key,JSON.stringify(session));
+    creating??=createRoom().finally(()=>{creating=null;});
+    session=await creating;
   }
   return base+'?room='+session.room;
 }
@@ -49,62 +55,169 @@ export async function sendPhotos(app,photos,button,onSent){
   }finally{button.disabled=!app.querySelector('[data-wall-photo]:not(:checked)');}
 }
 
-export async function showWall(dialog){
-  const session=current();
-  if(!session)throw new Error('请先打开参加者二维码，建立本场照片墙。');
-  const {room,secret}=session;
-  const call=(suffix='',method='GET')=>request('/'+room+suffix,method,secret);
-  const el=dialog(`<div class="ye-wall"><div class="ye-wall-tools"><span role="status">正在接收照片…</span><button data-refresh>刷新</button><button data-show>展示照片</button><button data-end>结束并清空</button></div><div class="ye-wall-grid"></div></div>`);
-  const grid=el.querySelector('.ye-wall-grid'),status=el.querySelector('[role=status]');
-  const show=el.querySelector('[data-show]');
-  let loading=false;
-  async function refresh(){
-    if(loading)return;
-    loading=true;
-    try{
-      const {ids}=await (await call()).json();
-      for(const id of ids){
-        if(!el.open||!grid.isConnected)return;
-        if(grid.querySelector('[data-id="'+id+'"]'))continue;
-        const blob=await (await call('/'+id)).blob();
-        if(!el.open||!grid.isConnected)return;
-        const figure=document.createElement('figure');
-        figure.dataset.id=id;
-        figure.innerHTML='<img alt="参与者分享的照片"><button>移除</button>';
-        const img=figure.querySelector('img');
-        img.src=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);});
-        img.onclick=()=>figure.classList.toggle('ye-enlarged');
-        figure.querySelector('button').onclick=async()=>{
-          try{await call('/'+id,'DELETE');figure.remove();count();}catch{status.textContent='移除失败，请重试';}
-        };
-        grid.append(figure);
-      }
-      count();
-    }catch{status.textContent='无法接收，请检查网络或重新开启本场二维码';}
-    finally{loading=false;}
+// Insert new arrivals without shuffling the photographs already on screen.
+export function interleave(existing,arrivals,random=Math.random){
+  const order=existing.slice();
+  for(const [i,id] of arrivals.entries()){
+    const n=order.length;
+    const at=i===0&&n>1?1+Math.floor(random()*(n-1)):Math.floor(random()*(n+1));
+    order.splice(at,0,id);
   }
-  function count(){status.textContent=grid.childElementCount?`已收到 ${grid.childElementCount} 张 · 点击照片放大`:'等待参与者发送照片';}
-  el.querySelector('[data-refresh]').onclick=refresh;
-  show.onclick=()=>{
-    const active=grid.classList.toggle('ye-showing');
-    if(active)show.blur();
-    show.textContent=active?'返回整理':'展示照片';
-    if(!active)grid.querySelectorAll('figure').forEach(f=>f.classList.remove('ye-enlarged'));
-  };
-  el.querySelector('[data-end]').onclick=async()=>{
-    if(!confirm('结束本场投屏并删除所有已发送的照片？参与者手机里的手帐不受影响。'))return;
-    try{await call('','DELETE');sessionStorage.removeItem(key);el.close();el.replaceChildren();}
-    catch{status.textContent='清空失败，请检查网络后重试';}
-  };
-  // Keep the current display still while people take photos.
-  const poll=setInterval(async()=>{
-    if(!el.open||!grid.isConnected){clearInterval(poll);return;}
-    if(loading||grid.classList.contains('ye-showing'))return;
+  return order;
+}
+
+// Partition the shuffled sequence into rows that fit the whole projector.
+export function wallLayout(ratios,width,height){
+  if(!ratios.length||!width||!height)return [];
+  const gap=Math.max(4,Math.min(width,height)*.018/Math.max(1,Math.sqrt(ratios.length/10)));
+  let best=[],score=-1;
+  const sum=ratios.reduce((a,b)=>a+b,0);
+  for(let count=1;count<=ratios.length;count++){
+    const rows=[];
+    let start=0,left=sum;
+    for(let k=count;k>0;k--){
+      let end=start+1,total=ratios[start];
+      while(end<=ratios.length-k&&total+ratios[end]/2<=left/k)total+=ratios[end++];
+      const h=(width-gap*(end-start-1))/total;
+      rows.push({start,end,total,h});
+      left-=total;start=end;
+    }
+    const full=rows.reduce((n,r)=>n+r.h,0);
+    const scale=Math.min(1,(height-gap*(count-1))/full);
+    if(scale<=0||rows.some(r=>r.h<=0))continue;
+    const quality=rows.reduce((n,r)=>n+(r.end-r.start)*Math.log(r.h*scale),0);
+    if(quality<=score&&best.length)continue;
+    score=quality;best=[];
+    let y=(height-full*scale-gap*(count-1))/2;
+    for(const row of rows){
+      const h=row.h*scale;
+      let x=(width-h*row.total-gap*(row.end-row.start-1))/2;
+      for(let j=row.start;j<row.end;j++){
+        const w=h*ratios[j];
+        best.push({x,y,w,h});x+=w+gap;
+      }
+      y+=h+gap;
+    }
+  }
+  return best;
+}
+
+async function wallImage(blob){
+  const img=new Image();
+  img.alt='参与者分享的照片';
+  // The private site's image policy accepts data URLs.
+  img.src=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);
+  });
+  await img.decode();
+  return img;
+}
+
+export function watchWall(app,base,showCode){
+  const wall=app.querySelector('.ye-wall'),grid=wall.querySelector('.ye-wall-grid');
+  const status=wall.querySelector('[role=status]'),qr=app.querySelector('[data-journal-qr]');
+  const items=new Map();
+  let session,order=[],timer,stopped=false,ending=false;
+  const active=()=>!stopped&&wall.isConnected;
+  function layout(){
+    const boxes=wallLayout(order.map(id=>items.get(id).ratio),grid.clientWidth,grid.clientHeight);
+    boxes.forEach(({x,y,w,h},i)=>{
+      const {figure,angle,offset}=items.get(order[i]);
+      const tilt=order.length===1?0:angle;
+      const rad=Math.abs(tilt)*Math.PI/180;
+      const scale=1/(Math.cos(rad)+Math.sin(rad)*Math.max(w/h,h/w));
+      const shift=order.length===1?0:offset*h;
+      Object.assign(figure.style,{left:x+'px',top:y+shift+'px',width:w+'px',height:h+'px',
+        transform:`rotate(${tilt}deg) scale(${scale})`});
+    });
+  }
+  const observer=new ResizeObserver(layout);
+  observer.observe(grid);
+  function clear(){
+    wall.hidden=true;grid.replaceChildren();order=[];items.clear();status.textContent='';
+  }
+  function remove(id){
+    items.get(id)?.figure.remove();items.delete(id);order=order.filter(item=>item!==id);
+    if(!order.length)wall.hidden=true;
+  }
+  function insert(id,img,call){
+    const figure=document.createElement('figure');
+    figure.dataset.id=id;
+    const removeButton=document.createElement('button');
+    removeButton.type='button';removeButton.textContent='移除';
+    removeButton.onclick=async()=>{
+      if(!confirm('从现场照片墙移除这张照片？'))return;
+      try{await call('/'+id,'DELETE');remove(id);layout();}
+      catch{status.textContent='移除失败，请重试';}
+    };
+    img.onclick=()=>figure.classList.toggle('ye-enlarged');
+    figure.append(img,removeButton);
+    const angle=(Math.random()<.5?-1:1)*(1.1+Math.random()*2.8);
+    items.set(id,{figure,angle,offset:(Math.random()-.5)*.045,ratio:img.naturalWidth/img.naturalHeight});
+  }
+  function display(newIds){
+    order=interleave(order,newIds);
+    for(let i=order.length-1;i>=0;i--){
+      const item=items.get(order[i]);
+      if(!item.figure.isConnected)grid.insertBefore(item.figure,items.get(order[i+1])?.figure??null);
+    }
+    wall.hidden=!order.length;
+    layout();
+  }
+  async function update(){
+    if(!active()||ending||document.hidden)return;
+    if(!session||session.expires<=Date.now()||current()?.room!==session.room){
+      clear();qr.replaceChildren();
+      const url=await roomLink(base);
+      if(!active())return;
+      await showCode(url);
+      session=current();
+      if(!session||!active())return;
+    }
+    const {room,secret}=session;
+    const call=(suffix='',method='GET')=>request('/'+room+suffix,method,secret);
+    const {ids}=await (await call()).json();
+    if(!active()||ending)return;
+    status.textContent='';
+    const removed=order.filter(id=>!ids.includes(id));
+    removed.forEach(remove);
+    if(removed.length)layout();
+    const fresh=ids.filter(id=>!items.has(id));
+    for(let i=0;i<fresh.length;i+=4){
+      const batch=fresh.slice(i,i+4);
+      const result=await Promise.allSettled(batch.map(async id=>wallImage(await (await call('/'+id)).blob())));
+      if(!active()||ending||session?.room!==room)return;
+      const loaded=[];
+      result.forEach((r,j)=>{
+        if(r.status!=='fulfilled')return;
+        insert(batch[j],r.value,call);loaded.push(batch[j]);
+      });
+      if(loaded.length)display(loaded);
+    }
+  }
+  async function poll(){
+    try{await update();}
+    catch(error){
+      if(active()){
+        if(error.status===403&&session&&current()?.room===session.room){
+          sessionStorage.removeItem(key);session=null;clear();
+        }
+        if(!session)qr.textContent='正在重新连接…';
+        else status.textContent='正在重新连接…';
+      }
+    }finally{if(active())timer=setTimeout(poll,2200);}
+  }
+  wall.querySelector('[data-end]').onclick=async()=>{
+    if(ending||!session||!confirm('结束本场投屏并删除所有已发送的照片？参与者手机里的手帐不受影响。'))return;
+    ending=true;
     try{
-      const {ids}=await (await call()).json();
-      if(ids.length>grid.childElementCount)status.textContent='收到 '+ids.length+' 张 · 点击刷新查看新照片';
-    }catch{clearInterval(poll);status.textContent='连接中断，请刷新重试';}
-  },8000);
-  el.addEventListener('close',()=>clearInterval(poll),{once:true});
-  await refresh();
+      await request('/'+session.room,'DELETE',session.secret);
+      if(current()?.room===session.room)sessionStorage.removeItem(key);
+      session=null;clear();qr.replaceChildren();
+    }catch{status.textContent='清空失败，请检查网络后重试';}
+    finally{ending=false;}
+  };
+  void poll();
+  return ()=>{stopped=true;clearTimeout(timer);observer.disconnect();clear();};
 }

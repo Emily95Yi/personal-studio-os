@@ -1,4 +1,4 @@
-import { roomLink, sendPhotos, showWall } from './year-end-wall.js';
+import { roomLink, sendPhotos, watchWall } from './year-end-wall.js';
 import { gallerySlot as photoAlbum, participantPhotoLimit, participantPages, participantMoveTarget } from './year-end-participant-config.js';
 import { galleryIds, removeParticipantPhoto } from './year-end-participant-model.js';
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
@@ -123,7 +123,9 @@ async function updatePhotoUrl(photo) {
   const blob = await photoDisplayBlob(photo);
   displayUrls.set(photo.photoId, await new Promise((resolve,reject)=>{ const r = new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(blob); }));
 }
+let stopWall;
 function render() {
+  stopWall?.();stopWall=null;
   unmountExploration();
   const participantScroll=mode==='participant'?window.scrollY:null;
   document.title = mode === 'host' ? eventConfig.title : eventConfig.title + ' · 我的年度梳理';
@@ -140,6 +142,13 @@ function render() {
   updateSaveStatus();
   syncHostWriting();
   syncHostTimer();syncHostKeywords();
+  if(mode==='host'&&draft.currentStepId==='journal'){
+    stopWall=watchWall(app,new URL(experienceHref('participant'),location.href).href,async url=>{
+      const qr=app.querySelector('[data-journal-qr]');
+      const svg=await qrSvg(url);
+      if(qr?.isConnected)qr.innerHTML=svg;
+    });
+  }
   if(mode==='participant'){app.querySelectorAll('textarea[data-ye-memo]').forEach(growParticipantMemo);window.scrollTo(0,participantScroll);syncParticipantViewport();}
 }
 function growParticipantMemo(input){if(input.closest('.yp-page')){input.style.height='';return;}input.style.height='auto';input.style.height=(input.scrollHeight+2)+'px';}
@@ -255,6 +264,7 @@ async function moveHostWithFade(delta,targetId=null) {
   }
 }
 window.addEventListener('wheel', event=>{
+  if(app.querySelector('.ye-wall:not([hidden])'))return;
   if (mode!=='host' || !draft?.started || event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY) || !event.deltaY) return;
   if (event.target.closest?.('[data-ye-host-menu], input, textarea, select') || app.querySelector('dialog[open]')) return;
   if(hostKeywordDrag){event.preventDefault();return;}
@@ -348,13 +358,17 @@ async function importFiles(files, slot) {
     }
   } finally { busy = false; render(); if (errors.length) toast(errors.join('；'),true); else if (failed) toast(mode==='participant'?'照片保存失败，请点击页底“重试保存”。':'照片保存失败，请在设置中重试。',true); }
 }
+async function qrSvg(url){
+  await loadScript('./year-end-qrcode.js','qrcode');
+  const code=globalThis.qrcode(0,'M');code.addData(url);code.make();
+  return code.createSvgTag({cellSize:5,margin:4,scalable:true});
+}
 async function showQr() {
-  await loadScript('./year-end-qrcode.js', 'qrcode');
   const base=new URL(experienceHref('participant'),location.href).href;
   let url=base;
   try{url=await roomLink(base);}catch{}
-  const code = globalThis.qrcode(0,'M'); code.addData(url); code.make();
-  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr">${code.createSvgTag({ cellSize:5, margin:4, scalable:true })}</div><p class="ye-wrap-url">${esc(url)}</p><p class="ye-soft-note">${url===base?'当前无法连接照片墙，仍可在本机记录和导出。':'只接收主动发送的照片。文字和其他照片留在手机里。'}</p>${/^(localhost|127\.)/.test(location.hostname) ? '<p>当前是本机预览地址。现场请从参加者能够访问的部署地址打开。</p>' : ''}${button('复制参加者链接','copy-link')}`);
+  const svg=await qrSvg(url);
+  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr">${svg}</div><p class="ye-wrap-url">${esc(url)}</p><p class="ye-soft-note">${url===base?'当前无法连接照片墙，仍可在本机记录和导出。':'只接收主动发送的照片。文字和其他照片留在手机里。'}</p>${/^(localhost|127\.)/.test(location.hostname) ? '<p>当前是本机预览地址。现场请从参加者能够访问的部署地址打开。</p>' : ''}${button('复制参加者链接','copy-link')}`);
   el.classList.add('ye-qr-dialog');
 }
 function settings() {
@@ -400,7 +414,6 @@ async function action(name, el) {
     draft.started=true; await persist(); state.view=name; render(); window.scrollTo(0,0); return;
   }
   if (name === 'fullscreen') { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { toast('当前浏览器不支持全屏，可使用浏览器全屏功能。'); } return; }
-  if(name==='wall'&&mode==='host')return showWall(dialog);
   if(name==='wall-select'&&mode==='participant'&&!busy){
     const selecting=el.closest('.yp-album').classList.toggle('yp-selecting');
     el.setAttribute('aria-pressed',String(selecting));
@@ -633,6 +646,9 @@ window.addEventListener('keydown',e=>{
   }
   const dim=e.target.closest('[data-ye-dimension]'); if(dim && ['Enter',' '].includes(e.key)) {e.preventDefault();changeSub('dimension',dim.dataset.yeDimension);return;}
   if(mode!=='host'||!draft.started)return;
+  if(e.key==='Escape'&&app.querySelector('.ye-wall-grid .ye-enlarged')){
+    app.querySelector('.ye-wall-grid .ye-enlarged').classList.remove('ye-enlarged');return;
+  }
   const topic=e.target.closest('[data-ye-writing-topic]');
   if(topic&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const current=Number(topic.dataset.yeWritingTopic),next=e.key==='Home'?0:e.key==='End'?4:(current+(e.key==='ArrowRight'?1:4))%5;hostWritingPlayer.select(next);app.querySelector(`[data-ye-writing-topic="${next}"]`).focus();return;}
   if(e.key==='Escape') { const menu=app.querySelector('[data-ye-host-menu]'); if(menu?.open){menu.open=false;menu.querySelector('summary').focus();} if(document.fullscreenElement)void document.exitFullscreen(); return; }

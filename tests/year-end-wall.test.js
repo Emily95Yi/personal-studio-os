@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wallApi,cleanWalls } from '../worker/year-end-wall.js';
+import { interleave,wallLayout } from '../site/year-end-wall.js';
+import { hostPage,hostShell,restoreHostState } from '../site/year-end-host.js';
 
 test('a room link only allows sending, and clearing closes that room alone',async()=>{
   const objects=new Map();
@@ -32,4 +34,30 @@ test('a room link only allows sending, and clearing closes that room alone',asyn
   for(const item of objects.values())item.uploaded=new Date(0);
   await cleanWalls(bucket);
   assert.equal(objects.size,0);
+});
+
+test('handbook slide displays the QR code directly without wall or QR launch buttons',()=>{
+  const draft={...restoreHostState(),currentStepId:'journal'};
+  const html=hostShell(draft,hostPage(draft));
+  assert.match(html,/data-journal-qr/);
+  assert.match(html.replace(/<[^>]*>/g,''),/上传想留下的照片，生成本次年末梳理手帐/);
+  assert.doesNotMatch(html,/data-ye-action="(wall|qr)"|打开参加者二维码/);
+});
+test('new wall arrivals interleave without reordering previous images',()=>{
+  const before=[1,2,3,4],added=[5,6,7,8,9];
+  const merged=interleave(before,added,()=>.45);
+  assert.deepEqual(merged.filter(id=>id<5),before);
+  assert.deepEqual([...merged].sort(),[...before,...added]);
+  assert.ok(merged.slice(1,4).some(id=>id>4));
+});
+test('wall fits landscape and portrait images at their natural proportions',()=>{
+  for(const n of [1,2,5,10,40,120]){
+    const ratios=Array.from({length:n},(_,i)=>[.65,1.5,2,1,.5][i%5]);
+    const boxes=wallLayout(ratios,1200,680);
+    assert.equal(boxes.length,n);
+    boxes.forEach(({x,y,w,h},i)=>{
+      assert.ok(Math.abs(w/h-ratios[i])<1e-8);
+      assert.ok(x>=-1e-6&&y>=-1e-6&&x+w<1200.001&&y+h<680.001);
+    });
+  }
 });
