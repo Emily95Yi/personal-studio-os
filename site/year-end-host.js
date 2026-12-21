@@ -172,26 +172,29 @@ export function hostPage(draft) {
   const article = `<article class="ye-screen-page ye-screen-page-${step.kind}${writing?' is-writing':''}" data-ye-host-page="${step.id}"><header class="ye-screen-heading">${step.subtitle?`<p class="ye-screen-form">${esc(step.subtitle)}</p>`:''}<h1>${esc(step.title)}</h1>${step.kind==='warmup-sense'?breath():''}${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header>${core}<div class="ye-screen-body">${body}</div>${hint}</article>`;
   return article;
 }
-function radarExample(){
+function radarExample(names){
   const point=(i,radius)=>{
     const angle=(i-1)*Math.PI/3;
     return [200+radius*Math.cos(angle),200+radius*Math.sin(angle)];
   };
-  const rings=[34,68,102,136,170].map(r=>
-    `<circle class="wheel-ring" cx="200" cy="200" r="${r}" fill="none" stroke="${r===170?'#aec1b9':'#d6dfd9'}" stroke-width="1.1"/>`
+  const rings=[31,62,93,124,155].map(r=>
+    `<circle class="wheel-ring" cx="200" cy="200" r="${r}" fill="none" stroke="${r===155?'#aec1b9':'#d6dfd9'}" stroke-width="1.1"/>`
   ).join('');
   const axes=dimensions.map((_,i)=>{
-    const [x,y]=point(i,170),[tx,ty]=point(i,190);
+    const [x,y]=point(i,158),[tx,ty]=point(i,183);
+    const label=names[i]??hostWheelDefaults[i];
+    const orientation=i===1||i===4?'writing-mode="vertical-rl"':`transform="rotate(${[30,0,-30,30,0,-30][i]} ${tx} ${ty})"`;
     return `<line x1="200" y1="200" x2="${x}" y2="${y}" stroke="#bdccc4" stroke-width="1"/>
-      <text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" fill="#637c71" font-size="16">${i+1}</text>`;
+      <text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" fill="#49605a" font-size="19" ${orientation} data-wheel-name="${i}">${esc(label.length>9?String(i+1):label)}</text>`;
   }).join('');
   const series=[[136,102,68,119,153,85],[85,136,119,68,102,136]];
   return `<svg class="wheel-radar" viewBox="0 0 400 400" role="img" aria-label="六个维度的雷达图示例，实线表示心力投入，虚线表示满意度">
+    <circle cx="200" cy="200" r="200" fill="#fff"/>
     ${rings}${axes}
     ${series.map((radii,i)=>{
       const points=radii.map((r,j)=>point(j,r));
-      return `<g class="wheel-series"><polygon points="${points.join(' ')}" fill="currentColor" fill-opacity=".065" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" ${i?'stroke-dasharray="6 4"':''}/>
-        ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="currentColor" stroke="#fffdf9" stroke-width="1.1"/>`).join('')}</g>`;
+      return `<g class="wheel-series"><polygon points="${points.join(' ')}" fill="currentColor" fill-opacity=".065" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" ${i?'stroke-dasharray="6 4"':''}/>
+        ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="currentColor" stroke="#fffdf9" stroke-width="1.1"/>`).join('')}</g>`;
     }).join('')}
     <circle cx="200" cy="200" r="2.4" fill="#879d94"/>
   </svg>`;
@@ -201,12 +204,24 @@ export function hostWheel(names = [],variant='define') {
     const a=(-90+i*60)*Math.PI/180,b=a+Math.PI/3;
     return `<path d="M200 200L${200+187*Math.cos(a)} ${200+187*Math.sin(a)}A187 187 0 0 1 ${200+187*Math.cos(b)} ${200+187*Math.sin(b)}Z" fill="${d.color}" stroke="#fffdf9" stroke-width="6"/>`;
   }).join('');
-  const positions=[[218,70,0,-6],[270,70,0,8],[245,267,2,-4],[83,177,4,7],[184,153,0,-8],[42,212,4,-5]];
-  const waiting=[[292,172,1,5],[133,285,3,-6],[137,69,5,4]];
-  const card=([x,y,zone,r],kind)=>`<g class="ye-wheel-card-${kind}"><rect data-ye-wheel-card="${kind}" data-zone="${zone}" x="${x}" y="${y}" width="40" height="57" rx="4" transform="rotate(${r} ${x+20} ${y+28})" fill="${kind==='existing'?'#fffdf9':'#f8f0df'}" stroke="#899f97" stroke-width="1.5"/></g>`;
+  const placement=variant==='placement';
+  const positions=placement?[[0,-16,-7],[0,0,6],[2,0,-6],[4,-9,5],[0,16,-4],[4,9,-6]]:
+    [[218,70,0,-6],[270,70,0,8],[245,267,2,-4],[83,177,4,7],[184,153,0,-8],[42,212,4,-5]];
+  const waiting=placement?[[1,0,5],[3,0,-6],[5,0,4]]:[[292,172,1,5],[133,285,3,-6],[137,69,5,4]];
+  const card=(pos,kind)=>{
+    let [x,y,zone,r]=pos;
+    const w=placement?27:40,h=placement?39:57;
+    if(placement){
+      const [sector,offset,rotation]=pos;
+      zone=sector;r=rotation;
+      const angle=(-60+zone*60+offset)*Math.PI/180;
+      x=200+148*Math.cos(angle)-w/2;y=200+148*Math.sin(angle)-h/2;
+    }
+    return `<g class="ye-wheel-card-${kind}"><rect data-ye-wheel-card="${kind}" data-zone="${zone}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" transform="rotate(${r} ${x+w/2} ${y+h/2})" fill="${kind==='existing'?'#fffdf9':'#f8f0df'}" stroke="#899f97" stroke-width="1.1"/></g>`;
+  };
   const cards=variant==='define'?'':positions.map(p=>card(p,'existing')).join('')+waiting.map(p=>card(p,'waiting')).join('');
-  const labels=dimensions.map((_,i)=>{const angle=(-60+i*60)*Math.PI/180;return `<text x="${200+112*Math.cos(angle)}" y="${200+112*Math.sin(angle)}" class="ye-wheel-zone-label" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;}).join('');
-  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg class="wheel-cards" viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'六个可调整维度的生命之轮':'图卡落在生活维度中的摆放示意'}">${sectors}${labels}${cards}</svg>${variant==='placement'?radarExample():''}
+  const labels=dimensions.map((_,i)=>{const angle=(-60+i*60)*Math.PI/180;return `<text x="${200+(placement?148:112)*Math.cos(angle)}" y="${200+(placement?148:112)*Math.sin(angle)}" class="ye-wheel-zone-label" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;}).join('');
+  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg class="wheel-cards" viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'六个可调整维度的生命之轮':'图卡落在生活维度中的摆放示意'}">${sectors}${labels}${cards}</svg>${variant==='placement'?radarExample(names):''}
     ${variant!=='placement'?'':'<div class="wheel-legend">示例　<span>心力投入</span><span>满意度</span></div>'}</div>`;
 }
 

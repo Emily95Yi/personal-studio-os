@@ -60,8 +60,10 @@ test('Host wheel starts with editable defaults and preserves the seven-stage flo
   assert.equal((html.match(/<line x1="200" y1="200"/g)||[]).length,6);
   const radar=html.match(/<svg class="wheel-radar"[\s\S]*?<\/svg>/)[0];
   assert.doesNotMatch(radar,/data-ye-wheel-card|ye-wheel-zone-label/);
+  assert.equal((radar.match(/data-wheel-name=/g)||[]).length,6);
+  assert.match(radar,/自己的&lt;维度&gt;/);
   assert.equal((radar.match(/class="wheel-ring"/g)||[]).length,5);
-  assert.equal((radar.match(/<circle [^>]*r="4"/g)||[]).length,12);
+  assert.equal((radar.match(/<circle [^>]*r="5"/g)||[]).length,12);
   assert.match(plain(html),/示例.*心力投入.*满意度/);
   assert.equal(hostTimerStep(hostSteps.find(s=>s.id==='wheel-define'),'wheel:placement:1'),null);
   d.currentStepId='wheel-observe';d.currentSubStepId='0';html=stepView(d,'host',{});

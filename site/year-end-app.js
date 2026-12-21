@@ -551,7 +551,11 @@ app.addEventListener('close',e=>{if(e.target.matches('[data-ye-dialog]')&&isHost
 window.addEventListener('pagehide',event=>{hostWritingPlayer?.destroy();hostTimer?.leave();hostTimer?.destroy();if(!event.persisted)participantNavigation?.destroy();});
 app.addEventListener('input',e=>{
   const el=e.target;
-  if(mode==='host' && el.matches('[data-ye-host-dimension]')) { draft.hostDimensionNames[Number(el.dataset.yeHostDimension)]=el.value; void persist(); return; }
+  if(mode==='host' && el.matches('[data-ye-host-dimension]')) { const i=Number(el.dataset.yeHostDimension);
+    draft.hostDimensionNames[i]=el.value;
+    const label=app.querySelector(`[data-wheel-name="${i}"]`);
+    if(label)label.textContent=el.value.length>9?String(i+1):el.value;
+    void persist();return; }
   if(mode==='participant'&&el.matches('[data-ye-participant-dimension]')){draft.participantDimensionNames[Number(el.dataset.yeParticipantDimension)]=el.value;void persist();return;}
   if(el.matches('[data-ye-memo]')){
     if(mode==='participant')growParticipantMemo(el);
