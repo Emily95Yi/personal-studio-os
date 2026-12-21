@@ -138,7 +138,10 @@ test('photo layout preserves aspect ratios and rotated bounds',()=>{
 test('ten photos fill a new journal, preview opens directly from the recap',()=>{
  const draft=newDraft('participant');draft.started=true;draft.currentStepId='collection';
  const ids=record(draft,gallerySlot).photoIds=Array.from({length:9},(_,i)=>String(i));
- assert.match(collectionView(draft),/data-ye-import/);
+ const album=collectionView(draft);
+ assert.match(album,/data-ye-import/);
+ assert.ok(album.indexOf('data-ye-import')<album.indexOf('yp-wall-tools'));
+ assert.match(album,/<p>最多添加 10 张照片，都会收进手帐。照片默认允许投屏。勾选不想展示的照片，它们仍会收进手帐。文字不会发送。<\/p>/);
  ids.push('9');
  const page=shell(draft,'participant',collectionView(draft),{view:'step'});
  assert.doesNotMatch(page,/data-ye-import|data-ye-action="journal"/);

@@ -33,11 +33,11 @@ function photos(draft){
     return `<div class="yp-photo-tile"><button type="button" data-ye-photo="${esc(id)}" aria-label="预览照片 ${i+1}"><img data-ye-photo-image="${esc(id)}" alt="现场照片 ${i+1}"></button>${status}${controls}</div>`;
   }).join('');
   return `<div class="yp-album">
-    ${ids.length?`<p>照片默认允许投屏。勾选不想展示的照片，它们仍会收进手帐。文字不会发送。</p>
-    <div class="yp-wall-tools">${button('选择不投屏的照片','wall-select','aria-pressed="false"')}
+    ${ids.length<participantPhotoLimit?`<div class="yp-photo-add-row"><label>${icon('camera')} 拍照或从相册选择<input type="file" accept="image/*,.heic,.heif" multiple data-ye-import="${gallerySlot}"></label></div>`:''}
+    <p>最多添加 ${participantPhotoLimit} 张照片，都会收进手帐。照片默认允许投屏。勾选不想展示的照片，它们仍会收进手帐。文字不会发送。</p>
+    ${ids.length?`<div class="yp-wall-tools">${button('选择不投屏的照片','wall-select','aria-pressed="false"')}
     <button type="button" data-ye-action="wall-send" ${count?'':'disabled'}>发送 ${count} 张到大屏</button></div><p role="status" data-wall-status></p>`:''}
     <div class="yp-photo-grid">${tiles}</div>
-    ${ids.length<participantPhotoLimit?`<div class="yp-photo-add-row"><label>${icon('camera')} 拍照或从相册选择<input type="file" accept="image/*,.heic,.heif" multiple data-ye-import="${gallerySlot}"></label></div>`:''}
     </div>`;
 }
 const prompts=items=>`<ul>${items.map(item=>`<li>${text(item)}</li>`).join('')}</ul>`;
@@ -78,7 +78,7 @@ export function participantCollectionView(draft){
   return `<div class="yp-collection yp-book">
     <section class="yp-recap">${notes.map(r=>`<article><h2>${esc(headings.get(r.id))}</h2><p>${text(r.memo.trim())}</p></article>`).join('')}</section>
     ${past.length?`<details class="yp-note"><summary>保留的旧记录</summary>${dimensionExample}${past.map(r=>memo(draft,{...r,slot:r.id})).join('')}</details>`:''}
-    <section><h2>现场照片</h2><p>最多添加 ${participantPhotoLimit} 张照片，都会收进手帐。</p>${photos(draft)}</section></div>`;
+    <section><h2>现场照片</h2>${photos(draft)}</section></div>`;
 }
 
 export function participantJournalView(draft){
