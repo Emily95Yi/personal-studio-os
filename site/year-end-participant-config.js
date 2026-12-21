@@ -13,7 +13,7 @@ export const participantSections = [
 ].map(section=>({...section,title:section.title??hostGroups.find(group=>group.id===({'03':'04','04':'03'}[section.id]??section.id)).title,photoSlot:'participant-photos-'+section.id}));
 export const participantSteps=[...participantSections,{id:'collection',title:'整理我的年度手帐'}];
 export const participantMemoVersion=3;
-export const participantPhotoLimit=12;
+export const participantPhotoLimit=10;
 
 // Legacy section IDs 03 and 04 refer to wheel and story respectively.
 export const gallerySlot='participant-gallery';

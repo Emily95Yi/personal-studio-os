@@ -27,25 +27,26 @@ export async function sendPhotos(app,photos,button,onSent){
   const room=new URLSearchParams(location.hash.split('?')[1]).get('room');
   const status=app.querySelector('[data-wall-status]');
   if(!/^[a-f0-9-]{36}$/.test(room)) {status.textContent='请用同一浏览器扫描现场二维码，再选择发送。';return;}
-  const selected=[...app.querySelectorAll('[data-wall-photo]:checked')];
+  const selected=[...app.querySelectorAll('[data-wall-photo]:not(:checked)')];
   if(!selected.length)return;
   button.disabled=true;
   let sent=0;
   try{
     for(const input of selected){
-      if(!input.checked||!input.isConnected)continue;
+      if(input.checked||!input.isConnected)continue;
       status.textContent=`正在发送 ${sent+1} / ${selected.length}`;
       const blob=await photoDisplayBlob(photos.get(input.dataset.wallPhoto));
-      if(!input.checked||!input.isConnected)continue;
+      if(input.checked||!input.isConnected)continue;
       await request('/'+room,'POST',null,blob);
-      sent++;input.checked=false;onSent(input.dataset.wallPhoto);
-      input.parentElement.lastChild.textContent='已发送';
-      input.disabled=true;
+      sent++;onSent(input.dataset.wallPhoto);
+      const badge=document.createElement('span');
+      badge.className='yp-sent';badge.textContent='已发送';
+      input.parentElement.replaceWith(badge);
     }
     status.textContent=`已发送 ${sent} 张给主持人。`;
   }catch(error){
     status.textContent=`已发送 ${sent} 张。${error.message.includes('照片墙已满')?error.message:'请检查网络或重新扫描现场二维码后重试。'}`;
-  }finally{button.disabled=!app.querySelector('[data-wall-photo]:checked');}
+  }finally{button.disabled=!app.querySelector('[data-wall-photo]:not(:checked)');}
 }
 
 export async function showWall(dialog){

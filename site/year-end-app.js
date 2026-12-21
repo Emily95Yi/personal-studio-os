@@ -335,7 +335,7 @@ async function importFiles(files, slot) {
   busy = true; toast('正在本机处理照片…', true);
   try {
     for (const file of files) {
-      if(mode==='participant'&&record(draft,slot).photoIds.length>=participantPhotoLimit){errors.push('手帐最多添加 12 张照片。已有照片均已保留，可先删除或替换。');break;}
+      if(mode==='participant'&&record(draft,slot).photoIds.length>=participantPhotoLimit){errors.push(`手帐最多添加 ${participantPhotoLimit} 张照片。已有照片均已保留，可先删除或替换。`);break;}
       try {
         const photo = await importPhoto(file); photos.set(photo.photoId,photo); dirtyPhotos.set(photo.photoId,photo);
         record(draft,slot).photoIds.push(photo.photoId); await updatePhotoUrl(photo); await persist();
@@ -396,9 +396,18 @@ async function action(name, el) {
   }
   if (name === 'fullscreen') { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { toast('当前浏览器不支持全屏，可使用浏览器全屏功能。'); } return; }
   if(name==='wall'&&mode==='host')return showWall(dialog);
+  if(name==='wall-select'&&mode==='participant'&&!busy){
+    const selecting=el.closest('.yp-album').classList.toggle('yp-selecting');
+    el.setAttribute('aria-pressed',String(selecting));
+    el.textContent=selecting?'完成选择':'选择不投屏的照片';
+    syncWallSelection();
+    return;
+  }
   if(name==='wall-send'&&mode==='participant'&&!busy){
     busy=true;
-    try{await sendPhotos(app,photos,el,id=>{draft.wallExcluded=[...new Set([...(draft.wallExcluded??[]),id])];void persist();});}finally{busy=false;}
+    try{
+      await sendPhotos(app,photos,el,id=>{(draft.wallSent??=[]).push(id);void persist();});
+    }finally{busy=false;syncWallSelection();}
     return;
   }
   if (name === 'qr') return showQr();
@@ -466,6 +475,22 @@ async function action(name, el) {
   }
   if (name === 'move-photo' && mode!=='participant') { const ids=record(draft,el.dataset.slot).photoIds, i=ids.indexOf(el.dataset.photo), next=i+Number(el.dataset.direction); if(next<0||next>=ids.length)return; [ids[i],ids[next]]=[ids[next],ids[i]]; await persist(); render(); return; }
   if (name === 'print-preview') {
+    if(busy)return;
+    if(mode==='participant'){
+      busy=true;
+      const modal=dialog(`<div class="yp-a3"><h2>A3 手帐预览</h2><div data-preview>正在生成预览…</div>
+        <div class="yp-a3-actions">${button('关闭','close-dialog')}${button('保存 PDF','export','class="yp-primary" disabled')}</div></div>`);
+      modal.querySelector('.ye-dialog-top').remove();
+      const preview=modal.querySelector('[data-preview]');
+      try{
+        const canvas=await mainJournalCanvas(journalData(draft),photos);
+        canvas.className='ye-print-preview';canvas.setAttribute('aria-label','A3 横向主手帐');
+        preview.replaceChildren(canvas);
+        modal.querySelector('[data-ye-action="export"]').disabled=false;
+      }catch(error){preview.textContent=readableError(error);}
+      finally{busy=false;}
+      return;
+    }
     const canvas=await mainJournalCanvas(journalData(draft),photos);
     dialog(`<h2>A3 横向主手帐</h2><p>420 × 297 mm · 完整文字与照片在详细记录附页中保留。</p><img class="ye-print-preview" src="${canvas.toDataURL('image/png')}" alt="A3 主手帐打印排版预览">`); return;
   }
@@ -473,7 +498,8 @@ async function action(name, el) {
     if (busy) { toast('请等待照片处理完成。'); return; }
     el.disabled=true; el.textContent='正在本机生成…'; await queue;
     try {
-      const blob=await exportJournal(journalData(draft),photos);
+      const previewCanvas=el.closest('.yp-a3')?.querySelector('canvas');
+      const blob=await exportJournal(journalData(draft),photos,{previewCanvas});
       if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl); lastPdfUrl=URL.createObjectURL(blob);
       const filename='2026_留一点时间给自己_'+(mode==='participant'?'线下手帐':'线上手帐')+'.pdf';
       if(mode==='participant'){
@@ -484,7 +510,7 @@ async function action(name, el) {
       }
       dialog(`<h2>手帐已经整理好了</h2><p>请保存文件，并确认它已出现在设备中。本机体验记录仍会保留。</p><div class="ye-inline-actions"><a class="ye-primary" href="${lastPdfUrl}" download="${filename}">保存 PDF ↗</a>${button('分享 / 保存到文件','share-pdf')}</div><p>如果浏览器限制直接下载，可以使用分享菜单保存。</p>`);
       globalThis.__yearEndPdf=blob; // In-memory only; released on clear or page exit.
-    } finally { el.disabled=false; el.textContent=mode==='participant'?'导出 PDF':'导出我的 PDF ↗'; }
+    } finally { el.disabled=false; el.textContent=mode==='participant'?'保存 PDF':'导出我的 PDF ↗'; }
     return;
   }
   if (name === 'share-pdf') {
@@ -503,7 +529,11 @@ app.addEventListener('click', e => {
   if(mode==='host')return;
   const season=e.target.closest('[data-ye-season]'); if(season)return changeSub('season',season.dataset.yeSeason);
   const dimension=e.target.closest('[data-ye-dimension]'); if(dimension)return changeSub('dimension',dimension.dataset.yeDimension);
-  const photo=e.target.closest('[data-ye-photo]'); if(photo) { void openPhoto(photo.dataset.yePhoto); return; }
+  const photo=e.target.closest('[data-ye-photo]'); if(photo) {
+    const tile=photo.closest('.yp-selecting .yp-photo-tile');
+    if(tile){tile.querySelector('[data-wall-photo]')?.click();return;}
+    void openPhoto(photo.dataset.yePhoto);return;
+  }
   const preview=e.target.closest('[data-ye-card-preview]'); if(preview) { dialog(cardImage(preview.dataset.yeCardPreview,'ye-card-large')); return; }
   const gallery=e.target.closest('[data-ye-gallery-card]');
   if(gallery) { gallerySelection=gallery.dataset.yeGalleryCard; app.querySelector('[data-ye-gallery-preview]').innerHTML=cardImage(gallerySelection,'ye-card-large'); app.querySelectorAll('[data-ye-gallery-card]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.yeGalleryCard===gallerySelection)); }
@@ -526,13 +556,20 @@ app.addEventListener('input',e=>{
   if(el.matches('[data-ye-transform]')) { const c=draft.composition[state.selectedComposition]; if(c){c[el.dataset.yeTransform]=Number(el.value); draft.savedComposition=null; syncCompositionStyles();} }
   if(el.matches('[data-ye-crop]') && editingPhoto) { editingPhoto.crop[el.dataset.yeCrop]=Number(el.value); void paintPhotoEditor().catch(e=>toast(readableError(e))); }
 });
+function syncWallSelection(){
+  const send=app.querySelector('[data-ye-action="wall-send"]');
+  if(!send)return;
+  const count=app.querySelectorAll('[data-wall-photo]:not(:checked)').length;
+  send.disabled=busy||!count||!!app.querySelector('.yp-selecting');
+  send.textContent=`发送 ${count} 张到大屏`;
+}
 app.addEventListener('change',async e=>{
   const el=e.target;
   if(el.matches('[data-ye-transform]')) void persist();
   if(el.matches('[data-wall-photo]')){
-    draft.wallExcluded=[...app.querySelectorAll('[data-wall-photo]:not(:checked)')].map(input=>input.dataset.wallPhoto);
+    draft.wallExcluded=[...app.querySelectorAll('[data-wall-photo]:checked')].map(input=>input.dataset.wallPhoto);
     void persist();
-    app.querySelector('[data-ye-action="wall-send"]').disabled=busy||!app.querySelector('[data-wall-photo]:checked');
+    syncWallSelection();
     return;
   }
   if(el.matches('[data-ye-import]')) await importFiles([...el.files],el.dataset.yeImport);

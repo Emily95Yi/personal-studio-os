@@ -85,7 +85,7 @@ test('projection defaults on and keeps exclusions, shared photos are deduplicate
  const draft=migrateDraft(legacy({writing:rec('文字',['abc']),arrival:rec('', ['abc'])}),'participant');
  const html=collectionView(draft);
  assert.equal((html.match(/data-wall-photo=/g)||[]).length,1);
- assert.match(html,/ checked/);draft.wallExcluded=['abc'];assert.match(collectionView(draft),/wall-send" disabled/);
+ assert.doesNotMatch(html,/ checked/);assert.match(html,/选择不投屏的照片/);draft.wallExcluded=['abc'];assert.match(collectionView(draft),/ checked/);assert.match(collectionView(draft),/wall-send" disabled/);
  assert.doesNotMatch(journalView(draft),/允许投屏/);
  assert.equal(removeParticipantPhoto(draft,gallerySlot,'abc'),true);
  assert.deepEqual(journalData(migrateDraft(draft,'participant')).records.flatMap(r=>r.photoIds),[]);
@@ -117,14 +117,34 @@ test('mixed journals omit empty headings and switch width above four photos',()=
 });
 test('photo layout preserves aspect ratios and rotated bounds',()=>{
   const ratios=[.4,2,1,.7,1.5,2.8,.9,.6,1.2,1,2,.8];
-  for(const count of [1,2,4,5,12]){
+  for(const count of [1,2,3,4,5,6,7,8,9,10,12]){
     const boxes=arrangePhotos(ratios.slice(0,count),540,610);
     assert.equal(boxes.length,count);
     for(const [i,b] of boxes.entries()){
+      assert.ok(Math.abs(b.w*b.h-boxes[0].w*boxes[0].h)<1e-5);
       assert.ok(Math.abs(b.w/b.h-ratios[i])<1e-6);
       const c=Math.cos(b.angle),s=Math.abs(Math.sin(b.angle));
+      for(const prev of boxes.slice(0,i)){
+        const pc=Math.cos(prev.angle),ps=Math.abs(Math.sin(prev.angle));
+        assert.ok(2*Math.abs(prev.x-b.x)>=prev.w*pc+prev.h*ps+b.w*c+b.h*s||
+          2*Math.abs(prev.y-b.y)>=prev.h*pc+prev.w*ps+b.h*c+b.w*s);
+      }
       assert.ok(Math.min(b.x,540-b.x)+1e-6>=(b.w*c+b.h*s)/2);
       assert.ok(Math.min(b.y,610-b.y)+1e-6>=(b.w*s+b.h*c)/2);
     }
   }
+});
+
+test('ten photos fill a new journal, preview opens directly from the recap',()=>{
+ const draft=newDraft('participant');draft.started=true;draft.currentStepId='collection';
+ const ids=record(draft,gallerySlot).photoIds=Array.from({length:9},(_,i)=>String(i));
+ assert.match(collectionView(draft),/data-ye-import/);
+ ids.push('9');
+ const page=shell(draft,'participant',collectionView(draft),{view:'step'});
+ assert.doesNotMatch(page,/data-ye-import|data-ye-action="journal"/);
+ assert.match(page,/data-ye-action="print-preview"/);
+ assert.match(page,/发送 10 张到大屏/);
+ draft.wallExcluded=['0','2'];
+ assert.match(collectionView(draft),/发送 8 张到大屏/);
+ assert.equal(journalData(draft).records.flatMap(r=>r.photoIds).length,10);
 });

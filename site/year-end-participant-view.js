@@ -18,21 +18,27 @@ export function participantWelcome(){return `<section class="yp-welcome" data-yp
 export function participantShell(draft,content,state){
   const journal=state.view==='journal',section=participantPages.find(s=>s.key===draft.currentStepId),collection=!journal&&draft.started&&draft.currentStepId==="collection";
   const title=journal?'我的年度梳理手帐':collection?'回看我的记录':section?.title??'留一点时间给自己';
-  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('导出 PDF','export','class="yp-primary"')}`:collection?button('预览我的年度手帐','journal','class="yp-primary"'):button('↓','next','class="yp-arrow" aria-label="继续向下"');
+  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('导出 PDF','export','class="yp-primary"')}`:collection?button(icon('trash')+'<span>清除记录</span>','clear-all','class="yp-clear"')+button('预览我的年度手帐','print-preview','class="yp-primary"'):button('↓','next','class="yp-arrow" aria-label="继续向下"');
   const logo=`<a href="#/workshop/year-end-2026/participant" data-ye-action="home" aria-label="返回活动首页"><img src="./yiqiyihui-web-logo-dark.svg" width="83" height="43" alt="一期一会 in Tokyo"></a>`;
   return `<div class="yp-shell ye-shell ye-participant${collection?' yp-is-collection':journal?' yp-is-journal':draft.started?' yp-page':' yp-is-welcome'}" data-ye-root><header class="yp-header"><div class="yp-brand"><div class="yp-brand-left">${logo}${collection?`<h1 class="yp-brand-title">${title}</h1>`:''}</div>${journal?button(icon('trash')+'<span>清除所有数据</span>','clear-all','class="yp-clear"'):draft.started?saveStatus():''}</div>${draft.started&&!collection?`<div class="yp-title yp-tone-${section?.id??'01'}"><h1>${esc(title)}</h1></div>`:''}</header><main id="main" class="yp-main" tabindex="-1">${content}</main><footer class="yp-footer">${nav?`<nav class="yp-bottom-nav" aria-label="手帐操作">${nav}</nav>`:''}<div class="yp-save-line">${button('重试保存','retry','class="yp-retry yp-quiet" hidden')}</div></footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog yp-dialog" data-ye-dialog></dialog></div>`;
 }
 function photos(draft){
   const section={photoSlot:gallerySlot,shortTitle:"现场"};
   const ids=galleryIds(draft);
+  const sent=new Set(draft.wallSent??[]),excluded=new Set(draft.wallExcluded??[]);
+  const count=ids.filter(id=>!sent.has(id)&&!excluded.has(id)).length;
   const tiles=ids.map((id,i)=>{
     const controls=`<div class="yp-photo-controls">${button('编辑','edit-photo',`data-photo="${esc(id)}"`)}${button('删除','delete-photo',`data-photo="${esc(id)}" data-slot="${section.photoSlot}"`)}</div>`;
-    return `<div class="yp-photo-tile"><button type="button" data-ye-photo="${esc(id)}" aria-label="预览${esc(section.shortTitle)}照片${i+1}"><img data-ye-photo-image="${esc(id)}" alt="${esc(section.shortTitle)}的本机照片 ${i+1}"></button>${controls}<label class="yp-share"><input type="checkbox" data-wall-photo="${esc(id)}" ${draft.wallExcluded?.includes(id)?'':'checked'}>允许投屏</label></div>`;
+    const status=sent.has(id)?'<span class="yp-sent">已发送</span>':`<label class="yp-share"><input type="checkbox" data-wall-photo="${esc(id)}" ${excluded.has(id)?'checked':''}>不投屏</label>`;
+    return `<div class="yp-photo-tile"><button type="button" data-ye-photo="${esc(id)}" aria-label="预览照片 ${i+1}"><img data-ye-photo-image="${esc(id)}" alt="现场照片 ${i+1}"></button>${status}${controls}</div>`;
   }).join('');
-  return `<div class="yp-photo-grid">${tiles}</div>
+  return `<div class="yp-album">
+    ${ids.length?`<p>照片默认允许投屏。勾选不想展示的照片，它们仍会收进手帐。文字不会发送。</p>
+    <div class="yp-wall-tools">${button('选择不投屏的照片','wall-select','aria-pressed="false"')}
+    <button type="button" data-ye-action="wall-send" ${count?'':'disabled'}>发送 ${count} 张到大屏</button></div><p role="status" data-wall-status></p>`:''}
+    <div class="yp-photo-grid">${tiles}</div>
     ${ids.length<participantPhotoLimit?`<div class="yp-photo-add-row"><label>${icon('camera')} 拍照或从相册选择<input type="file" accept="image/*,.heic,.heif" multiple data-ye-import="${gallerySlot}"></label></div>`:''}
-    ${ids.length?`<p>照片默认允许投屏，可取消任意几张。只发送选中的照片，现场可拍照，文字不会发送。照片墙最多开放 6 小时。</p>
-    <button type="button" data-ye-action="wall-send" ${ids.every(id=>draft.wallExcluded?.includes(id))?'disabled':''}>发送选中的照片</button><p role="status" data-wall-status></p>`:''}`;
+    </div>`;
 }
 const prompts=items=>`<ul>${items.map(item=>`<li>${text(item)}</li>`).join('')}</ul>`;
 export function participantStepView(draft){

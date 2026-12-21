@@ -57,51 +57,101 @@ export async function drawComposition(ctx,items,x,y,w,h) {
   }
   ctx.restore();
 }
-// Try each row or column break for the twelve-photo maximum. Work with the
-// rotated bounds so the actual images need neither cropping nor a frame.
-export function arrangePhotos(ratios,width,height){
-  if(!ratios.length)return [];
-  const images=ratios.map((ratio,i)=>{
-    const angle=(ratios.length===1?0:[-2,2.5,1.5,-2][i%4])*Math.PI/180;
-    const c=Math.cos(angle),s=Math.abs(Math.sin(angle));
-    return {angle,ratio,bw:ratio*c+s,bh:c+ratio*s};
-  });
-  let best=[],score=-1;
-  const gap=8;
-  for(const vertical of [false,true]){
-    const across=vertical?height:width,down=vertical?width:height;
-    for(let mask=0;mask<2**(images.length-1);mask++){
-      const rows=[];
-      let row=[],sum=0;
-      for(const [i,img] of images.entries()){
-        row.push(img);
-        sum+=vertical?img.bh/img.bw:img.bw/img.bh;
-        if(i===images.length-1||mask&(1<<i)){
-          rows.push({row,sum,size:(across-gap*(row.length-1))/sum});
-          row=[];sum=0;
-        }
+// Build horizontal and vertical arrangements of consecutive tiles. For each
+// group retain only shapes that improve width or height over the alternatives.
+function packTiles(tiles,width,height){
+  const memo=new Map();
+  function group(start,end){
+    if(end-start===1)return [tiles[start]];
+    const key=start+':'+end;
+    if(memo.has(key))return memo.get(key);
+    const candidates=[];
+    for(let split=start+1;split<end;split++){
+      const left=group(start,split),right=group(split,end);
+      for(const a of left)for(const b of right){
+        const w=a.w+b.w+9,h=a.h+b.h+9;
+        if(w<=width)candidates.push({w,h:Math.max(a.h,b.h),a,b,row:true});
+        if(h<=height)candidates.push({w:Math.max(a.w,b.w),h,a,b,row:false});
       }
-      const available=down-gap*(rows.length-1);
-      const total=rows.reduce((n,r)=>n+r.size,0);
-      const scale=Math.min(1,available/total);
-      const boxes=[];
-      let y=(available-total*scale)/2,coverage=0;
-      for(const {row,sum,size} of rows){
-        const depth=size*scale;
-        let x=(across-sum*depth-gap*(row.length-1))/2;
-        for(const img of row){
-          const h=depth/(vertical?img.bw:img.bh),w=h*img.ratio;
-          const span=h*(vertical?img.bh:img.bw);
-          const a=x+span/2,b=y+depth/2;
-          boxes.push({x:vertical?b:a,y:vertical?a:b,w,h,angle:img.angle});
-          // Reward usable size across the set, so one large photo cannot crowd out the rest.
-          coverage+=Math.sqrt(w*h);
-          x+=span+gap;
-        }
-        y+=depth+gap;
-      }
-      if(coverage>score){score=coverage;best=boxes;}
     }
+    candidates.sort((a,b)=>a.w-b.w||a.h-b.h);
+    const best=[];
+    for(const item of candidates){
+      if(item.w<=width&&item.h<=height&&(!best.length||item.h<best.at(-1).h))best.push(item);
+    }
+    memo.set(key,best);
+    return best;
+  }
+  return group(0,tiles.length).filter(t=>t.w<=width&&t.h<=height)
+    .sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+}
+function journalLayout(ratios,width,height,note){
+  const images=ratios.map((ratio,index)=>{
+    // Equal visible area retains both landscape and portrait originals.
+    const angle=ratios.length===1?0:[-1.6,1.8,1.2,-1.5][index%4]*Math.PI/180;
+    const c=Math.cos(angle),s=Math.abs(Math.sin(angle)),w=Math.sqrt(ratio),h=1/w;
+    return {index,angle,w,h,bw:w*c+h*s,bh:h*c+w*s};
+  });
+  if(!images.length)return {boxes:[],note:{x:0,y:0},scale:0};
+  const orders=[images,[...images].sort((a,b)=>a.w-b.w)];
+  let bestScale=0,tree;
+  for(const order of orders){
+    let low=bestScale,high=Math.sqrt(width*height/images.length);
+    for(let i=0;i<13;i++){
+      const scale=(low+high)/2;
+      const tiles=order.map(img=>({img,w:img.bw*scale,h:img.bh*scale}));
+      if(note)tiles.push({w:note.w,h:note.h});
+      const fit=packTiles(tiles,width,height);
+      if(fit){tree=fit;bestScale=low=scale;}else high=scale;
+    }
+  }
+  const layout={boxes:[],scale:bestScale};
+  function position(node,x,y,w,h){
+    if(node.a){
+      const {a,b,row}=node;
+      const first=(row?a.w:a.h)+((row?w-node.w:h-node.h)/2);
+      if(row){
+        position(a,x,y,first,h);
+        position(b,x+first+9,y,w-first-9,h);
+      }else{
+        position(a,x,y,w,first);
+        position(b,x,y+first+9,w,h-first-9);
+      }
+    }else if(node.img){
+      const img=node.img;
+      layout.boxes[img.index]={x:x+w/2,y:y+h/2,w:img.w*bestScale,h:img.h*bestScale,angle:img.angle};
+    }else layout.note={x:x+(w-node.w)/2,y:y+(h-node.h)/2};
+  }
+  if(tree)position(tree,0,0,width,height);
+  return layout;
+}
+export function arrangePhotos(ratios,width,height){
+  return journalLayout(ratios,width,height).boxes;
+}
+function planJournal(ctx,ratios,notes,width,height){
+  if(!notes.length)return journalLayout(ratios,width,height);
+  let best;
+  // Try a margin column, an inset block and a full-width strip. Include the
+  // measured text in the layout so it never covers a photo.
+  const widths=ratios.length?[255,345,455,565,740,width]:[width];
+  for(const w of widths){
+    const maxHeight=ratios.length&&w>width/2?height*.48:height;
+    let size=15,blocks,total;
+    for(;size>=10;size--){
+      blocks=notes.map(note=>{
+        font(ctx,size+1,500);
+        const title=wrapText(ctx,note.title,w-12);
+        font(ctx,size);
+        return {title,body:wrapText(ctx,note.memo.trim(),w-12)};
+      });
+      total=blocks.reduce((n,b)=>n+(b.title.length+b.body.length)*(size+5),0);
+      if(total<=maxHeight||size===10)break;
+    }
+    const h=Math.min(total,maxHeight);
+    const layout=journalLayout(ratios,width,height,{w,h});
+    if(!layout.note)continue;
+    const score=layout.scale*(.8+.2*size/15)+Math.min(1,h/total)*1000;
+    if(!best||score>best.score)best={...layout,score,size,blocks,textHeight:h};
   }
   return best;
 }
@@ -119,35 +169,23 @@ async function participantMainJournalCanvas(data,photos){
   font(ctx,34,500);ctx.fillText('留一点时间给自己',42,61);font(ctx,12);ctx.fillStyle=MUTED;ctx.fillText('2026 年度梳理 · 我的现场记录',42,112);rule(ctx,42,143,1106);
   const ids=data.records.flatMap(r=>r.photoIds).slice(0,12);
   const notes=data.records.filter(r=>r.memo?.trim());
-  const width=notes.length?1106*(ids.length>4?2/3:1/2)-10:1106;
-  const boxes=arrangePhotos(ids.map(id=>editedRatio(photos.get(id))),width,610);
+  const {boxes,note,blocks=[],size=15,textHeight=0}=planJournal(ctx,ids.map(id=>editedRatio(photos.get(id))),notes,1106,610);
   for(const [i,{x,y,w,h,angle}] of boxes.entries()){
     const image=await photoCanvas(photos.get(ids[i]));
     ctx.save();ctx.translate(42+x,164+y);ctx.rotate(angle);
     ctx.drawImage(image,-w/2,-h/2,w,h);
     ctx.restore();
   }
-  const x=ids.length?42+width+20:42,w=1148-x;
-  // Fit compact consecutive notes first. Full text remains on the detail pages.
-  let size=14,blocks;
-  for(;size>=10;size--){
-    blocks=notes.map(note=>{
-      font(ctx,size+1,500);
-      const title=wrapText(ctx,note.title,w);
-      font(ctx,size);
-      return {title,body:wrapText(ctx,note.memo.trim(),w)};
-    });
-    if(size===10||blocks.reduce((n,b)=>n+(b.title.length+b.body.length)*(size+6),0)<=610)break;
-  }
-  let y=164;
-  const lineHeight=size+6;
+  const x=48+(note?.x??0),lineHeight=size+5;
+  let y=164+(note?.y??0);
+  const bottom=y+textHeight;
   for(const block of blocks){
-    if(y+(block.title.length+1)*lineHeight>774)break;
+    if(y+(block.title.length+1)*lineHeight>bottom+.01)break;
     font(ctx,size+1,500);ctx.fillStyle='#587667';
     for(const line of block.title){ctx.fillText(line,x,y);y+=lineHeight;}
     font(ctx,size);
     for(const line of block.body){
-      if(y+lineHeight>774)break;
+      if(y+lineHeight>bottom+.01)break;
       ctx.fillText(line,x,y);y+=lineHeight;
     }
   }
@@ -207,7 +245,7 @@ export async function mainJournalCanvas(data,photos) {
   return canvas;
 }
 const pt=mm=>mm*72/25.4;
-export async function exportJournal(data,photos,{onPage}={}) {
+export async function exportJournal(data,photos,{onPage,previewCanvas}={}) {
   await loadScript('./year-end-pdf-lib.js','PDFLib');await document.fonts.ready;
   const pdf=await globalThis.PDFLib.PDFDocument.create();pdf.setTitle('2026 留一点时间给自己');pdf.setAuthor('一期一会 inTokyo');
   const append=async(canvas,width,height)=>{
@@ -217,7 +255,7 @@ export async function exportJournal(data,photos,{onPage}={}) {
     const image=await pdf.embedJpg(bytes),page=pdf.addPage([width,height]);page.drawImage(image,{x:0,y:0,width,height});
     await onPage?.(canvas,pdf.getPageCount());
   };
-  await append(await mainJournalCanvas(data,photos),pt(420),pt(297));
+  await append(previewCanvas??await mainJournalCanvas(data,photos),pt(420),pt(297));
   let page,ctx,y,pageNo=0,hasContent=false;
   const newPage=()=>{
     ({canvas:page,ctx}=pageCanvas(595.28,841.89));pageNo++;font(ctx,9);ctx.fillStyle=MUTED;ctx.fillText('2026 年度梳理 · 详细记录',38,25);ctx.fillText(String(pageNo),540,25);rule(ctx,38,46,520);y=67;hasContent=false;

@@ -295,3 +295,17 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
   .yp-journal.yp-many .yp-journal-photos { columns:2; }
   #app[data-space="experience"] .yp-journal-notes section :is(h2,p) { font-size:14px; }
 }
+.yp-wall-tools,.yp-a3-actions { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+.yp-wall-tools { position:sticky; top:0; z-index:2; background:#fbfaf6; padding:6px 0; }
+#app[data-space="experience"] .yp-wall-tools button { font-size:14px; padding:7px 9px; }
+.yp-album:not(.yp-selecting) .yp-share:not(:has(:checked)),.yp-selecting .yp-photo-controls,.yp-selecting .yp-photo-add-row,.yp-album:not(.yp-selecting) .yp-share input { display:none; }
+.yp-album:not(.yp-selecting) .yp-share { pointer-events:none; }
+.yp-selecting .yp-photo-tile:has(:checked) img { opacity:.55; }
+.yp-album .yp-share:has(:checked) { font-weight:600; color:#865433; }
+.yp-sent { display:block; text-align:center; padding:8px 0; color:#577760; font-size:14px; }
+.yp-is-collection .yp-bottom-nav { justify-content:space-between; }
+#app[data-space="experience"] .yp-is-collection .yp-clear { display:inline-flex; align-items:center; gap:4px; font-size:13px; border:0; background:transparent; }
+#app[data-space="experience"] .yp-dialog:has(.yp-a3) { width:min(96vw,1150px); padding:14px; }
+.yp-a3 .ye-print-preview { height:auto; max-height:68dvh; object-fit:contain; border:0; }
+.yp-a3-actions { margin-top:12px; }
+.yp-a3 h2 { margin:0 0 10px; }
