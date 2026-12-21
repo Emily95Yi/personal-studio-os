@@ -52,7 +52,7 @@ export function migrateParticipantDraft(value){
   }
   draft.participantMemoVersion=participantMemoVersion;
   if(['00','01'].includes(draft.currentStepId))draft.currentStepId='02';
-  if(draft.currentStepId==='07'||!participantSections.some(section=>section.id===draft.currentStepId)&&draft.currentStepId!=='collection')draft.currentStepId='collection';
+  if(['06','07'].includes(draft.currentStepId)||!participantSections.some(section=>section.id===draft.currentStepId)&&draft.currentStepId!=='collection')draft.currentStepId='collection';
   draft.currentSubStepId='0';
   return draft;
 }

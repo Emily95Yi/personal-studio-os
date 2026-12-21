@@ -146,10 +146,6 @@ function syncParticipantViewport(){
 }
 window.visualViewport?.addEventListener('resize',syncParticipantViewport);
 app.addEventListener('toggle',event=>{
-  if(event.target.matches('.yp-echo details[open]')){
-    const panel=event.target.closest('.yp-guidance');
-    panel.scrollTop+=event.target.getBoundingClientRect().top-panel.getBoundingClientRect().top;
-  }
   if(event.target.matches('.yp-note[open]'))event.target.querySelectorAll('textarea').forEach(growParticipantMemo);
 },true);
 app.addEventListener('focusin',event=>{if(mode==='participant'&&event.target.matches('textarea,input[data-ye-participant-dimension]')){app.classList.add('yp-editing');syncParticipantViewport();updateSaveStatus();}});

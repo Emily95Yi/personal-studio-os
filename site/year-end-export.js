@@ -57,6 +57,60 @@ export async function drawComposition(ctx,items,x,y,w,h) {
   }
   ctx.restore();
 }
+// Try each row or column break for the twelve-photo maximum. Work with the
+// rotated bounds so the actual images need neither cropping nor a frame.
+export function arrangePhotos(ratios,width,height){
+  if(!ratios.length)return [];
+  const images=ratios.map((ratio,i)=>{
+    const angle=(ratios.length===1?0:[-2,2.5,1.5,-2][i%4])*Math.PI/180;
+    const c=Math.cos(angle),s=Math.abs(Math.sin(angle));
+    return {angle,ratio,bw:ratio*c+s,bh:c+ratio*s};
+  });
+  let best=[],score=-1;
+  const gap=8;
+  for(const vertical of [false,true]){
+    const across=vertical?height:width,down=vertical?width:height;
+    for(let mask=0;mask<2**(images.length-1);mask++){
+      const rows=[];
+      let row=[],sum=0;
+      for(const [i,img] of images.entries()){
+        row.push(img);
+        sum+=vertical?img.bh/img.bw:img.bw/img.bh;
+        if(i===images.length-1||mask&(1<<i)){
+          rows.push({row,sum,size:(across-gap*(row.length-1))/sum});
+          row=[];sum=0;
+        }
+      }
+      const available=down-gap*(rows.length-1);
+      const total=rows.reduce((n,r)=>n+r.size,0);
+      const scale=Math.min(1,available/total);
+      const boxes=[];
+      let y=(available-total*scale)/2,coverage=0;
+      for(const {row,sum,size} of rows){
+        const depth=size*scale;
+        let x=(across-sum*depth-gap*(row.length-1))/2;
+        for(const img of row){
+          const h=depth/(vertical?img.bw:img.bh),w=h*img.ratio;
+          const span=h*(vertical?img.bh:img.bw);
+          const a=x+span/2,b=y+depth/2;
+          boxes.push({x:vertical?b:a,y:vertical?a:b,w,h,angle:img.angle});
+          // Reward usable size across the set, so one large photo cannot crowd out the rest.
+          coverage+=Math.sqrt(w*h);
+          x+=span+gap;
+        }
+        y+=depth+gap;
+      }
+      if(coverage>score){score=coverage;best=boxes;}
+    }
+  }
+  return best;
+}
+function editedRatio(photo){
+  if(!photo)throw new Error('有照片暂时无法读取，请返回整理页检查。');
+  const {left=0,right=0,top=0,bottom=0}=photo.crop??{};
+  const ratio=photo.width*(100-left-right)/(photo.height*(100-top-bottom));
+  return photo.rotation%180?1/ratio:ratio;
+}
 // Participant uses the same A3 + full-detail pipeline, with a flexible photo and Memo layout.
 async function participantMainJournalCanvas(data,photos){
   await document.fonts.ready;
@@ -64,29 +118,38 @@ async function participantMainJournalCanvas(data,photos){
   font(ctx,10);ctx.fillStyle=MUTED;ctx.fillText('一期一会 inTokyo',42,30);ctx.fillText('2026 → 2027',1050,30);
   font(ctx,34,500);ctx.fillText('留一点时间给自己',42,61);font(ctx,12);ctx.fillStyle=MUTED;ctx.fillText('2026 年度梳理 · 我的现场记录',42,112);rule(ctx,42,143,1106);
   const ids=data.records.flatMap(r=>r.photoIds).slice(0,12);
-  const notes=data.records.filter(r=>r.memo||r.name).slice(0,6);
-  const width=notes.length?545:1106;
-  const cols=Math.ceil(Math.sqrt(ids.length*width/603)),rows=Math.ceil(ids.length/cols);
-  for(const [i,id] of ids.entries()){
-    const photo=photos.get(id);
-    if(!photo)throw new Error('有照片暂时无法读取，请返回整理页检查。');
-    const image=await photoCanvas(photo),cw=width/cols,ch=603/rows;
-    const scale=Math.min(cw*.87/image.width,ch*.82/image.height);
-    const w=image.width*scale,h=image.height*scale;
-    ctx.save();
-    ctx.translate(42+(i%cols+.5)*cw,164+(Math.floor(i/cols)+.5+(i%2?.025:-.025))*ch);
-    ctx.rotate([-3,3.5,2,-2.5][i%4]*Math.PI/180);
-    ctx.fillStyle='#fff';ctx.shadowColor='#49363333';ctx.shadowBlur=16;ctx.shadowOffsetY=5;
-    ctx.fillRect(-w/2-5,-h/2-5,w+10,h+16);
-    ctx.shadowColor='transparent';ctx.drawImage(image,-w/2,-h/2,w,h);
+  const notes=data.records.filter(r=>r.memo?.trim());
+  const width=notes.length?1106*(ids.length>4?2/3:1/2)-10:1106;
+  const boxes=arrangePhotos(ids.map(id=>editedRatio(photos.get(id))),width,610);
+  for(const [i,{x,y,w,h,angle}] of boxes.entries()){
+    const image=await photoCanvas(photos.get(ids[i]));
+    ctx.save();ctx.translate(42+x,164+y);ctx.rotate(angle);
+    ctx.drawImage(image,-w/2,-h/2,w,h);
     ctx.restore();
   }
-  const x=ids.length?615:42,w=1148-x,h=600/Math.max(1,notes.length);
-  for(const [i,note] of notes.entries()){
-    const y=164+i*h;
-    lines(ctx,note.title,x,y,w,{size:16,lineHeight:22,max:1,color:MUTED});
-    lines(ctx,note.memo,x,y+29,w,{size:13,lineHeight:20,max:Math.floor((h-38)/20)});
-    rule(ctx,x,y+h-9,w);
+  const x=ids.length?42+width+20:42,w=1148-x;
+  // Fit compact consecutive notes first. Full text remains on the detail pages.
+  let size=14,blocks;
+  for(;size>=10;size--){
+    blocks=notes.map(note=>{
+      font(ctx,size+1,500);
+      const title=wrapText(ctx,note.title,w);
+      font(ctx,size);
+      return {title,body:wrapText(ctx,note.memo.trim(),w)};
+    });
+    if(size===10||blocks.reduce((n,b)=>n+(b.title.length+b.body.length)*(size+6),0)<=610)break;
+  }
+  let y=164;
+  const lineHeight=size+6;
+  for(const block of blocks){
+    if(y+(block.title.length+1)*lineHeight>774)break;
+    font(ctx,size+1,500);ctx.fillStyle='#587667';
+    for(const line of block.title){ctx.fillText(line,x,y);y+=lineHeight;}
+    font(ctx,size);
+    for(const line of block.body){
+      if(y+lineHeight>774)break;
+      ctx.fillText(line,x,y);y+=lineHeight;
+    }
   }
   rule(ctx,42,798,1106);font(ctx,9);ctx.fillStyle=MUTED;ctx.fillText('此时，此地。留一点时间给自己。',42,813);ctx.fillText('完整文字、维度名称、照片与旧记录见随后详细附页。',730,813);
   return canvas;
@@ -163,15 +226,17 @@ export async function exportJournal(data,photos,{onPage}={}) {
   const space=async height=>{if(y+height>790)await flush();};
   newPage();
   for(const r of data.records) {
-    if(!r.memo&&!r.photoIds.length&&!r.cardId&&!r.name)continue;
+    const participant=data.mode==='participant';
+    const memo=participant?r.memo?.trim():r.memo;
+    if(!memo&&!r.photoIds.length&&!r.cardId&&(participant||!r.name))continue;
     await space(54);font(ctx,17,500);const titleLines=wrapText(ctx,r.title,516);
-    for(const line of titleLines){await space(26);font(ctx,17,500);ctx.fillText(line,38,y);y+=26;hasContent=true;}y+=8;
-    if(r.memo) {
-      font(ctx,12);const wrapped=wrapText(ctx,r.memo,516);
+    for(const line of titleLines){await space(26);font(ctx,17,500);ctx.fillText(line,38,y);y+=26;hasContent=true;}if(!participant)y+=8;
+    if(memo) {
+      font(ctx,12);const wrapped=wrapText(ctx,memo,516);
       for(const line of wrapped) {
         await space(21);font(ctx,12);ctx.fillText(line,38,y);y+=21;hasContent=true;
       }
-      y+=15;
+      if(!participant)y+=15;
     }
     if(r.cardId) {
       const image=await cardCanvas(r.cardId);if(image){await space(215);fit(ctx,image,38,y,170,200);y+=220;hasContent=true;}
@@ -181,7 +246,7 @@ export async function exportJournal(data,photos,{onPage}={}) {
       const image=await photoCanvas(photo),h=Math.min(605,516*image.height/image.width);
       await space(h+15);fit(ctx,image,38,y,516,h);y+=h+18;hasContent=true;
     }
-    y+=22;
+    if(!participant)y+=22;
   }
   if(data.composition.length) {
     await space(440);font(ctx,17,500);ctx.fillText(data.mode==='participant'?'保留的旧版构图':'三张图卡的最终构图',38,y);y+=35;

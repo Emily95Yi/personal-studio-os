@@ -17,7 +17,7 @@ export const participantPhotoLimit=12;
 
 // Legacy section IDs 03 and 04 refer to wheel and story respectively.
 export const gallerySlot='participant-gallery';
-export const participantPages=['welcome','02','03','04','05','06','collection'].map(key=>({
+export const participantPages=['welcome','02','03','04','05','collection'].map(key=>({
   key,section:key,sub:'0',title:hostGroups.find(g=>g.id===key)?.title,
 }));
 export function participantMoveTarget(draft,delta){

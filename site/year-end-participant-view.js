@@ -18,7 +18,7 @@ export function participantWelcome(){return `<section class="yp-welcome" data-yp
 export function participantShell(draft,content,state){
   const journal=state.view==='journal',section=participantPages.find(s=>s.key===draft.currentStepId),collection=!journal&&draft.started&&draft.currentStepId==="collection";
   const title=journal?'我的年度梳理手帐':collection?'回看我的记录':section?.title??'留一点时间给自己';
-  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('导出 PDF','export','class="yp-primary"')}`:collection?button('↑ 上一页','previous')+button('预览我的年度手帐','journal','class="yp-primary"'):button('↑ 上一页','previous')+button('下一页 ↓','next','class="yp-primary"');
+  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('导出 PDF','export','class="yp-primary"')}`:collection?button('预览我的年度手帐','journal','class="yp-primary"'):button('↓','next','class="yp-arrow" aria-label="继续向下"');
   const logo=`<a href="#/workshop/year-end-2026/participant" data-ye-action="home" aria-label="返回活动首页"><img src="./yiqiyihui-web-logo-dark.svg" width="83" height="43" alt="一期一会 in Tokyo"></a>`;
   return `<div class="yp-shell ye-shell ye-participant${collection?' yp-is-collection':journal?' yp-is-journal':draft.started?' yp-page':' yp-is-welcome'}" data-ye-root><header class="yp-header"><div class="yp-brand"><div class="yp-brand-left">${logo}${collection?`<h1 class="yp-brand-title">${title}</h1>`:''}</div>${journal?button(icon('trash')+'<span>清除所有数据</span>','clear-all','class="yp-clear"'):draft.started?saveStatus():''}</div>${draft.started&&!collection?`<div class="yp-title yp-tone-${section?.id??'01'}"><h1>${esc(title)}</h1></div>`:''}</header><main id="main" class="yp-main" tabindex="-1">${content}</main><footer class="yp-footer">${nav?`<nav class="yp-bottom-nav" aria-label="手帐操作">${nav}</nav>`:''}<div class="yp-save-line">${button('重试保存','retry','class="yp-retry yp-quiet" hidden')}</div></footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog yp-dialog" data-ye-dialog></dialog></div>`;
 }
@@ -38,7 +38,7 @@ const prompts=items=>`<ul>${items.map(item=>`<li>${text(item)}</li>`).join('')}<
 export function participantStepView(draft){
   if(draft.currentStepId==='collection')return participantCollectionView(draft);
   const step=id=>hostSteps.find(item=>item.id===id);
-  const review=step('seasons-questions'),story=step('imagine-new'),wheel=step('wheel-observe'),writing=step('writing'),future=step('future');
+  const review=step('seasons-questions'),story=step('imagine-new'),wheel=step('wheel-observe'),writing=step('writing');
   if(draft.currentStepId==='05'){
     return `<section class="yp-paper" data-yp-step="05"><div class="yp-guidance yp-echo">
       <p>${text(writing.lead)}</p>
@@ -47,14 +47,6 @@ export function participantStepView(draft){
         ${prompts(optional)}
         <textarea data-ye-memo="${slot}" aria-label="${esc(title)} Memo" placeholder="写下想留下的话…">${esc(draft.records[slot]?.memo??'')}</textarea>
       </details>`).join('')}
-    </div></section>`;
-  }
-  if(draft.currentStepId==='06'){
-    return `<section class="yp-paper" data-yp-step="06"><div class="yp-guidance yp-future">
-      <p>${text(future.prompt)}</p>${prompts(future.directions.map(d=>d.question))}
-      <div>${text(future.hint)}</div>
-      <p class="yp-paper-hint">在纸上写下你的期待 · ${future.timerSeconds/60} 分钟</p>
-      <small>继续下滑，回看之前的记录 ↓</small>
     </div></section>`;
   }
   const clues=review.clues.map(([question,words])=>`<div class="yp-clue">${text(question)}
@@ -67,7 +59,7 @@ export function participantStepView(draft){
   const [item,slot,lead,extra]=blocks[draft.currentStepId]??blocks['02'];
   return `<section class="yp-paper" data-yp-step="${item.group}">
     <div class="yp-guidance" tabindex="0"><p>${text(lead)}</p>${extra}</div>
-    <label for="yp-entry">Memo ${item.timerSeconds?`<small>自由书写 ${item.timerSeconds/60} 分钟</small>`:''}</label>
+    ${item.timerSeconds?`<small class="yp-duration">自由书写 ${item.timerSeconds/60} 分钟</small>`:''}
     <textarea id="yp-entry" data-ye-memo="${slot}" aria-label="${esc(item.title)} Memo" placeholder="写下想留下的话…">${esc(draft.records[slot]?.memo??'')}</textarea>
   </section>`;
 }
@@ -78,12 +70,19 @@ export function participantCollectionView(draft){
   const notes=data.records.filter(r=>headings.has(r.id)&&r.memo.trim());
   const past=data.records.filter(r=>!headings.has(r.id)&&(r.memo||r.name||r.cardId));
   return `<div class="yp-collection yp-book">
-    <section class="yp-recap">${notes.map(r=>`<article><h2>${esc(headings.get(r.id))}</h2><p>${text(r.memo)}</p></article>`).join('')||'<p>还没有写下记录。</p>'}</section>
+    <section class="yp-recap">${notes.map(r=>`<article><h2>${esc(headings.get(r.id))}</h2><p>${text(r.memo.trim())}</p></article>`).join('')}</section>
     ${past.length?`<details class="yp-note"><summary>保留的旧记录</summary>${dimensionExample}${past.map(r=>memo(draft,{...r,slot:r.id})).join('')}</details>`:''}
     <section><h2>现场照片</h2><p>最多添加 ${participantPhotoLimit} 张照片，都会收进手帐。</p>${photos(draft)}</section></div>`;
 }
 
 export function participantJournalView(draft){
-  const records=participantJournalData(draft).records.filter(r=>r.memo||r.name||r.cardId||r.photoIds.length);
-  return `<div class="yp-journal">${records.length?records.map(r=>`<section class="yp-journal-section"><h2>${esc(r.title)}</h2><div class="yp-journal-photos">${r.photoIds.map(id=>`<button type="button" data-ye-photo="${esc(id)}"><img data-ye-photo-image="${esc(id)}" alt="现场照片"></button>`).join('')}</div><p class="ye-journal-memo">${text(r.memo)}</p></section>`).join(''):'<p>还没有记录。返回添加照片或写下几句话吧。</p>'}</div>${button('A3 打印预览','print-preview')}`;
+  const records=participantJournalData(draft).records;
+  const ids=records.flatMap(r=>r.photoIds);
+  const notes=records.filter(r=>r.memo?.trim());
+  const photos=ids.map(id=>`<button type="button" data-ye-photo="${esc(id)}"><img data-ye-photo-image="${esc(id)}" alt="现场照片"></button>`).join('');
+  return `<div class="yp-journal ${ids.length>4?'yp-many':''} ${ids.length&&notes.length?'yp-mixed':''}">
+    ${ids.length?`<div class="yp-journal-photos">${photos}</div>`:''}
+    ${notes.length?`<div class="yp-journal-notes">${notes.map(r=>`<section><h2>${esc(r.title)}</h2><p>${text(r.memo.trim())}</p></section>`).join('')}</div>`:''}
+    ${!ids.length&&!notes.length?'<p>还没有记录。返回添加照片或写下几句话吧。</p>':''}
+  </div>${button('A3 打印预览','print-preview')}`;
 }
