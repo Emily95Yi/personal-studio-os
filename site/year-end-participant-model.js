@@ -4,7 +4,7 @@ import { participantSections, participantDimensions, participantMemoVersion, gal
 const canonicalFields=new Set(participantSections.flatMap(section=>section.fields.map(field=>field.slot)));
 const photoSlots=new Set(participantSections.map(section=>section.photoSlot));
 const cleanIds=ids=>Array.isArray(ids)?[...new Set(ids.filter(id=>typeof id==='string'))]:[];
-export function participantDefaults(){return {participantMemoVersion,participantDimensionNames:Array(6).fill(''),currentStepId:'01'};}
+export function participantDefaults(){return {participantMemoVersion,participantDimensionNames:Array(6).fill(''),currentStepId:'02'};}
 export function participantGroupForSlot(slot){
   if(photoSlots.has(slot))return slot.slice(-2);
   if(['arrival','closing','present'].includes(slot)||slot.startsWith('warmup-'))return '01';
@@ -49,7 +49,7 @@ export function migrateParticipantDraft(value){
     draft.participantMergedSlots=[...new Set([...(draft.participantMergedSlots??[]),...sources])];
   }
   draft.participantMemoVersion=participantMemoVersion;
-  if(draft.currentStepId==='00')draft.currentStepId='01';
+  if(['00','01'].includes(draft.currentStepId))draft.currentStepId='02';
   if(draft.currentStepId==='07'||!participantSections.some(section=>section.id===draft.currentStepId)&&draft.currentStepId!=='collection')draft.currentStepId='collection';
   draft.currentSubStepId='0';
   return draft;
@@ -59,7 +59,7 @@ export function participantPhotos(draft,section){return cleanIds(draft.records[s
 export function participantLegacyRecords(draft,group){
   const merged=new Set(draft.participantMergedSlots??[]),labels=new Map(recordSlots('participant').map(slot=>[slot.id,slot.title]));
   const ids=new Set([...Object.keys(draft.records),...Object.keys(draft.selectedCards??{}),...Object.keys(draft.drawnCards??{})]);
-  return [...ids].filter(slot=>slot!==gallerySlot&&slot!=='blessing'&&!canonicalFields.has(slot)&&!photoSlots.has(slot)&&participantGroupForSlot(slot)===group).map(slot=>({id:slot,title:draft.records[slot]?.title||labels.get(slot)||slot,memo:merged.has(slot)?'':draft.records[slot]?.memo??'',photoIds:[],cardId:draft.selectedCards?.[slot]??draft.drawnCards?.[slot]??null})).filter(record=>record.memo||record.cardId);
+  return [...ids].filter(slot=>slot!==gallerySlot&&slot!=='blessing'&&slot!=='story-memo'&&!canonicalFields.has(slot)&&!photoSlots.has(slot)&&participantGroupForSlot(slot)===group).map(slot=>({id:slot,title:draft.records[slot]?.title||labels.get(slot)||slot,memo:merged.has(slot)?'':draft.records[slot]?.memo??'',photoIds:[],cardId:draft.selectedCards?.[slot]??draft.drawnCards?.[slot]??null})).filter(record=>record.memo||record.cardId);
 }
 export function removeParticipantPhoto(draft,slot,id){
   const group=participantGroupForSlot(slot);
@@ -78,6 +78,7 @@ export function participantJournalData(draft){
   });
   const gallery={id:gallerySlot,title:'现场照片',memo:'',photoIds:galleryIds(draft)};
   const blessing={id:'blessing',title:'一期一会：为此刻的相遇留下祝福',memo:draft.records.blessing?.memo??'',photoIds:[]};
-  const records=[gallery,...[0,1,3,2,4,5].flatMap(i=>[...sections[i].records,...sections[i].legacy]),blessing];
+  const story={id:'story-memo',title:sections[3].title,memo:draft.records['story-memo']?.memo??'',photoIds:[]};
+  const records=[gallery,...[0,1,3,2,4,5].flatMap(i=>[...(i===3?[story]:[]),...sections[i].records,...sections[i].legacy]),blessing];
   return {title:'留一点时间给自己',mode:'participant',participantMemoVersion,sections,records,composition:draft.savedComposition??draft.composition??[]};
 }

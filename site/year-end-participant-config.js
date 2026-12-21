@@ -17,7 +17,10 @@ export const participantPhotoLimit=12;
 
 // Legacy section IDs 03 and 04 refer to wheel and story respectively.
 export const gallerySlot='participant-gallery';
-export const participantPages=[
-  {key:'welcome',section:'welcome',sub:'0'}, {key:'collection',section:'collection',sub:'0'},
-];
-export function participantMoveTarget(draft,delta){return !draft.started&&delta===1?participantPages[1]:null;}
+export const participantPages=['welcome','02','03','04','05','06','collection'].map(key=>({
+  key,section:key,sub:'0',title:hostGroups.find(g=>g.id===key)?.title,
+}));
+export function participantMoveTarget(draft,delta){
+  const index=participantPages.findIndex(p=>p.key===(draft.started?draft.currentStepId:'welcome'));
+  return participantPages[Math.max(0,index)+delta]??null;
+}

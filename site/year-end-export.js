@@ -70,7 +70,16 @@ async function participantMainJournalCanvas(data,photos){
   for(const [i,id] of ids.entries()){
     const photo=photos.get(id);
     if(!photo)throw new Error('有照片暂时无法读取，请返回整理页检查。');
-    fit(ctx,await photoCanvas(photo),42+i%cols*width/cols,164+Math.floor(i/cols)*603/rows,width/cols-10,603/rows-10);
+    const image=await photoCanvas(photo),cw=width/cols,ch=603/rows;
+    const scale=Math.min(cw*.87/image.width,ch*.82/image.height);
+    const w=image.width*scale,h=image.height*scale;
+    ctx.save();
+    ctx.translate(42+(i%cols+.5)*cw,164+(Math.floor(i/cols)+.5+(i%2?.025:-.025))*ch);
+    ctx.rotate([-3,3.5,2,-2.5][i%4]*Math.PI/180);
+    ctx.fillStyle='#fff';ctx.shadowColor='#49363333';ctx.shadowBlur=16;ctx.shadowOffsetY=5;
+    ctx.fillRect(-w/2-5,-h/2-5,w+10,h+16);
+    ctx.shadowColor='transparent';ctx.drawImage(image,-w/2,-h/2,w,h);
+    ctx.restore();
   }
   const x=ids.length?615:42,w=1148-x,h=600/Math.max(1,notes.length);
   for(const [i,note] of notes.entries()){

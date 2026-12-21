@@ -137,21 +137,21 @@ function render() {
   syncHostTimer();syncHostKeywords();
   if(mode==='participant'){app.querySelectorAll('textarea[data-ye-memo]').forEach(growParticipantMemo);window.scrollTo(0,participantScroll);syncParticipantViewport();}
 }
-function growParticipantMemo(input){if(input.closest('.yp-is-step')){input.style.height='';return;}input.style.height='auto';input.style.height=(input.scrollHeight+2)+'px';}
+function growParticipantMemo(input){if(input.closest('.yp-page')){input.style.height='';return;}input.style.height='auto';input.style.height=(input.scrollHeight+2)+'px';}
 function syncParticipantViewport(){
   if(mode!=='participant')return;
   app.style.setProperty('--yp-viewport-height',(window.visualViewport?.height??innerHeight)+'px');
   const focused=document.activeElement;
-  if(app.contains(focused)&&focused.matches('textarea,input:not([type="file"])'))requestAnimationFrame(()=>focused.scrollIntoView({block:'nearest'}));
+  if(app.contains(focused)&&focused.matches('textarea,input[data-ye-participant-dimension]'))requestAnimationFrame(()=>focused.scrollIntoView({block:'nearest'}));
 }
 window.visualViewport?.addEventListener('resize',syncParticipantViewport);
 app.addEventListener('toggle',event=>{
   if(event.target.matches('.yp-note[open]'))event.target.querySelectorAll('textarea').forEach(growParticipantMemo);
 },true);
-app.addEventListener('focusin',event=>{if(mode==='participant'&&event.target.matches('textarea,input:not([type="file"])')){app.classList.add('yp-editing');syncParticipantViewport();updateSaveStatus();}});
-app.addEventListener('focusout',()=>{if(mode==='participant')setTimeout(()=>{if(!app.contains(document.activeElement)||!document.activeElement.matches('textarea,input:not([type="file"])'))app.classList.remove('yp-editing');updateSaveStatus();},0);});
+app.addEventListener('focusin',event=>{if(mode==='participant'&&event.target.matches('textarea,input[data-ye-participant-dimension]')){app.classList.add('yp-editing');syncParticipantViewport();updateSaveStatus();}});
+app.addEventListener('focusout',()=>{if(mode==='participant')setTimeout(()=>{if(!app.contains(document.activeElement)||!document.activeElement.matches('textarea,input[data-ye-participant-dimension]'))app.classList.remove('yp-editing');updateSaveStatus();},0);});
 function updateSaveStatus() {
-  const editing=mode==='participant'&&app.contains(document.activeElement)&&document.activeElement.matches('textarea,input:not([type="file"])');
+  const editing=mode==='participant'&&app.contains(document.activeElement)&&document.activeElement.matches('textarea,input[data-ye-participant-dimension]');
   for(const el of app.querySelectorAll('[data-ye-save]')){
     el.dataset.state=failed?'error':pending?'saving':'saved';
     if(mode==='participant'){el.dataset.display=failed?'error':editing?'editing':pending?'saving':'saved';el.querySelector('[data-yp-status-text]').textContent=failed?'保存失败':editing?'输入中':pending?'保存中':'已保存';}
@@ -193,7 +193,7 @@ function navigate(id, sub = '0') {
   navigationRevision++;
   if(mode==='host'&&id==='draw')draft.hostExpressionRevealed=sub==='warmup:time';
   const participantHome=mode==='participant'&&id==='welcome';
-  draft.started = !participantHome; draft.currentStepId = participantHome?'01':id; draft.currentSubStepId = sub; state.view = 'step';
+  draft.started = !participantHome; draft.currentStepId = participantHome?'02':id; draft.currentSubStepId = sub; state.view = 'step';
   if (id === '04') state.scene = 0;
   void persist(); render(); window.scrollTo(0,0); app.querySelector('main')?.focus({preventScroll:true});
 }
@@ -398,7 +398,7 @@ async function action(name, el) {
   if(name==='wall'&&mode==='host')return showWall(dialog);
   if(name==='wall-send'&&mode==='participant'&&!busy){
     busy=true;
-    try{await sendPhotos(app,photos,el);}finally{busy=false;}
+    try{await sendPhotos(app,photos,el,id=>{draft.wallExcluded=[...new Set([...(draft.wallExcluded??[]),id])];void persist();});}finally{busy=false;}
     return;
   }
   if (name === 'qr') return showQr();
@@ -476,9 +476,15 @@ async function action(name, el) {
       const blob=await exportJournal(journalData(draft),photos);
       if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl); lastPdfUrl=URL.createObjectURL(blob);
       const filename='2026_留一点时间给自己_'+(mode==='participant'?'线下手帐':'线上手帐')+'.pdf';
+      if(mode==='participant'){
+        const link=document.createElement('a');
+        link.href=lastPdfUrl;link.download=filename;
+        document.body.append(link);link.click();link.remove();
+        return;
+      }
       dialog(`<h2>手帐已经整理好了</h2><p>请保存文件，并确认它已出现在设备中。本机体验记录仍会保留。</p><div class="ye-inline-actions"><a class="ye-primary" href="${lastPdfUrl}" download="${filename}">保存 PDF ↗</a>${button('分享 / 保存到文件','share-pdf')}</div><p>如果浏览器限制直接下载，可以使用分享菜单保存。</p>`);
       globalThis.__yearEndPdf=blob; // In-memory only; released on clear or page exit.
-    } finally { el.disabled=false; el.textContent='导出我的 PDF ↗'; }
+    } finally { el.disabled=false; el.textContent=mode==='participant'?'导出 PDF':'导出我的 PDF ↗'; }
     return;
   }
   if (name === 'share-pdf') {
@@ -512,12 +518,11 @@ app.addEventListener('input',e=>{
   const el=e.target;
   if(mode==='host' && el.matches('[data-ye-host-dimension]')) { draft.hostDimensionNames[Number(el.dataset.yeHostDimension)]=el.value; void persist(); return; }
   if(mode==='participant'&&el.matches('[data-ye-participant-dimension]')){draft.participantDimensionNames[Number(el.dataset.yeParticipantDimension)]=el.value;void persist();return;}
-  if(el.matches('[data-ye-memo]')) {
-    if(mode==='participant'){
-      growParticipantMemo(el);
-      const marker=el.closest('[data-yp-section]')?.querySelector('summary small');
-      if(marker)marker.textContent=el.value?'已记录':'';
-    }record(draft,el.dataset.yeMemo).memo=el.value; void persist(); }
+  if(el.matches('[data-ye-memo]')){
+    if(mode==='participant')growParticipantMemo(el);
+    record(draft,el.dataset.yeMemo).memo=el.value;
+    void persist();
+  }
   if(el.matches('[data-ye-transform]')) { const c=draft.composition[state.selectedComposition]; if(c){c[el.dataset.yeTransform]=Number(el.value); draft.savedComposition=null; syncCompositionStyles();} }
   if(el.matches('[data-ye-crop]') && editingPhoto) { editingPhoto.crop[el.dataset.yeCrop]=Number(el.value); void paintPhotoEditor().catch(e=>toast(readableError(e))); }
 });
@@ -525,6 +530,8 @@ app.addEventListener('change',async e=>{
   const el=e.target;
   if(el.matches('[data-ye-transform]')) void persist();
   if(el.matches('[data-wall-photo]')){
+    draft.wallExcluded=[...app.querySelectorAll('[data-wall-photo]:not(:checked)')].map(input=>input.dataset.wallPhoto);
+    void persist();
     app.querySelector('[data-ye-action="wall-send"]').disabled=busy||!app.querySelector('[data-wall-photo]:checked');
     return;
   }

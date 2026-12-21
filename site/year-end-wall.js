@@ -23,10 +23,10 @@ export async function roomLink(base){
   }
   return base+'?room='+session.room;
 }
-export async function sendPhotos(app,photos,button){
+export async function sendPhotos(app,photos,button,onSent){
   const room=new URLSearchParams(location.hash.split('?')[1]).get('room');
   const status=app.querySelector('[data-wall-status]');
-  if(!/^[a-f0-9-]{36}$/.test(room)) {status.textContent='请用同一浏览器扫描现场二维码，再勾选发送。';return;}
+  if(!/^[a-f0-9-]{36}$/.test(room)) {status.textContent='请用同一浏览器扫描现场二维码，再选择发送。';return;}
   const selected=[...app.querySelectorAll('[data-wall-photo]:checked')];
   if(!selected.length)return;
   button.disabled=true;
@@ -38,7 +38,7 @@ export async function sendPhotos(app,photos,button){
       const blob=await photoDisplayBlob(photos.get(input.dataset.wallPhoto));
       if(!input.checked||!input.isConnected)continue;
       await request('/'+room,'POST',null,blob);
-      sent++;input.checked=false;
+      sent++;input.checked=false;onSent(input.dataset.wallPhoto);
       input.parentElement.lastChild.textContent='已发送';
       input.disabled=true;
     }

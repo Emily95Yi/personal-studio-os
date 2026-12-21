@@ -1,5 +1,5 @@
 import { escapeHtml as esc } from './html.js';
-import { participantSections, participantPhotoLimit, gallerySlot } from './year-end-participant-config.js';
+import { participantPages, participantPhotoLimit, gallerySlot } from './year-end-participant-config.js';
 import { participantName, galleryIds, participantJournalData } from './year-end-participant-model.js';
 import { hostSteps } from './year-end-config.js';
 const button=(label,action,extra='')=>`<button type="button" data-ye-action="${action}" ${extra}>${label}</button>`;
@@ -14,50 +14,53 @@ function memo(draft,field){
   const hideLabel=['writing','future','year-review'].includes(field.slot);
   return `<div class="yp-field${dimension?' yp-dimension':''}${field.size?' yp-size-'+field.size:''}" data-ye-record="${esc(field.slot)}">${hideLabel?'':label}<textarea id="yp-memo-${esc(field.slot)}" data-ye-memo="${esc(field.slot)}" aria-label="${esc(field.title)} Memo" rows="${field.size==='writing'?9:field.size==='future'?6:dimension?1:2}" placeholder="Memo">${esc(content)}</textarea></div>`;
 }
-export function participantWelcome(){return `<section class="yp-welcome" data-yp-welcome><div class="yp-welcome-intro"><h1>留一点时间给自己</h1><p>活动时随手记下，<br>结束后再慢慢整理。</p></div><div class="yp-welcome-notes"><p>文字和照片默认只保存在这台设备。<br>只有主动勾选并发送的照片会交给主持人投屏。</p><p>关闭后再次进入，可以继续记录。<br>请使用同一设备和浏览器。</p><p>整理完成后，记得导出手帐。<br>清理浏览器数据会删除本机记录。</p></div>${button('<span>打开我的手帐</span><span aria-hidden="true">↓</span>','start','class="yp-start-cue"')}</section>`;}
+export function participantWelcome(){return `<section class="yp-welcome" data-yp-welcome><div class="yp-welcome-intro"><h1>留一点时间给自己</h1><p>活动时随手记下，<br>结束后再慢慢整理。</p></div><div class="yp-welcome-notes"><p>文字和照片默认只保存在这台设备。<br>照片默认选中投屏，可取消选择。<br>点击发送后，主持人才能收到选中的照片。</p><p>关闭后再次进入，可以继续记录。<br>请使用同一设备和浏览器。</p><p>整理完成后，记得导出手帐。<br>清理浏览器数据会删除本机记录。</p></div>${button('<span>向下滑动开始</span><span aria-hidden="true">↓</span>','start','class="yp-start-cue"')}</section>`;}
 export function participantShell(draft,content,state){
-  const journal=state.view==='journal',section=participantSections.find(s=>s.id===draft.currentStepId),collection=!journal&&draft.started;
+  const journal=state.view==='journal',section=participantPages.find(s=>s.key===draft.currentStepId),collection=!journal&&draft.started&&draft.currentStepId==="collection";
   const title=journal?'我的年度梳理手帐':collection?'整理我的年度手帐':section?.title??'留一点时间给自己';
-  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('导出 PDF','export','class="yp-primary"')}`:collection?button('预览我的年度手帐','journal','class="yp-primary"'):'';
+  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('导出 PDF','export','class="yp-primary"')}`:collection?button('↑ 上一页','previous')+button('预览我的年度手帐','journal','class="yp-primary"'):button('↑ 上一页','previous')+button('整理照片','collection')+button('下一页 ↓','next','class="yp-primary"');
   const logo=`<a href="#/workshop/year-end-2026/participant" data-ye-action="home" aria-label="返回活动首页"><img src="./yiqiyihui-web-logo-dark.svg" width="83" height="43" alt="一期一会 in Tokyo"></a>`;
-  return `<div class="yp-shell ye-shell ye-participant${collection?' yp-is-collection':journal?' yp-is-journal':draft.started?' yp-is-step':' yp-is-welcome'}" data-ye-root><header class="yp-header"><div class="yp-brand"><div class="yp-brand-left">${logo}${collection?`<h1 class="yp-brand-title">${title}</h1>`:''}</div>${journal?button(icon('trash')+'<span>清除所有数据</span>','clear-all','class="yp-clear"'):draft.started?saveStatus():''}</div>${draft.started&&!collection?`<div class="yp-title yp-tone-${section?.id??'01'}"><h1>${esc(title)}</h1></div>`:''}</header><main id="main" class="yp-main" tabindex="-1">${content}</main><footer class="yp-footer">${nav?`<nav class="yp-bottom-nav" aria-label="手帐操作">${nav}</nav>`:''}<div class="yp-save-line">${button('重试保存','retry','class="yp-retry yp-quiet" hidden')}</div></footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog yp-dialog" data-ye-dialog></dialog></div>`;
+  return `<div class="yp-shell ye-shell ye-participant${collection?' yp-is-collection':journal?' yp-is-journal':draft.started?' yp-page':' yp-is-welcome'}" data-ye-root><header class="yp-header"><div class="yp-brand"><div class="yp-brand-left">${logo}${collection?`<h1 class="yp-brand-title">${title}</h1>`:''}</div>${journal?button(icon('trash')+'<span>清除所有数据</span>','clear-all','class="yp-clear"'):draft.started?saveStatus():''}</div>${draft.started&&!collection?`<div class="yp-title yp-tone-${section?.id??'01'}"><h1>${esc(title)}</h1></div>`:''}</header><main id="main" class="yp-main" tabindex="-1">${content}</main><footer class="yp-footer">${nav?`<nav class="yp-bottom-nav" aria-label="手帐操作">${nav}</nav>`:''}<div class="yp-save-line">${button('重试保存','retry','class="yp-retry yp-quiet" hidden')}</div></footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog yp-dialog" data-ye-dialog></dialog></div>`;
 }
 function photos(draft){
   const section={photoSlot:gallerySlot,shortTitle:"现场"};
   const ids=galleryIds(draft);
   const tiles=ids.map((id,i)=>{
     const controls=`<div class="yp-photo-controls">${button('编辑','edit-photo',`data-photo="${esc(id)}"`)}${button('←','move-photo',`data-photo="${esc(id)}" data-slot="${section.photoSlot}" data-direction="-1" aria-label="照片前移" ${i===0?'disabled':''}`)}${button('→','move-photo',`data-photo="${esc(id)}" data-slot="${section.photoSlot}" data-direction="1" aria-label="照片后移" ${i===ids.length-1?'disabled':''}`)}${button('删除','delete-photo',`data-photo="${esc(id)}" data-slot="${section.photoSlot}"`)}</div>`;
-    return `<div class="yp-photo-tile"><button type="button" data-ye-photo="${esc(id)}" aria-label="预览${esc(section.shortTitle)}照片${i+1}"><img data-ye-photo-image="${esc(id)}" alt="${esc(section.shortTitle)}的本机照片 ${i+1}"></button>${controls}<label class="yp-share"><input type="checkbox" data-wall-photo="${esc(id)}">允许投屏</label></div>`;
+    return `<div class="yp-photo-tile"><button type="button" data-ye-photo="${esc(id)}" aria-label="预览${esc(section.shortTitle)}照片${i+1}"><img data-ye-photo-image="${esc(id)}" alt="${esc(section.shortTitle)}的本机照片 ${i+1}"></button>${controls}<label class="yp-share"><input type="checkbox" data-wall-photo="${esc(id)}" ${draft.wallExcluded?.includes(id)?'':'checked'}>允许投屏</label></div>`;
   }).join('');
   return `<div class="yp-photo-grid">${tiles}</div>
     ${ids.length<participantPhotoLimit?`<div class="yp-photo-add-row"><label>${icon('camera')} 拍照或从相册选择<input type="file" accept="image/*,.heic,.heif" multiple data-ye-import="${gallerySlot}"></label></div>`:''}
-    ${ids.length?`<p>勾选并发送后，照片可在现场大屏展示和拍照。文字不会发送。结束展示后由主持人清除，最迟 6 小时后停止访问。</p>
-    <button type="button" data-ye-action="wall-send" disabled>发送勾选的照片</button><p role="status" data-wall-status></p>`:''}`;
+    ${ids.length?`<p>照片默认允许投屏，可取消任意几张。只发送选中的照片，现场可拍照，文字不会发送。照片墙最多开放 6 小时。</p>
+    <button type="button" data-ye-action="wall-send" ${ids.every(id=>draft.wallExcluded?.includes(id))?'disabled':''}>发送选中的照片</button><p role="status" data-wall-status></p>`:''}`;
 }
 const prompts=items=>`<ul>${items.map(item=>`<li>${text(item)}</li>`).join('')}</ul>`;
-function writingBlocks(draft){
+export function participantStepView(draft){
+  if(draft.currentStepId==='collection')return participantCollectionView(draft);
   const step=id=>hostSteps.find(item=>item.id===id);
-  const review=step('seasons-questions'),wheel=step('wheel-observe'),writing=step('writing'),future=step('future'),blessing=step('blessing');
-  const more=body=>`<details class="yp-more"><summary>看看引导问题</summary>${body}</details>`;
-  const blocks=[
-    [review,'year-review',review.stage,more(prompts(review.clues.map(([q,words])=>q+'\n'+words)))],
-    [wheel,'wheel-overall',wheel.optional[0],more(prompts([...wheel.actions,...wheel.optional.slice(1)]))],
-    [writing,'writing',writing.lead,more(writing.topics.map(t=>`<strong>${text(t.title)}</strong>${prompts(t.optional)}`).join(''))],
-    [future,'future',future.prompt,more(prompts(future.directions.map(d=>d.question))+text(future.hint))],
-    [blessing,'blessing',blessing.actions[0],''],
-  ];
-  return blocks.map(([item,slot,lead,extra])=>`<details class="yp-note" data-yp-section="${item.group}">
-    <summary>${esc(item.title)}<small>${draft.records[slot]?.memo?'已记录':item.timerSeconds?item.timerSeconds/60+' 分钟':''}</small></summary>
-    <p>${text(lead)}</p>${extra}<textarea data-ye-memo="${slot}" aria-label="${esc(item.title)} Memo" rows="4" placeholder="Memo · 写下想留下的话">${esc(draft.records[slot]?.memo??'')}</textarea></details>`).join('');
+  const review=step('seasons-questions'),story=step('imagine-new'),wheel=step('wheel-observe'),writing=step('writing'),future=step('future');
+  const blocks={
+    '02':[review,'year-review',review.stage,prompts(review.clues.map(([q,words])=>q+'\n'+words))],
+    '03':[story,'story-memo',story.stage,story.groups.map(([title,...qs])=>`<strong>${text(title)}</strong>${prompts(qs)}`).join('')+text(story.revisit)],
+    '04':[wheel,'wheel-overall',wheel.stage,prompts([...wheel.actions,...wheel.optional])],
+    '05':[writing,'writing',writing.lead,writing.topics.map(t=>`<strong>${text(t.title)}</strong>${prompts(t.optional)}`).join('')],
+    '06':[future,'future',future.prompt,prompts(future.directions.map(d=>d.question))+text(future.hint)],
+  };
+  const [item,slot,lead,extra]=blocks[draft.currentStepId]??blocks['02'];
+  return `<section class="yp-paper" data-yp-step="${item.group}">
+    <div class="yp-guidance" tabindex="0"><p>${text(lead)}</p>${extra}</div>
+    <label for="yp-entry">Memo ${item.timerSeconds?`<small>自由书写 ${item.timerSeconds/60} 分钟</small>`:''}</label>
+    <textarea id="yp-entry" data-ye-memo="${slot}" aria-label="${esc(item.title)} Memo" placeholder="写下想留下的话…">${esc(draft.records[slot]?.memo??'')}</textarea>
+  </section>`;
 }
 export function participantCollectionView(draft){
-  const past=participantJournalData(draft).records.filter(r=>!['year-review','wheel-overall','writing','future','blessing'].includes(r.id)&&(r.memo||r.name||r.cardId));
-  return `<div class="yp-collection yp-book"><p>可以只留照片，也可以只写几句话。按自己喜欢的顺序来。</p>
-    <section><h2>随手记</h2>${writingBlocks(draft)}</section>
+  const past=participantJournalData(draft).records.filter(r=>!['year-review','story-memo','wheel-overall','writing','future','blessing'].includes(r.id)&&(r.memo||r.name||r.cardId));
+  return `<div class="yp-collection yp-book">
+
     ${past.length?`<details class="yp-note"><summary>保留的旧记录</summary>${dimensionExample}${past.map(r=>memo(draft,{...r,slot:r.id})).join('')}</details>`:''}
     <section><h2>现场照片</h2><p>最多 ${participantPhotoLimit} 张，不用按环节整理。添加的照片都会收进手帐。</p>${photos(draft)}</section></div>`;
 }
-export const participantStepView=participantCollectionView;
+
 export function participantJournalView(draft){
   const records=participantJournalData(draft).records.filter(r=>r.memo||r.name||r.cardId||r.photoIds.length);
   return `<div class="yp-journal">${records.length?records.map(r=>`<section class="yp-journal-section"><h2>${esc(r.title)}</h2><div class="yp-journal-photos">${r.photoIds.map(id=>`<button type="button" data-ye-photo="${esc(id)}"><img data-ye-photo-image="${esc(id)}" alt="现场照片"></button>`).join('')}</div><p class="ye-journal-memo">${text(r.memo)}</p></section>`).join(''):'<p>还没有记录。返回添加照片或写下几句话吧。</p>'}</div>${button('A3 打印预览','print-preview')}`;

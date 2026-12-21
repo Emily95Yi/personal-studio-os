@@ -7,10 +7,10 @@ export function createParticipantNavigation({app,enabled,target,navigate,revisio
   const interactive=element=>element?.closest?.('input,textarea,select,button,a,label,[contenteditable="true"]');
   const allowed=(event,touchGesture=false)=>{
     const editor=event.target?.closest?.('textarea');
-    const photo=event.target?.closest?.('.yp-reference-photo'),activePhoto=document.activeElement?.closest?.('.yp-reference-photo');
-    return enabled()&&app.querySelector('[data-yp-step],.yp-collection,.yp-welcome')&&!app.querySelector('dialog[open]')&&!(photo?false:touchGesture?event.target?.closest?.('button,a,label,select,input[type="file"],input[type="range"],[contenteditable="true"]'):!editor&&interactive(event.target))&&!(activePhoto?false:interactive(document.activeElement));
+    const photo=event.target?.closest?.('.yp-reference-photo');
+    return enabled()&&app.querySelector('[data-yp-step],.yp-collection,.yp-welcome')&&!app.querySelector('dialog[open]')&&!(photo?false:touchGesture?event.target?.closest?.('button,a,label,select,input[type="file"],input[type="range"],[contenteditable="true"]'):!editor&&interactive(event.target));
   };
-  const metrics=target=>{const editor=target?.closest?.('textarea,.yp-reference');if(editor&&editor.scrollHeight>editor.clientHeight+2)return {top:editor.scrollTop,height:editor.scrollHeight,viewport:editor.clientHeight};const el=document.scrollingElement??document.documentElement;return {top:el.scrollTop,height:el.scrollHeight,viewport:innerHeight};};
+  const metrics=target=>{const editor=target?.closest?.('textarea,.yp-reference,.yp-guidance');if(editor&&editor.scrollHeight>editor.clientHeight+2)return {top:editor.scrollTop,height:editor.scrollHeight,viewport:editor.clientHeight};const el=document.scrollingElement??document.documentElement;return {top:el.scrollTop,height:el.scrollHeight,viewport:innerHeight};};
   async function move(delta){
     const id=target(delta);if(!id||transitioning||!enabled())return;
     transitioning=true;const previousRevision=revision(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
