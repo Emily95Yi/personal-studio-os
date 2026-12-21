@@ -10,15 +10,20 @@ import { dimensions, availableSteps } from '../site/year-end-config.js';
 const rec=(memo='',photoIds=[])=>({memo,photoIds});
 const legacy=records=>({key:'legacy',mode:'participant',schemaVersion:1,currentStepId:'07',started:true,records,selectedCards:{},drawnCards:{},composition:[],extra:{keep:'原样'}});
 
-test('swipe through five writing pages and then one shared gallery',()=>{
+test('swipe through writing, paper prompts and a shared recap',()=>{
  const draft=newDraft('participant');
- for(const [key,slot] of [['02','year-review'],['03','story-memo'],['04','wheel-overall'],['05','writing'],['06','future']]){
+ for(const [key,slot] of [['02','year-review'],['03','story-memo'],['04','wheel-overall'],['05',null],['06',null]]){
    assert.equal(participantMoveTarget(draft,1).key,key);
    draft.started=true;draft.currentStepId=key;
    const html=stepView(draft,'participant',{});
-   assert.deepEqual([...html.matchAll(/data-ye-memo="([^"]+)"/g)].map(m=>m[1]),[slot]);
+   assert.deepEqual([...html.matchAll(/data-ye-memo="([^"]+)"/g)].map(m=>m[1]),key==='05'?Array.from({length:5},(_,i)=>'echo-'+i):slot?[slot]:[]);
    assert.ok(shell(draft,'participant',html,{view:'step'}).includes(hostGroups.find(g=>g.id===key).title));
-   assert.match(html,/yp-guidance/);assert.doesNotMatch(html,/details|data-ye-import|blessing/);
+   assert.match(html,/yp-guidance/);assert.doesNotMatch(html,/data-ye-import|blessing/);
+   assert.doesNotMatch(shell(draft,'participant',html,{view:'step'}),/整理照片/);
+   if(key==='02')assert.equal((html.match(/class="yp-words"/g)||[]).length,5);
+   if(key==='04')assert.doesNotMatch(html,/逐一看看|颜色的深浅/);
+   if(key==='05')assert.equal((html.match(/<details name="echo-direction">/g)||[]).length,5);
+   if(key==='06')assert.doesNotMatch(html,/textarea/);
    if(key==='03')assert.match(html,/你的感受是什么/);
  }
  assert.equal(participantMoveTarget(draft,1).key,'collection');
@@ -26,6 +31,14 @@ test('swipe through five writing pages and then one shared gallery',()=>{
  assert.equal(participantMoveTarget(draft,-1).key,'06');
  assert.equal((collectionView(draft).match(/data-ye-import=/g)||[]).length,1);
  record(draft,'story-memo').memo='联想记录';
+ record(draft,'echo-0').memo='第一方向';
+ record(draft,'echo-4').memo='另一方向';
+ const restored=migrateDraft(draft,'participant');
+ for(const value of ['第一方向','另一方向','联想记录']){
+   assert.ok(collectionView(restored).includes(value));
+   assert.equal(journalData(restored).records.filter(r=>r.memo===value).length,1);
+ }
+ assert.doesNotMatch(welcome('participant'),/默认选中投屏|记得导出手帐|清理浏览器数据/);
  assert.equal(journalData(draft).records.filter(r=>r.memo==='联想记录').length,1);
 });
 test('old fixed dimensions and original Unicode records migrate additively and idempotently',()=>{

@@ -1,7 +1,9 @@
-import { dimensions, recordSlots } from './year-end-config.js';
+import { dimensions, recordSlots, hostSteps } from './year-end-config.js';
 import { participantSections, participantDimensions, participantMemoVersion, gallerySlot } from './year-end-participant-config.js';
 
 const canonicalFields=new Set(participantSections.flatMap(section=>section.fields.map(field=>field.slot)));
+export const echoTopics=hostSteps.find(s=>s.id==='writing').topics.map((topic,i)=>({...topic,slot:'echo-'+i}));
+for(const topic of echoTopics)canonicalFields.add(topic.slot);
 const photoSlots=new Set(participantSections.map(section=>section.photoSlot));
 const cleanIds=ids=>Array.isArray(ids)?[...new Set(ids.filter(id=>typeof id==='string'))]:[];
 export function participantDefaults(){return {participantMemoVersion,participantDimensionNames:Array(6).fill(''),currentStepId:'02'};}
@@ -76,6 +78,9 @@ export function participantJournalData(draft){
     const photos={id:section.photoSlot,title:section.shortTitle+' · 照片',memo:'',photoIds:participantPhotos(draft,section),cardId:null};
     return {id:section.id,title:section.title,shortTitle:section.shortTitle,records,legacy,photos};
   });
+  for(const {slot,title} of echoTopics){
+    sections[4].records.push({id:slot,title,memo:draft.records[slot]?.memo??'',photoIds:[]});
+  }
   const gallery={id:gallerySlot,title:'现场照片',memo:'',photoIds:galleryIds(draft)};
   const blessing={id:'blessing',title:'一期一会：为此刻的相遇留下祝福',memo:draft.records.blessing?.memo??'',photoIds:[]};
   const story={id:'story-memo',title:sections[3].title,memo:draft.records['story-memo']?.memo??'',photoIds:[]};

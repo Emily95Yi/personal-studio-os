@@ -245,3 +245,25 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 .yp-book .yp-photo-controls { margin-top:8px; justify-content:space-between; }
 #app[data-space="experience"] .yp-book .yp-photo-controls button { min-width:24px; padding:3px; }
 .yp-book .yp-share { justify-content:center; }
+.yp-clue { margin:0 0 9px; line-height:1.58; }
+.yp-words { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+.yp-words span { padding:2px 8px; font-size:13px; background:#e5eddf; border-radius:5px; }
+.yp-clue:nth-of-type(2) span { background:#f4ead3; }
+.yp-clue:nth-of-type(3) span { background:#f4e4dc; }
+.yp-clue:nth-of-type(4) span { background:#e9e5f0; }
+.yp-clue:nth-of-type(5) span { background:#e1ebee; }
+.yp-echo details { border-bottom:1px solid #dfe6dd; }
+.yp-echo summary { display:flex; justify-content:space-between; align-items:center; list-style:none; cursor:pointer; padding:16px 0; font-size:17px; color:#344b41; }
+.yp-echo summary::-webkit-details-marker { display:none; }
+.yp-echo summary::after { content:'＋'; color:#698471; }
+.yp-echo details[open] summary::after { content:'−'; }
+.yp-echo details:has(textarea:not(:placeholder-shown)) summary { font-weight:600; }
+#app[data-space="experience"] .yp-page .yp-echo textarea { height:clamp(130px,22svh,240px); margin-bottom:18px; }
+.yp-future { padding-top:12px; }
+.yp-future li { margin-block:18px; }
+#app[data-space="experience"] .yp-future .yp-paper-hint { margin:26px 0 6px; color:#577760; }
+.yp-is-collection .yp-bottom-nav { justify-content:space-between; }
+.yp-recap article { padding:0 0 10px; border-bottom:1px solid #dfe6dd; }
+#app[data-space="experience"] .yp-recap article p { font-size:16px; color:#35493e; overflow-wrap:anywhere; white-space:pre-wrap; }
+.yp-book .yp-photo-controls { justify-content:space-evenly; }
+.yp-clue:last-child { margin-bottom:0; }

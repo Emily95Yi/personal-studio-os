@@ -146,6 +146,10 @@ function syncParticipantViewport(){
 }
 window.visualViewport?.addEventListener('resize',syncParticipantViewport);
 app.addEventListener('toggle',event=>{
+  if(event.target.matches('.yp-echo details[open]')){
+    const panel=event.target.closest('.yp-guidance');
+    panel.scrollTop+=event.target.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+  }
   if(event.target.matches('.yp-note[open]'))event.target.querySelectorAll('textarea').forEach(growParticipantMemo);
 },true);
 app.addEventListener('focusin',event=>{if(mode==='participant'&&event.target.matches('textarea,input[data-ye-participant-dimension]')){app.classList.add('yp-editing');syncParticipantViewport();updateSaveStatus();}});
@@ -374,7 +378,7 @@ async function prepareOffline() {
 }
 async function action(name, el) {
   if (name === 'reload') return initialize();
-  if(mode==='participant'&&busy&&['edit-photo','delete-photo','move-photo','save-photo'].includes(name)){toast('照片正在本机处理中，请稍等。');return;}
+  if(mode==='participant'&&busy&&['edit-photo','delete-photo','save-photo'].includes(name)){toast('照片正在本机处理中，请稍等。');return;}
   if (loadingError) return;
   if (name === 'close-dialog') { app.querySelector('dialog').close(); if(isHostWriting())hostWritingPlayer.setBlocked('dialog',false); editingPhoto=null; return; }
   if (name === 'settings' && mode !== 'host') return settings();
@@ -464,7 +468,7 @@ async function action(name, el) {
     if(deleteBlob){photos.delete(el.dataset.photo);displayUrls.delete(el.dataset.photo);dirtyPhotos.delete(el.dataset.photo);deletedPhotos.add(el.dataset.photo);}
     await persist(); render(); return;
   }
-  if (name === 'move-photo') { if(mode==='participant')record(draft,photoAlbum).photoIds=galleryIds(draft); const ids=record(draft,el.dataset.slot).photoIds, i=ids.indexOf(el.dataset.photo), next=i+Number(el.dataset.direction); if(next<0||next>=ids.length)return; [ids[i],ids[next]]=[ids[next],ids[i]]; await persist(); render(); return; }
+  if (name === 'move-photo' && mode!=='participant') { const ids=record(draft,el.dataset.slot).photoIds, i=ids.indexOf(el.dataset.photo), next=i+Number(el.dataset.direction); if(next<0||next>=ids.length)return; [ids[i],ids[next]]=[ids[next],ids[i]]; await persist(); render(); return; }
   if (name === 'print-preview') {
     const canvas=await mainJournalCanvas(journalData(draft),photos);
     dialog(`<h2>A3 横向主手帐</h2><p>420 × 297 mm · 完整文字与照片在详细记录附页中保留。</p><img class="ye-print-preview" src="${canvas.toDataURL('image/png')}" alt="A3 主手帐打印排版预览">`); return;
