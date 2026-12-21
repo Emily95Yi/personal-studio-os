@@ -42,7 +42,7 @@ test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   assert.deepEqual([...new Set(hostSteps.map(s=>s.group).filter(Boolean))],['01','02','03','04','05','06','07']);
   assert.equal(hostSteps.filter(s=>s.group==='01').length,4);assert.equal(hostSteps.filter(s=>s.group==='03').length,3);assert.equal(hostSteps.filter(s=>s.group==='04').length,2);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
-    assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal|host-controls)"|ye-screen-control-toggle|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);assert.match(html,/ye-screen-margin-art/);
+    assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal|host-controls)"|ye-screen-control-toggle|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);assert.doesNotMatch(html,/ye-screen-margin-art/);
     assert.match(html,/七个体验环节/);
   }
   d.currentStepId='welcome';for(const text of ['昵称','喜欢的便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
@@ -127,7 +127,7 @@ test('PDF line wrapping preserves every Unicode code point, paragraph and final 
 test('Host copy removes requested labels and uses accent strips for wheel prompts',()=>{
   const d={...newDraft('host'),...restoreHostState()};
   for(const step of hostSteps){d.currentStepId=step.id;const html=stepView(d,'host',{});assert.doesNotMatch(plain(html),/若该维度有多张图卡|再次观察图卡，想象自己走进画面中的场景|此刻的你，有没有想做的事情|感官练习|选一个颜色|画一个图案|为四季留下片段|可选的探索方向|愿意的话，可以分享诗句|按照自己的意愿分享/);assert.doesNotMatch(html,/>诗歌分享(?: ·|<)/);if(step.group==='03')assert.doesNotMatch(html,/is-colored/);}
-  d.currentStepId='blessing';assert.match(plain(stepView(d,'host',{})),/匿名交换/);
+  d.currentStepId='future';assert.match(shell(d,'host',stepView(d,'host',{}),{}),/02:00/);
   d.currentStepId='wheel-observe';assert.match(stepView(d,'host',{}),/is-accent/);
 });
 
@@ -179,11 +179,11 @@ test('Annual recall pairs five memory prompts with their clues before timed shar
   }
 });
 
-test('Host uses two rounds of physical cards and closes with an anonymous blessing',()=>{
+test('Host uses two rounds of physical cards and closes with a blessing by drawing lots',()=>{
   const view=id=>plain(stepView({...restoreHostState(),currentStepId:id},'host',{}));
   assert.match(view('seasons'),/选择图卡/);
   assert.match(view('imagine-new'),/随机抽取5张.*其中2张依次翻开.*剩余3张/);
   assert.match(view('wheel-define'),/手上全部图卡/);
-  assert.match(view('blessing'),/不需要署名.*匿名交换/);
+  assert.match(view('blessing'),/如果愿意.*名字或昵称.*抽签结果交换祝福/);
   for(const step of hostSteps)assert.doesNotMatch(view(step.id),/诗歌卡|抽卡补全|回望四季|天使卡|设计用意/);
 });

@@ -612,14 +612,12 @@
  .ye-wheel-card-waiting { transition:none; }
 }
 
-/* Shared projection rhythm and quiet artwork in the unused margin. */
+/* Shared projection rhythm. */
 .ye-screen-heading { margin-bottom:1.1em; }
 .ye-screen-page-arrival .ye-screen-heading { margin-bottom:clamp(36px,3.2vw,62px); }
-.ye-screen-margin-art { position:fixed; left:12px; bottom:20px; width:clamp(32px,3.5vw,70px); pointer-events:none; color:#9ab5a9; opacity:.48; }
-.ye-screen-margin-art svg { display:block; width:100%; height:auto; }
 /* Floating timer: remaining time and two quiet icon controls only. */
 .ye-host-timer { position:fixed; z-index:20; right:4vw; bottom:20px; display:flex; align-items:center; gap:14px; padding:10px 16px; border-radius:40px; background:#fffdf9f2; box-shadow:0 3px 18px #52695e0b; color:#60766d; line-height:1; }
-.ye-host-timer output { font-size:clamp(24px,1.8vw,34px); font-variant-numeric:tabular-nums; letter-spacing:.04em; min-width:3.4em; }
+.ye-host-timer output { font-size:clamp(21px,1.55vw,30px); color:#738780; font-variant-numeric:tabular-nums; letter-spacing:.04em; min-width:3.4em; }
 .ye-timer-clock { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; }
 #app[data-space="experience"] .ye-host-timer button { display:grid; place-items:center; width:30px; min-height:30px; padding:4px; border:0; background:transparent; border-radius:50%; }
 .ye-host-timer button svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
