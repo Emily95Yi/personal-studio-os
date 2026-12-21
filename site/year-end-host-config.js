@@ -2,8 +2,8 @@
 export const hostGroups = [
   { id:'01', title:'感知此刻：在年末与自己相遇', subtitle:'感官觉察 · 直觉涂鸦 · 彼此认识' },
   { id:'02', title:'回望2026：打捞记忆碎片', subtitle:'时间维度 · 主动选卡' },
-  { id:'03', title:'图卡联想：听见故事里的自己', subtitle:'图卡联想 · 随机性与想象力' },
-  { id:'04', title:'生命之轮：看见更多的自己', subtitle:'' },
+  { id:'03', title:'图卡联想：让故事自由生长', subtitle:'图卡联想 · 随机性与想象力' },
+  { id:'04', title:'生命之轮：看见生活的全貌', subtitle:'' },
   { id:'05', title:'内在回声：与自己慢慢对话', subtitle:'自由书写 · 自我觉察' },
   { id:'06', title:'心之所向：写给未来的自己', subtitle:'新年期待 · 意愿确认' },
   { id:'07', title:'一期一会：为此刻的相遇留下祝福', subtitle:'' },
