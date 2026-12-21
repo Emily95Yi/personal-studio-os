@@ -81,7 +81,7 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
       prompt:'为2026年的自己写下一段赞颂词，感谢一路走来的自己。\n为2027年的自己写下一段揭幕词，带着好奇与期待迈进新一年。',
       directions:[
       {title:'想体验什么？',question:source('06').optional[0]}, {title:'想怎样生活？',question:source('06').optional[1]}, {title:'想为它留出怎样的空间？',question:source('06').optional[2]},
-    ],hint:'不必急于制定计划，也不必将期待变成承诺。'}),
+    ],hint:'写下自己对2027年的期待，也为新一年中的自己留下一句话。\n它可以是一份愿望、一种生活方式、一件具体的小事，也可以是一个尚不清晰的方向。\n它不必是一个目标，也不必是一份承诺。\n不必急于制定计划，也不必将期待变成承诺。'}),
     page('blessing','07',{kind:'reflection',menuLabel:'交换祝福',actions:[
       '请每人写下一句新年祝福，送给今天在这里相遇的一位伙伴。',
       '如果愿意，可以在落款处写下自己的名字或昵称。',
