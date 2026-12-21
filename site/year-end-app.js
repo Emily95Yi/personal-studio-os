@@ -143,11 +143,7 @@ function render() {
   syncHostWriting();
   syncHostTimer();syncHostKeywords();
   if(mode==='host'&&draft.currentStepId==='journal'){
-    stopWall=watchWall(app,new URL(experienceHref('participant'),location.href).href,async url=>{
-      const qr=app.querySelector('[data-journal-qr]');
-      const svg=await qrSvg(url);
-      if(qr?.isConnected)qr.innerHTML=svg;
-    });
+    stopWall=watchWall(app);
   }
   if(mode==='participant'){app.querySelectorAll('textarea[data-ye-memo]').forEach(growParticipantMemo);window.scrollTo(0,participantScroll);syncParticipantViewport();}
 }
@@ -368,7 +364,7 @@ async function showQr() {
   let url=base;
   try{url=await roomLink(base);}catch{}
   const svg=await qrSvg(url);
-  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr">${svg}</div><p class="ye-wrap-url">${esc(url)}</p><p class="ye-soft-note">${url===base?'当前无法连接照片墙，仍可在本机记录和导出。':'只接收主动发送的照片。文字和其他照片留在手机里。'}</p>${/^(localhost|127\.)/.test(location.hostname) ? '<p>当前是本机预览地址。现场请从参加者能够访问的部署地址打开。</p>' : ''}${button('复制参加者链接','copy-link')}`);
+  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr">${svg}</div>`);
   el.classList.add('ye-qr-dialog');
 }
 function settings() {
@@ -429,7 +425,6 @@ async function action(name, el) {
     return;
   }
   if (name === 'qr') return showQr();
-  if (name === 'copy-link') { try { await navigator.clipboard.writeText(app.querySelector('.ye-wrap-url').textContent); toast('参加者链接已复制。'); } catch { toast('可长按或选中上方链接复制。'); } return; }
   if (mode === 'host') return;
   if (name === 'offline') return mode==='participant'?undefined:prepareOffline();
   if (name === 'persist-storage') { const granted=await navigator.storage?.persist?.(); toast(granted ? '浏览器已允许持久化存储，仍建议及时导出。' : '浏览器尚未允许持久化存储，建议完成后及时导出。'); return; }

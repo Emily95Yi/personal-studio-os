@@ -21,13 +21,16 @@ async function createRoom(){
   sessionStorage.setItem(key,JSON.stringify(session));
   return session;
 }
-export async function roomLink(base){
+async function ensureRoom(){
   let session=current();
   if(!session){
     creating??=createRoom().finally(()=>{creating=null;});
     session=await creating;
   }
-  return base+'?room='+session.room;
+  return session;
+}
+export async function roomLink(base){
+  return base+'?room='+(await ensureRoom()).room;
 }
 export async function sendPhotos(app,photos,button,onSent){
   const room=new URLSearchParams(location.hash.split('?')[1]).get('room');
@@ -114,9 +117,9 @@ async function wallImage(blob){
   return img;
 }
 
-export function watchWall(app,base,showCode){
+export function watchWall(app){
   const wall=app.querySelector('.ye-wall'),grid=wall.querySelector('.ye-wall-grid');
-  const status=wall.querySelector('[role=status]'),qr=app.querySelector('[data-journal-qr]');
+  const status=wall.querySelector('[role=status]');
   const items=new Map();
   let session,order=[],timer,stopped=false,ending=false;
   const active=()=>!stopped&&wall.isConnected;
@@ -168,12 +171,9 @@ export function watchWall(app,base,showCode){
   async function update(){
     if(!active()||ending||document.hidden)return;
     if(!session||session.expires<=Date.now()||current()?.room!==session.room){
-      clear();qr.replaceChildren();
-      const url=await roomLink(base);
+      clear();
+      session=await ensureRoom();
       if(!active())return;
-      await showCode(url);
-      session=current();
-      if(!session||!active())return;
     }
     const {room,secret}=session;
     const call=(suffix='',method='GET')=>request('/'+room+suffix,method,secret);
@@ -203,8 +203,7 @@ export function watchWall(app,base,showCode){
         if(error.status===403&&session&&current()?.room===session.room){
           sessionStorage.removeItem(key);session=null;clear();
         }
-        if(!session)qr.textContent='正在重新连接…';
-        else status.textContent='正在重新连接…';
+        status.textContent='正在重新连接…';
       }
     }finally{if(active())timer=setTimeout(poll,2200);}
   }
@@ -214,7 +213,7 @@ export function watchWall(app,base,showCode){
     try{
       await request('/'+session.room,'DELETE',session.secret);
       if(current()?.room===session.room)sessionStorage.removeItem(key);
-      session=null;clear();qr.replaceChildren();
+      session=null;clear();
     }catch{status.textContent='清空失败，请检查网络后重试';}
     finally{ending=false;}
   };

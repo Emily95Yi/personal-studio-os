@@ -178,7 +178,6 @@
 .ye-qr { width:min(300px,65vw); margin:25px auto; }
 .ye-qr svg { display:block; width:100%; height:auto; }
 .ye-qr-dialog { text-align:center; }
-.ye-wrap-url { overflow-wrap:anywhere; font-size:12px; }
 .ye-danger { color:#a56668!important; border-color:#e5cecf!important; }
 .ye-toast { position:fixed; z-index:100; bottom:28px; left:50%; transform:translateX(-50%); background:#64566fef; color:white; border-radius:8px; padding:12px 22px; width:max-content; max-width:min(600px,calc(100vw - 32px)); font-size:12px; box-shadow:0 10px 25px #65566c22; }
 .ye-journal { background:#fffefb; margin-top:35px; padding:35px; border:1px solid #eee8ef; border-radius:4px; }
@@ -715,8 +714,6 @@
 [data-wheel-stage="0"] .ye-wheel-card-existing,
 [data-wheel-stage]:not([data-wheel-stage="0"]) .ye-screen-stage .wheel-setup { display:none; }
 [data-wheel-stage]:not([data-wheel-stage="0"]) .ye-screen-body .wheel-setup { visibility:hidden; }
-.ye-journal-invite { display:grid; grid-template-columns:1fr min(25vw,38vh); align-items:center; gap:4vw; }
-.ye-journal-invite .ye-qr { margin:0; width:100%; aspect-ratio:1; display:grid; place-items:center; }
 .ye-screen .ye-wall:not([hidden]) { position:fixed; inset:0; z-index:100; background:#faf8f2; overflow:hidden; }
 .ye-wall-grid { position:absolute; inset:3.5vh 2.6vw; }
 .ye-wall-grid figure { position:absolute; margin:0; }
@@ -731,10 +728,6 @@
 @media(prefers-reduced-motion:no-preference){
  .ye-wall-grid figure { transition:top .55s ease,left .55s ease,width .55s ease,height .55s ease,transform .55s ease; }
  .ye-wall-grid img { animation:ye-echo-in .55s both; }
-}
-@media(max-width:700px){
- .ye-journal-invite { grid-template-columns:1fr; }
- .ye-journal-invite .ye-qr { width:min(60vw,260px); margin:auto; }
 }
 
 /* 03 B: keep the same nodes and reserve each reveal's place. */

@@ -36,12 +36,12 @@ test('a room link only allows sending, and clearing closes that room alone',asyn
   assert.equal(objects.size,0);
 });
 
-test('handbook slide displays the QR code directly without wall or QR launch buttons',()=>{
+test('handbook slide keeps the QR trigger in the header without an inline code or wall button',()=>{
   const draft={...restoreHostState(),currentStepId:'journal'};
   const html=hostShell(draft,hostPage(draft));
-  assert.match(html,/data-journal-qr/);
+  assert.match(html,/<header[^>]*>.*data-ye-action="qr".*<\/header>/);
   assert.match(html.replace(/<[^>]*>/g,''),/上传想留下的照片，生成本次年末梳理手帐/);
-  assert.doesNotMatch(html,/data-ye-action="(wall|qr)"|打开参加者二维码/);
+  assert.doesNotMatch(html,/data-ye-action="wall"|data-journal-qr|class="ye-qr"/);
 });
 test('new wall arrivals interleave without reordering previous images',()=>{
   const before=[1,2,3,4],added=[5,6,7,8,9];
