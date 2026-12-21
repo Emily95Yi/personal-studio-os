@@ -361,11 +361,16 @@ async function qrSvg(url){
 }
 async function showQr() {
   const base=new URL(experienceHref('participant'),location.href).href;
-  let url=base;
-  try{url=await roomLink(base);}catch{}
-  const svg=await qrSvg(url);
-  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr">${svg}</div>`);
+  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr" role="status">正在准备二维码…</div>`);
   el.classList.add('ye-qr-dialog');
+  const target=el.querySelector('.ye-qr');
+  try{
+    const url=await roomLink(base).catch(()=>base);
+    const svg=await qrSvg(url);
+    if(el.open&&target.isConnected)target.innerHTML=svg;
+  }catch{
+    target.textContent='二维码加载失败，请检查网络后重试。';
+  }
 }
 function settings() {
   dialog(`${mode==='participant'&&draft.started?`${button('整理我的年度手帐','collection')}<hr>`:''}<h2>只留在你这里</h2><p>${esc(privacyText)}</p><hr><h3>本机保存</h3><p data-ye-retry-result>${failed ? '保存失败，请重试。' : '同一设备、浏览器与网站来源可以恢复记录。'}</p>${button('重试保存','retry')}${button('请求持久化存储','persist-storage')}<h3>离线体验</h3><p data-ye-offline>${esc(offlineMessage)}</p>${button('准备离线资源','offline')}<p class="ye-soft-note">仅缓存网站代码与图卡。个人记录和照片仍独立保存在 IndexedDB。浏览器清理站点数据时，两者都可能被删除。</p><hr>${button('清除本次体验全部记录','clear-all','class="ye-danger"')}`);

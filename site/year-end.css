@@ -221,7 +221,7 @@
 
 /* Host presentation only. Participant/public styles above remain unchanged. */
 .ye-screen { --ye-ink:#344345; --ye-muted:#5b7270; --ye-host-header:72px; --ye-present-font:clamp(20px,1.65vw,32px); --ye-present-gap:clamp(14px,1.1vw,24px); background:#fbfaf6; color:var(--ye-ink); }
-.ye-screen-header { height:var(--ye-host-header); padding:10px 130px 10px 5vw; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:24px; }
+.ye-screen-header { height:var(--ye-host-header); padding:10px max(130px,calc(4vw + 70px)) 10px 5vw; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:24px; }
 .ye-screen-brand,.ye-screen-brand>a { display:flex; align-items:center; gap:12px; }
 .ye-screen-brand img { width:46px; height:auto; }
 .ye-screen-brand>a>span { font-size:clamp(15px,1.05vw,20px); font-weight:500; line-height:1.3; white-space:nowrap; }
@@ -233,7 +233,7 @@
 #app[data-space="experience"] .ye-screen-progress button[aria-current] { background:#e4ebd9; color:#345454; }
 .ye-screen-header-actions { display:flex; gap:10px; align-items:center; }
 #app[data-space="experience"] .ye-screen-header-actions button { min-height:36px; padding:4px 10px; border:0; background:transparent; font-size:15px; color:#627875; }
-#app[data-space="experience"] .ye-screen-header .ye-screen-qr { width:36px; padding:6px; display:grid; place-items:center; }
+#app[data-space="experience"] .ye-screen-header .ye-screen-qr { width:44px; min-height:44px; padding:6px; display:grid; place-items:center; }
 .ye-screen-qr svg { width:24px; height:24px; display:block; }
 .ye-screen-main { padding:clamp(16px,1.8vw,32px) 5vw; min-height:calc(100svh - var(--ye-host-header)); display:flex; flex-direction:column; justify-content:center; outline:none; }
 .ye-screen-page { display:flex; flex-direction:column; gap:var(--ye-present-gap); flex:none; width:100%; font-size:var(--ye-present-font); line-height:1.55; }
