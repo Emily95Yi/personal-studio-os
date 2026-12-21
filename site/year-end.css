@@ -646,14 +646,21 @@
 .ye-host-story-trio figcaption { margin-top:.7em; color:#526c70; font-size:clamp(15px,1.1vw,22px); }
 .ye-screen-page.is-imagination > .ye-screen-heading { min-height:0; }
 .ye-screen-page-closing .ye-screen-core { font-size:clamp(22px,2.1vw,40px); }
-.ye-screen-page.ye-farewell {
-  display:grid; grid-template-rows:auto minmax(130px,1fr) auto;
-  height:calc(100svh - var(--ye-host-header) - 2 * clamp(16px,1.8vw,32px));
-  gap:clamp(12px,2.5svh,32px); text-align:center;
+.ye-screen-page.ye-greeting {
+  display:grid; grid-template-columns:1fr min(36vw,62svh); align-items:center;
+  gap:clamp(22px,4svh,52px) 4vw;
 }
-.ye-farewell .ye-screen-heading { margin:0; }
-.ye-farewell img { display:block; width:100%; height:100%; min-height:0; object-fit:contain; }
-.ye-farewell .ye-screen-core { padding:0; font-weight:400; font-size:clamp(17px,min(2.1vw,3.6svh),40px); }
+.ye-greeting[data-ye-host-page="closing"] { grid-template-columns:min(36vw,62svh) 1fr; }
+.ye-greeting .ye-screen-heading { grid-column:1/-1; margin:0; }
+.ye-greeting-card { display:block; width:100%; aspect-ratio:845/855; overflow:hidden; }
+.ye-greeting .ye-screen-core { font-size:clamp(17px,1.92vw,40px); line-height:1.95; font-weight:400; text-align:left; }
+.ye-greeting .ye-screen-body { gap:clamp(24px,5svh,60px); }
+.ye-greeting .ye-screen-hint { padding-left:1.4em; }
+@media(max-width:850px) and (orientation:portrait) {
+  .ye-screen-page.ye-greeting { grid-template-columns:1fr; }
+  .ye-greeting-card { width:min(65vw,40svh); justify-self:center; grid-row:2; }
+}
+
 
 /* Annual recall and imagination share a fixed heading position on the projection. */
 .ye-screen-main:has(.ws-page) { justify-content:flex-start; padding-top:clamp(18px,3vh,40px); }
