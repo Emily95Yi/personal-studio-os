@@ -130,6 +130,11 @@ export function hostPage(draft) {
   if(workshop)return `<article class="ye-screen-page ws-page" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header><div class="ye-screen-body ws-body">${workshop}${step.echo?`<p class="ws-echo" aria-hidden="${draft.currentSubStepId!=='memory:echo'}">${esc(step.echo)}</p>`:''}</div>${workshopHint?`<p class="ws-hint">${text(workshopHint)}</p>`:''}</article>`;
   if(step.id==='break')return `<article class="ye-screen-page ye-screen-page-closing" data-ye-host-page="break"><p class="ye-screen-core">${text(step.prompt)}</p></article>`;
   const core=step.prompt?`<p class="ye-screen-core">${text(step.prompt)}</p>`:'';
+  if(step.id==='closing')return `<article class="ye-screen-page ye-screen-page-closing ye-farewell" data-ye-host-page="closing">
+    <header class="ye-screen-heading"><h1>${esc(step.title)}</h1></header>
+    <img src="./year-end-closing-cards.png" width="1774" height="887" alt="两张新年贺卡，左边是日光下的帆船，右边是烟花下的人群">
+    ${core}
+  </article>`;
   let body='';
   if(step.kind==='exploration-review')body=explorationReviewView();
   if(step.kind==='warmup-sense')body=`<div class="ye-screen-warmup-sense">${step.lines.map(line=>`<p>${copy(line)}</p>`).join('')}</div>`;
