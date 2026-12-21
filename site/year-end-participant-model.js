@@ -1,5 +1,5 @@
 import { dimensions, recordSlots } from './year-end-config.js';
-import { participantSections, participantDimensions, participantMemoVersion, participantSubStep } from './year-end-participant-config.js';
+import { participantSections, participantDimensions, participantMemoVersion, gallerySlot } from './year-end-participant-config.js';
 
 const canonicalFields=new Set(participantSections.flatMap(section=>section.fields.map(field=>field.slot)));
 const photoSlots=new Set(participantSections.map(section=>section.photoSlot));
@@ -51,7 +51,7 @@ export function migrateParticipantDraft(value){
   draft.participantMemoVersion=participantMemoVersion;
   if(draft.currentStepId==='00')draft.currentStepId='01';
   if(draft.currentStepId==='07'||!participantSections.some(section=>section.id===draft.currentStepId)&&draft.currentStepId!=='collection')draft.currentStepId='collection';
-  draft.currentSubStepId=participantSubStep(draft);
+  draft.currentSubStepId='0';
   return draft;
 }
 export function participantName(draft,index){return draft.participantDimensionNames?.[index]??'';}
@@ -59,12 +59,15 @@ export function participantPhotos(draft,section){return cleanIds(draft.records[s
 export function participantLegacyRecords(draft,group){
   const merged=new Set(draft.participantMergedSlots??[]),labels=new Map(recordSlots('participant').map(slot=>[slot.id,slot.title]));
   const ids=new Set([...Object.keys(draft.records),...Object.keys(draft.selectedCards??{}),...Object.keys(draft.drawnCards??{})]);
-  return [...ids].filter(slot=>!canonicalFields.has(slot)&&!photoSlots.has(slot)&&participantGroupForSlot(slot)===group).map(slot=>({id:slot,title:draft.records[slot]?.title||labels.get(slot)||slot,memo:merged.has(slot)?'':draft.records[slot]?.memo??'',photoIds:[],cardId:draft.selectedCards?.[slot]??draft.drawnCards?.[slot]??null})).filter(record=>record.memo||record.cardId);
+  return [...ids].filter(slot=>slot!==gallerySlot&&slot!=='blessing'&&!canonicalFields.has(slot)&&!photoSlots.has(slot)&&participantGroupForSlot(slot)===group).map(slot=>({id:slot,title:draft.records[slot]?.title||labels.get(slot)||slot,memo:merged.has(slot)?'':draft.records[slot]?.memo??'',photoIds:[],cardId:draft.selectedCards?.[slot]??draft.drawnCards?.[slot]??null})).filter(record=>record.memo||record.cardId);
 }
 export function removeParticipantPhoto(draft,slot,id){
   const group=participantGroupForSlot(slot);
-  for(const [key,record] of Object.entries(draft.records))if(participantGroupForSlot(key)===group&&Array.isArray(record.photoIds))record.photoIds=record.photoIds.filter(photoId=>photoId!==id);
+  for(const [key,record] of Object.entries(draft.records))if((slot===gallerySlot||participantGroupForSlot(key)===group)&&Array.isArray(record.photoIds))record.photoIds=record.photoIds.filter(photoId=>photoId!==id);
   return !Object.values(draft.records).some(record=>record.photoIds?.includes(id));
+}
+export function galleryIds(draft){
+  return cleanIds([...cleanIds(draft.records[gallerySlot]?.photoIds),...participantSections.flatMap(s=>participantPhotos(draft,s))]);
 }
 export function participantJournalData(draft){
   const sections=participantSections.map(section=>{
@@ -73,5 +76,8 @@ export function participantJournalData(draft){
     const photos={id:section.photoSlot,title:section.shortTitle+' · 照片',memo:'',photoIds:participantPhotos(draft,section),cardId:null};
     return {id:section.id,title:section.title,shortTitle:section.shortTitle,records,legacy,photos};
   });
-  return {title:'留一点时间给自己',mode:'participant',participantMemoVersion,sections,records:sections.flatMap(section=>[section.photos,...section.records,...section.legacy]),composition:draft.savedComposition??draft.composition??[]};
+  const gallery={id:gallerySlot,title:'现场照片',memo:'',photoIds:galleryIds(draft)};
+  const blessing={id:'blessing',title:'一期一会：为此刻的相遇留下祝福',memo:draft.records.blessing?.memo??'',photoIds:[]};
+  const records=[gallery,...[0,1,3,2,4,5].flatMap(i=>[...sections[i].records,...sections[i].legacy]),blessing];
+  return {title:'留一点时间给自己',mode:'participant',participantMemoVersion,sections,records,composition:draft.savedComposition??draft.composition??[]};
 }

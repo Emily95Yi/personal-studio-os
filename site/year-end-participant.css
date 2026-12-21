@@ -200,3 +200,17 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 }
 /* Annual recall is one continuous Memo in every screen orientation. */
 .yp-is-step .yp-memos[data-yp-step="02"] { display:flex; flex-direction:column; }
+.yp-book { padding-top:14px; }
+#app[data-space="experience"] .yp-book h2 { font-size:19px; font-weight:550; margin:20px 0 10px; }
+#app[data-space="experience"] .yp-book p,.yp-more { font-size:14px; color:#62766d; line-height:1.8; margin:8px 0 12px; }
+.yp-note { border-bottom:1px solid #dfe6dd; padding:0 0 5px; }
+.yp-note summary { cursor:pointer; padding:13px 0; font-weight:500; font-size:clamp(14px,3.8vw,17px); }
+.yp-note summary small { float:right; color:#748579; font-size:12px; }
+.yp-more summary { padding:0; color:#466657; font-size:14px; }
+.yp-more ul { padding-left:20px; margin:8px 0; }
+.yp-more li { margin-bottom:8px; }
+.yp-note[open] { padding-bottom:16px; }
+.yp-share { display:flex; gap:7px; align-items:center; font-size:14px; min-height:38px; }
+.yp-share input { width:18px; height:18px; accent-color:#557564; }
+#app[data-space="experience"] .yp-book .yp-photo-add-row label { justify-content:center; width:100%; border:1px dashed #9aae9e; background:#eff3ea; padding:14px; font-size:16px; }
+.yp-book button:disabled { opacity:.45; }

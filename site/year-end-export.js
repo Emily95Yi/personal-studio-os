@@ -57,30 +57,27 @@ export async function drawComposition(ctx,items,x,y,w,h) {
   }
   ctx.restore();
 }
-// Participant uses the same A3 + full-detail pipeline, with six workshop sections.
+// Participant uses the same A3 + full-detail pipeline, with a flexible photo and Memo layout.
 async function participantMainJournalCanvas(data,photos){
   await document.fonts.ready;
   const {canvas,ctx}=pageCanvas(1190.55,841.89);
   font(ctx,10);ctx.fillStyle=MUTED;ctx.fillText('一期一会 inTokyo',42,30);ctx.fillText('2026 → 2027',1050,30);
   font(ctx,34,500);ctx.fillText('留一点时间给自己',42,61);font(ctx,12);ctx.fillStyle=MUTED;ctx.fillText('2026 年度梳理 · 我的现场记录',42,112);rule(ctx,42,143,1106);
-  for(const [index,section] of data.sections.entries()){
-    const x=42+(index%3)*379,y=164+Math.floor(index/3)*310,w=347;
-    font(ctx,12);ctx.fillStyle='#89968a';ctx.fillText(section.id,x,y+3);font(ctx,21,500);ctx.fillText(section.shortTitle,x+31,y);
-    let cursor=y+38;
-    for(const [i,record] of section.records.entries()){
-      const label=record.dimensionIndex!==undefined?String(i+1)+' '+(record.name||''):record.title;
-      lines(ctx,label,x,cursor,w,{size:section.records.length>=6?9:10,lineHeight:section.records.length>=6?11:14,max:1,color:MUTED});cursor+=section.records.length>=6?11:15;
-      const max=section.records.length===1?8:section.records.length>=4?1:2;
-      const lineHeight=section.records.length>=6?12:14;
-      const memo=lines(ctx,record.memo||'',x,cursor,w,{size:10,lineHeight,max});
-      cursor=Math.max(cursor+lineHeight,memo.y)+(section.records.length>=6?3:5);
-    }
-    const photoY=y+229;
-    for(const [i,id] of section.photos.photoIds.slice(0,2).entries()){
-      const photo=photos.get(id);if(!photo)throw new Error('有照片暂时无法读取，请返回整理页检查。');
-      fit(ctx,await photoCanvas(photo),x+i*179,photoY,168,57);
-    }
-    rule(ctx,x,y+295,w);
+  const ids=data.records.flatMap(r=>r.photoIds).slice(0,12);
+  const notes=data.records.filter(r=>r.memo||r.name).slice(0,6);
+  const width=notes.length?545:1106;
+  const cols=Math.ceil(Math.sqrt(ids.length*width/603)),rows=Math.ceil(ids.length/cols);
+  for(const [i,id] of ids.entries()){
+    const photo=photos.get(id);
+    if(!photo)throw new Error('有照片暂时无法读取，请返回整理页检查。');
+    fit(ctx,await photoCanvas(photo),42+i%cols*width/cols,164+Math.floor(i/cols)*603/rows,width/cols-10,603/rows-10);
+  }
+  const x=ids.length?615:42,w=1148-x,h=600/Math.max(1,notes.length);
+  for(const [i,note] of notes.entries()){
+    const y=164+i*h;
+    lines(ctx,note.title,x,y,w,{size:16,lineHeight:22,max:1,color:MUTED});
+    lines(ctx,note.memo,x,y+29,w,{size:13,lineHeight:20,max:Math.floor((h-38)/20)});
+    rule(ctx,x,y+h-9,w);
   }
   rule(ctx,42,798,1106);font(ctx,9);ctx.fillStyle=MUTED;ctx.fillText('此时，此地。留一点时间给自己。',42,813);ctx.fillText('完整文字、维度名称、照片与旧记录见随后详细附页。',730,813);
   return canvas;

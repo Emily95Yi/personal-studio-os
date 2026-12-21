@@ -1,3 +1,4 @@
+import { previewWall } from './preview-wall.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
@@ -8,6 +9,7 @@ const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 const port = Number(process.env.STUDIO_PORT ?? 4181);
 createServer(async (req, res) => {
   const path = req.url?.split('?')[0] === '/' ? '/index.html' : req.url?.split('?')[0] ?? '';
+  if(path.startsWith('/api/year-end-wall'))return previewWall(req,res,port).catch(()=>res.writeHead(500).end());
   const type = types[extname(path)];
   if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end();
   if (!type || !/^\/(?:[a-z][a-z0-9.-]*\/)*[a-z][a-z0-9.-]*$/.test(path)) return res.writeHead(404).end();

@@ -1,3 +1,4 @@
+import { wallApi, cleanWalls } from './year-end-wall.js';
 import { authenticateCapture, captureApi } from './capture.js';
 import { cleanupUploads } from './capture-files.js';
 import { storageUsage } from './capture-storage.js';
@@ -150,6 +151,7 @@ export function createHandler(authorize = authenticate, caldav = createCalDavSer
       return json({ error: 'forbidden' }, 403);
     }
     try {
+      if (/^\/api\/year-end-wall(?:\/|$)/.test(path)) return await wallApi(request,env.STUDIO_CONTENT,owner);
       if (path === '/api/capture' || path.startsWith('/api/capture/')) {
         return await captureApi(request, env, ctx, owner, url, { body, json });
       }
@@ -183,5 +185,6 @@ export default {
   scheduled(_controller, env, ctx) {
     if (caldavEnabled(env)) syncLater(ctx, caldavService.drain(env));
     syncLater(ctx, cleanupUploads(env));
+    syncLater(ctx, cleanWalls(env.STUDIO_CONTENT));
   },
 };

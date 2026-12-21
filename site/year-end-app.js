@@ -1,5 +1,6 @@
-import { participantSections, participantPhotoLimit, participantPages, participantMoveTarget } from './year-end-participant-config.js';
-import { removeParticipantPhoto } from './year-end-participant-model.js';
+import { roomLink, sendPhotos, showWall } from './year-end-wall.js';
+import { gallerySlot as photoAlbum, participantPhotoLimit, participantPages, participantMoveTarget } from './year-end-participant-config.js';
+import { galleryIds, removeParticipantPhoto } from './year-end-participant-model.js';
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
 import { createHostTimer } from './year-end-host-timer.js';
 import { createWritingPlayer, writingWheelTarget } from './year-end-host-player.js';
@@ -124,7 +125,9 @@ function render() {
   app.dataset.space = 'experience'; app.dataset.page = 'year-end';
   if(mode==='participant')app.classList.remove('yp-editing');
   const content = mode === 'host' ? stepView(draft, mode, state) : !draft.started ? welcome(mode) : state.view === 'journal' ? journalView(draft) : state.view === 'collection' && mode === 'participant' ? collectionView(draft) : stepView(draft, mode, state);
+  const expanded=[...app.querySelectorAll('.yp-note[open]')].map(el=>el.dataset.ypSection);
   app.innerHTML = shell(draft, mode, content, state);
+  for(const note of app.querySelectorAll('.yp-note'))note.open=expanded.includes(note.dataset.ypSection);
   unmountExploration=mountExploration(app.querySelector('[data-echo-path]'),explorationPlayback);
   for (const img of app.querySelectorAll('[data-ye-photo-image]')) img.src = displayUrls.get(img.dataset.yePhotoImage) ?? '';
   app.querySelectorAll('[data-ye-tint]').forEach(el=>el.style.setProperty('--ye-tint',el.dataset.yeTint));
@@ -142,6 +145,9 @@ function syncParticipantViewport(){
   if(app.contains(focused)&&focused.matches('textarea,input:not([type="file"])'))requestAnimationFrame(()=>focused.scrollIntoView({block:'nearest'}));
 }
 window.visualViewport?.addEventListener('resize',syncParticipantViewport);
+app.addEventListener('toggle',event=>{
+  if(event.target.matches('.yp-note[open]'))event.target.querySelectorAll('textarea').forEach(growParticipantMemo);
+},true);
 app.addEventListener('focusin',event=>{if(mode==='participant'&&event.target.matches('textarea,input:not([type="file"])')){app.classList.add('yp-editing');syncParticipantViewport();updateSaveStatus();}});
 app.addEventListener('focusout',()=>{if(mode==='participant')setTimeout(()=>{if(!app.contains(document.activeElement)||!document.activeElement.matches('textarea,input:not([type="file"])'))app.classList.remove('yp-editing');updateSaveStatus();},0);});
 function updateSaveStatus() {
@@ -176,6 +182,7 @@ function toast(message, sticky = false) {
 }
 function dialog(html) {
   const el = app.querySelector('[data-ye-dialog]');
+  el.classList.remove('ye-qr-dialog');
   el.innerHTML = `<div class="ye-dialog-top">${button('关闭 ×','close-dialog','class="ye-text-button"')}</div>` + html;
   if (!el.open) el.showModal();
   if(isHostWriting())hostWritingPlayer.setBlocked('dialog',true);
@@ -322,12 +329,13 @@ async function paintPhotoEditor(el = app.querySelector('[data-ye-dialog]')) {
   target.getContext('2d').drawImage(canvas,0,0,target.width,target.height);
 }
 async function importFiles(files, slot) {
-  if(mode==='participant'&&(!participantSections.some(section=>section.photoSlot===slot)||busy)){toast(busy?'照片正在处理中，请稍等。':'请在手帐整理页添加照片。');return;}
+  if(mode==='participant'&&slot===photoAlbum&&!busy)record(draft,slot).photoIds=galleryIds(draft);
+  if(mode==='participant'&&(slot!==photoAlbum||busy)){toast(busy?'照片正在处理中，请稍等。':'请在手帐整理页添加照片。');return;}
   const errors = [];
   busy = true; toast('正在本机处理照片…', true);
   try {
     for (const file of files) {
-      if(mode==='participant'&&record(draft,slot).photoIds.length>=participantPhotoLimit){errors.push('每个环节最多添加两张照片。已有照片均已保留，可先删除或替换。');break;}
+      if(mode==='participant'&&record(draft,slot).photoIds.length>=participantPhotoLimit){errors.push('手帐最多添加 12 张照片。已有照片均已保留，可先删除或替换。');break;}
       try {
         const photo = await importPhoto(file); photos.set(photo.photoId,photo); dirtyPhotos.set(photo.photoId,photo);
         record(draft,slot).photoIds.push(photo.photoId); await updatePhotoUrl(photo); await persist();
@@ -337,9 +345,11 @@ async function importFiles(files, slot) {
 }
 async function showQr() {
   await loadScript('./year-end-qrcode.js', 'qrcode');
-  const url = new URL(experienceHref('participant'), location.href).href;
+  const base=new URL(experienceHref('participant'),location.href).href;
+  let url=base;
+  try{url=await roomLink(base);}catch{}
   const code = globalThis.qrcode(0,'M'); code.addData(url); code.make();
-  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr">${code.createSvgTag({ cellSize:5, margin:4, scalable:true })}</div><p class="ye-wrap-url">${esc(url)}</p><p class="ye-soft-note">手机页面与投屏独立，主持人无法查看个人记录。</p>${/^(localhost|127\.)/.test(location.hostname) ? '<p>当前是本机预览地址。现场请从参加者能够访问的部署地址打开。</p>' : ''}${button('复制参加者链接','copy-link')}`);
+  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr">${code.createSvgTag({ cellSize:5, margin:4, scalable:true })}</div><p class="ye-wrap-url">${esc(url)}</p><p class="ye-soft-note">${url===base?'当前无法连接照片墙，仍可在本机记录和导出。':'只接收主动发送的照片。文字和其他照片留在手机里。'}</p>${/^(localhost|127\.)/.test(location.hostname) ? '<p>当前是本机预览地址。现场请从参加者能够访问的部署地址打开。</p>' : ''}${button('复制参加者链接','copy-link')}`);
   el.classList.add('ye-qr-dialog');
 }
 function settings() {
@@ -385,8 +395,14 @@ async function action(name, el) {
     draft.started=true; await persist(); state.view=name; render(); window.scrollTo(0,0); return;
   }
   if (name === 'fullscreen') { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { toast('当前浏览器不支持全屏，可使用浏览器全屏功能。'); } return; }
+  if(name==='wall'&&mode==='host')return showWall(dialog);
+  if(name==='wall-send'&&mode==='participant'&&!busy){
+    busy=true;
+    try{await sendPhotos(app,photos,el);}finally{busy=false;}
+    return;
+  }
   if (name === 'qr') return showQr();
-  if (name === 'copy-link') { try { await navigator.clipboard.writeText(new URL(experienceHref('participant'),location.href).href); toast('参加者链接已复制。'); } catch { toast('可长按或选中上方链接复制。'); } return; }
+  if (name === 'copy-link') { try { await navigator.clipboard.writeText(app.querySelector('.ye-wrap-url').textContent); toast('参加者链接已复制。'); } catch { toast('可长按或选中上方链接复制。'); } return; }
   if (mode === 'host') return;
   if (name === 'offline') return mode==='participant'?undefined:prepareOffline();
   if (name === 'persist-storage') { const granted=await navigator.storage?.persist?.(); toast(granted ? '浏览器已允许持久化存储，仍建议及时导出。' : '浏览器尚未允许持久化存储，建议完成后及时导出。'); return; }
@@ -448,7 +464,7 @@ async function action(name, el) {
     if(deleteBlob){photos.delete(el.dataset.photo);displayUrls.delete(el.dataset.photo);dirtyPhotos.delete(el.dataset.photo);deletedPhotos.add(el.dataset.photo);}
     await persist(); render(); return;
   }
-  if (name === 'move-photo') { const ids=record(draft,el.dataset.slot).photoIds, i=ids.indexOf(el.dataset.photo), next=i+Number(el.dataset.direction); if(next<0||next>=ids.length)return; [ids[i],ids[next]]=[ids[next],ids[i]]; await persist(); render(); return; }
+  if (name === 'move-photo') { if(mode==='participant')record(draft,photoAlbum).photoIds=galleryIds(draft); const ids=record(draft,el.dataset.slot).photoIds, i=ids.indexOf(el.dataset.photo), next=i+Number(el.dataset.direction); if(next<0||next>=ids.length)return; [ids[i],ids[next]]=[ids[next],ids[i]]; await persist(); render(); return; }
   if (name === 'print-preview') {
     const canvas=await mainJournalCanvas(journalData(draft),photos);
     dialog(`<h2>A3 横向主手帐</h2><p>420 × 297 mm · 完整文字与照片在详细记录附页中保留。</p><img class="ye-print-preview" src="${canvas.toDataURL('image/png')}" alt="A3 主手帐打印排版预览">`); return;
@@ -496,13 +512,22 @@ app.addEventListener('input',e=>{
   const el=e.target;
   if(mode==='host' && el.matches('[data-ye-host-dimension]')) { draft.hostDimensionNames[Number(el.dataset.yeHostDimension)]=el.value; void persist(); return; }
   if(mode==='participant'&&el.matches('[data-ye-participant-dimension]')){draft.participantDimensionNames[Number(el.dataset.yeParticipantDimension)]=el.value;void persist();return;}
-  if(el.matches('[data-ye-memo]')) { if(mode==='participant')growParticipantMemo(el);record(draft,el.dataset.yeMemo).memo=el.value; void persist(); }
+  if(el.matches('[data-ye-memo]')) {
+    if(mode==='participant'){
+      growParticipantMemo(el);
+      const marker=el.closest('[data-yp-section]')?.querySelector('summary small');
+      if(marker)marker.textContent=el.value?'已记录':'';
+    }record(draft,el.dataset.yeMemo).memo=el.value; void persist(); }
   if(el.matches('[data-ye-transform]')) { const c=draft.composition[state.selectedComposition]; if(c){c[el.dataset.yeTransform]=Number(el.value); draft.savedComposition=null; syncCompositionStyles();} }
   if(el.matches('[data-ye-crop]') && editingPhoto) { editingPhoto.crop[el.dataset.yeCrop]=Number(el.value); void paintPhotoEditor().catch(e=>toast(readableError(e))); }
 });
 app.addEventListener('change',async e=>{
   const el=e.target;
   if(el.matches('[data-ye-transform]')) void persist();
+  if(el.matches('[data-wall-photo]')){
+    app.querySelector('[data-ye-action="wall-send"]').disabled=busy||!app.querySelector('[data-wall-photo]:checked');
+    return;
+  }
   if(el.matches('[data-ye-import]')) await importFiles([...el.files],el.dataset.yeImport);
   if(el.matches('[data-ye-replace]') && el.files[0]) {
     if(mode==='participant'&&busy){toast('照片正在处理中，请稍等。');return;}
