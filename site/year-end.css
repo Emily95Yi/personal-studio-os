@@ -228,6 +228,8 @@
 .ye-screen-brand>a>span { font-size:clamp(15px,1.05vw,20px); font-weight:500; line-height:1.3; white-space:nowrap; }
 .ye-screen-brand small { display:block; font-size:.72em; font-weight:400; letter-spacing:.08em; }
 .ye-screen-progress { display:flex; gap:8px; justify-content:center; }
+:fullscreen .ye-screen-progress { display:none; }
+:fullscreen .ye-screen-header { grid-template-columns:1fr auto; }
 #app[data-space="experience"] .ye-screen-progress button { min-height:30px; width:32px; padding:0; border:0; background:transparent; color:#82938e; font-size:clamp(13px,1vw,18px); border-radius:50%; }
 #app[data-space="experience"] .ye-screen-progress button[aria-current] { background:#e4ebd9; color:#345454; }
 .ye-screen-header-actions { display:flex; gap:10px; align-items:center; }
