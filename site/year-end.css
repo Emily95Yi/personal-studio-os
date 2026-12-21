@@ -760,14 +760,18 @@
 }
 
 /* The two example series share the same axes and visual keys as the prompts. */
-.ye-screen-wheel,.wheel-measures { --effort:#226e74; --satisfaction:#a75437; }
+.ye-screen-wheel,.wheel-measures { --effort:#347d79; --satisfaction:#b66a47; }
 .wheel-series:first-of-type,.wheel-measures p:first-child,.wheel-legend span:first-child { color:var(--effort); }
 .wheel-series:last-of-type,.wheel-measures p:last-child,.wheel-legend span:last-child { color:var(--satisfaction); }
 .wheel-measures { padding-left:1.3em; margin:.35em 0; font-size:clamp(17px,min(1.5vw,2.5vh),30px); line-height:1.65; }
 .wheel-legend { position:absolute; top:100%; width:100%; display:flex; align-items:center; justify-content:center; gap:.8em; color:#627369; font-size:clamp(14px,1.05vw,21px); }
-.wheel-measures p::before,.wheel-legend span::before { content:''; display:inline-block; width:1.45em; margin-right:.35em; border-top:3px solid currentColor; vertical-align:middle; }
+.wheel-measures p::before,.wheel-legend span::before { content:''; display:inline-block; width:1.45em; margin-right:.35em; border-top:2px solid currentColor; vertical-align:middle; }
 .wheel-measures p:last-child::before,.wheel-legend span:last-child::before { border-top-style:dashed; }
-[data-wheel-stage]:not([data-wheel-stage="wheel:placement:1"]) :is(.wheel-radar,.wheel-legend) { visibility:hidden; }
+.ye-screen-wheel :is(.wheel-cards,.wheel-radar) { position:absolute; inset:0; width:100%; height:100%; }
+[data-wheel-stage]:not([data-wheel-stage="wheel:placement:1"]) :is(.wheel-radar,.wheel-legend),
+[data-wheel-stage="wheel:placement:1"] .wheel-cards { visibility:hidden; }
 @media(prefers-reduced-motion:no-preference){
- [data-wheel-stage="wheel:placement:1"] :is(.wheel-reflect,.wheel-radar,.wheel-legend) { animation:ye-echo-in .55s .8s both; }
+ [data-wheel-stage="wheel:placement:1"] .wheel-cards { animation:wheel-cards-out .32s .85s both; }
+ @keyframes wheel-cards-out { from { visibility:visible; opacity:1; } to { visibility:hidden; opacity:0; } }
+ [data-wheel-stage="wheel:placement:1"] :is(.wheel-reflect,.wheel-radar,.wheel-legend) { animation:ye-echo-in .45s 1.17s both; }
 }

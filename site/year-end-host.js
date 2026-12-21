@@ -177,19 +177,24 @@ function radarExample(){
     const angle=(i-1)*Math.PI/3;
     return [200+radius*Math.cos(angle),200+radius*Math.sin(angle)];
   };
+  const rings=[34,68,102,136,170].map(r=>
+    `<circle class="wheel-ring" cx="200" cy="200" r="${r}" fill="none" stroke="${r===170?'#aec1b9':'#d6dfd9'}" stroke-width="1.1"/>`
+  ).join('');
   const axes=dimensions.map((_,i)=>{
-    const [x,y]=point(i,184);
-    return `<line x1="200" y1="200" x2="${x}" y2="${y}" stroke="#75887f" stroke-width="1.5"/>`;
+    const [x,y]=point(i,170),[tx,ty]=point(i,190);
+    return `<line x1="200" y1="200" x2="${x}" y2="${y}" stroke="#bdccc4" stroke-width="1"/>
+      <text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" fill="#637c71" font-size="16">${i+1}</text>`;
   }).join('');
-  const series=[[145,82,130,72,146,102],[81,135,91,142,97,156]];
-  return `<g class="wheel-radar" pointer-events="none">${axes}
+  const series=[[136,102,68,119,153,85],[85,136,119,68,102,136]];
+  return `<svg class="wheel-radar" viewBox="0 0 400 400" role="img" aria-label="六个维度的雷达图示例，实线表示心力投入，虚线表示满意度">
+    ${rings}${axes}
     ${series.map((radii,i)=>{
       const points=radii.map((r,j)=>point(j,r));
-      return `<g class="wheel-series"><polygon points="${points.join(' ')}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" ${i?'stroke-dasharray="8 4"':''}/>
-        ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="currentColor" stroke="#fff" stroke-width="1.5"/>`).join('')}</g>`;
+      return `<g class="wheel-series"><polygon points="${points.join(' ')}" fill="currentColor" fill-opacity=".065" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" ${i?'stroke-dasharray="6 4"':''}/>
+        ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="currentColor" stroke="#fffdf9" stroke-width="1.1"/>`).join('')}</g>`;
     }).join('')}
-    <circle cx="200" cy="200" r="3" fill="#52655f"/>
-  </g>`;
+    <circle cx="200" cy="200" r="2.4" fill="#879d94"/>
+  </svg>`;
 }
 export function hostWheel(names = [],variant='define') {
   const sectors = dimensions.map((d,i)=>{
@@ -201,8 +206,8 @@ export function hostWheel(names = [],variant='define') {
   const card=([x,y,zone,r],kind)=>`<g class="ye-wheel-card-${kind}"><rect data-ye-wheel-card="${kind}" data-zone="${zone}" x="${x}" y="${y}" width="40" height="57" rx="4" transform="rotate(${r} ${x+20} ${y+28})" fill="${kind==='existing'?'#fffdf9':'#f8f0df'}" stroke="#899f97" stroke-width="1.5"/></g>`;
   const cards=variant==='define'?'':positions.map(p=>card(p,'existing')).join('')+waiting.map(p=>card(p,'waiting')).join('');
   const labels=dimensions.map((_,i)=>{const angle=(-60+i*60)*Math.PI/180;return `<text x="${200+112*Math.cos(angle)}" y="${200+112*Math.sin(angle)}" class="ye-wheel-zone-label" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;}).join('');
-  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'六个可调整维度的生命之轮':'图卡落在生活维度中的摆放示意'}">${sectors}${labels}${cards}${variant==='define'?'':radarExample()}</svg>
-    ${variant==='define'?'':'<div class="wheel-legend">示例　<span>心力投入</span><span>满意度</span></div>'}</div>`;
+  return `<div class="ye-screen-wheel" data-ye-wheel-variant="${variant}"><svg class="wheel-cards" viewBox="0 0 400 400" role="img" aria-label="${variant==='define'?'六个可调整维度的生命之轮':'图卡落在生活维度中的摆放示意'}">${sectors}${labels}${cards}</svg>${variant==='placement'?radarExample():''}
+    ${variant!=='placement'?'':'<div class="wheel-legend">示例　<span>心力投入</span><span>满意度</span></div>'}</div>`;
 }
 
 export function hostTimerMarkup(step){

@@ -58,11 +58,16 @@ test('Host wheel starts with editable defaults and preserves the seven-stage flo
   assert.doesNotMatch(plain(html),/翻开刚才保留的3张图卡|也可以让某个维度保持空白|用颜色的深浅|自由书写3分钟/);
   assert.equal((html.match(/<polygon /g)||[]).length,2);
   assert.equal((html.match(/<line x1="200" y1="200"/g)||[]).length,6);
-  assert.equal((html.match(/<circle [^>]*r="5.5"/g)||[]).length,12);
+  const radar=html.match(/<svg class="wheel-radar"[\s\S]*?<\/svg>/)[0];
+  assert.doesNotMatch(radar,/data-ye-wheel-card|ye-wheel-zone-label/);
+  assert.equal((radar.match(/class="wheel-ring"/g)||[]).length,5);
+  assert.equal((radar.match(/<circle [^>]*r="4"/g)||[]).length,12);
   assert.match(plain(html),/示例.*心力投入.*满意度/);
   assert.equal(hostTimerStep(hostSteps.find(s=>s.id==='wheel-define'),'wheel:placement:1'),null);
   d.currentStepId='wheel-observe';d.currentSubStepId='0';html=stepView(d,'host',{});
   assert.match(html,/data-ye-wheel-variant="overview"/);
+  assert.doesNotMatch(html,/wheel-radar|wheel-legend/);
+  assert.equal((html.match(/data-ye-wheel-card=/g)||[]).length,9);
   assert.match(plain(html),/心力/);assert.doesNotMatch(plain(html),/逐一看看每个维度|用颜色的深浅|自由书写3分钟/);
   assert.match(plain(html),/每人约2分钟/);assert.equal(hostSteps.find(s=>s.id==='wheel-observe').timerSeconds,120);const shareShell=shell(d,'host',stepView(d,'host',{}),{});assert.match(shareShell,/data-ye-host-timer/);assert.doesNotMatch(shareShell,/ye-host-timer-label|ye-host-timer-status|尚未开始|已暂停|计时中/);
   assert.deepEqual(hostSteps.filter(s=>s.group==='04').map(s=>s.id),['wheel-define','wheel-observe']);
