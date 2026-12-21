@@ -335,6 +335,7 @@
 .ye-screen-writing-playback { display:flex; align-items:center; gap:16px; font-size:clamp(14px,1vw,19px); line-height:1.4; color:#667d74; }
 .ye-screen-writing-progress { height:2px; flex:1; background:#e3e8dd; overflow:hidden; }
 .ye-screen-writing-progress>span { display:block; height:100%; background:#8caa9e; transform:scaleX(0); transform-origin:left; }
+.ye-screen-page-future .ye-screen-core { font-size:clamp(21px,1.7vw,34px); line-height:1.5; font-weight:400; }
 .ye-screen-future-directions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
 .ye-screen-future-directions>section { background:var(--ye-paper); border-radius:7px; padding:clamp(18px,1.6vw,32px); }
 .ye-screen-future-directions h2 { font-size:clamp(22px,1.5vw,30px); line-height:1.4; font-weight:500; margin-bottom:18px!important; }

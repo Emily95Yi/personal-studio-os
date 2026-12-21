@@ -77,7 +77,10 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
     page('writing','05',{kind:'writing',prompt:'回看刚刚的图卡、生命之轮，以及在探索与倾听中浮现的感受。',lead:'此刻，有什么仍然停留在你的心里？经过刚刚的探索，你又会怎样重新看待这一年的生活？从那里开始写吧。',guidance:'以下五个方向可供自由选择，不必逐一作答，也不必急于为自己找到答案。',
       topics:writingGroups.map((g,i)=>({...g,optional:[...g.optional.map(q=>q.replace('图像重组','图卡探索')),...(i===1?['我产生了哪些新的感受？这些感受让我意识到了怎样的内在需要？']:[])],tone:i})),
     }),
-    page('future','06',{kind:'future',timerSeconds:120,actions:['写下自己对2027年的期待，也为新一年中的自己留下一句话。','它可以是一份愿望、一种生活方式、一件具体的小事，也可以是一个尚不清晰的方向。它不必是一个目标，也不必是一份承诺。'],directions:[
+    page('future','06',{kind:'future',timerSeconds:120,
+      prompt:'回看刚刚写下的文字，哪一句可以成为送给2026年自己的赞颂词？',
+      actions:['为2027年的自己写下一段揭幕词，带着好奇与期待迈进新一年。'],
+      directions:[
       {title:'想体验什么？',question:source('06').optional[0]}, {title:'想怎样生活？',question:source('06').optional[1]}, {title:'想为它留出怎样的空间？',question:source('06').optional[2]},
     ],hint:'不必急于制定计划，也不必将期待变成承诺。'}),
     page('blessing','07',{kind:'reflection',menuLabel:'交换祝福',actions:[
