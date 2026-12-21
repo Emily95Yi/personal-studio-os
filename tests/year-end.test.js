@@ -1,5 +1,5 @@
 import { hostWheelDefaults, hostWheelKeywords } from '../site/year-end-host-config.js';
-import { restoreHostState, hostNotes, hostMoveTarget } from '../site/year-end-host.js';
+import { restoreHostState, hostMoveTarget } from '../site/year-end-host.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { eventConfig, deck, steps, hostSteps, writingGroups, availableSteps, drawCard, experienceHref, experienceRoute, recordSlots } from '../site/year-end-config.js';
@@ -44,6 +44,7 @@ test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
     assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal|host-controls)"|ye-screen-control-toggle|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);assert.doesNotMatch(html,/ye-screen-margin-art/);
     assert.match(html,/七个体验环节/);
+    assert.doesNotMatch(html,/ye-screen-position|data-ye-action="settings"|host-notes|更多设置/);
   }
   d.currentStepId='welcome';for(const text of ['昵称','喜欢的便签','白板','year-end-welcome-title.png','year-end-welcome-poster.png'])assert.ok(stepView(d,'host',{}).includes(text));
   assert.deepEqual(availableSteps('participant').map(s=>s.id),['01','02','03','04','05','06','collection']);
@@ -133,15 +134,13 @@ test('Host copy removes requested labels and uses accent strips for wheel prompt
 
 test('V3 warm-up separates all guided text from projection and shares only after both drawings',()=>{
   const stages=hostSteps.filter(s=>s.kind.startsWith('warmup-'));assert.deepEqual(stages.map(s=>s.id),['sense','draw','meet']);
-  const d={...restoreHostState(),currentStepId:'sense'},visible=plain(stepView(d,'host',{})),notes=hostNotes(d);
+  const d={...restoreHostState(),currentStepId:'sense'},visible=plain(stepView(d,'host',{}));
   assert.match(visible,/在年末与自己相遇/);assert.doesNotMatch(visible,/感官觉察 · 直觉涂鸦 · 彼此认识|感知 · 慢慢抵达此刻|感知此刻：|周围的空间、/);assert.match(visible,/给自己一点时间，感受此刻/);assert.match(visible,/感受自己的呼吸与身体/);
   const sensing=stepView(d,'host',{});assert.ok(sensing.indexOf('</h1>')<sensing.indexOf('ye-screen-breath')&&sensing.indexOf('ye-screen-breath')<sensing.indexOf('ye-screen-core'));
-  assert.equal(stages[0].script.length,27);for(const paragraph of stages[0].script)assert.ok(notes.includes(paragraph));
   assert.doesNotMatch(visible,/双脚可以自然地放在地面上|轮流说出一件|物品/);
   d.currentStepId='draw';let html=stepView(d,'host',{});assert.match(html,/data-ye-time-content aria-hidden="false"/);assert.doesNotMatch(html,/data-ye-action="host-expression"/);assert.doesNotMatch(html,/type="file"|textarea|天晴代表|雨天代表/);
   d.hostExpressionRevealed=true;html=stepView(d,'host',{});assert.match(html,/ye-screen-expression is-revealed/);assert.match(html,/data-ye-time-content aria-hidden="false"/);
   d.currentStepId='meet';html=stepView(d,'host',{});for(const direction of stages[2].directions)for(const line of direction.description.split('\n'))assert.ok(plain(html).includes(line));assert.match(plain(html),/每人约2分钟以内/);assert.match(plain(html),/不打断、不解读、不评价、不提供建议/);
-  const transition=hostNotes(d);for(const paragraph of stages[2].transition){assert.ok(transition.includes(paragraph));assert.ok(!html.includes(paragraph));}
 });
 test('Host expression shows both instructions and advances directly while preserving writing preferences',()=>{
   assert.deepEqual(hostMoveTarget({currentStepId:'sense'},1),{id:'draw',reveal:true});

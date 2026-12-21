@@ -3,7 +3,7 @@ import { removeParticipantPhoto } from './year-end-participant-model.js';
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
 import { createHostTimer } from './year-end-host-timer.js';
 import { createWritingPlayer, writingWheelTarget } from './year-end-host-player.js';
-import { restoreHostState, HOST_LAYOUT_VERSION, hostTimerStep, hostNotes, hostMoveTarget } from './year-end-host.js';
+import { restoreHostState, HOST_LAYOUT_VERSION, hostTimerStep, hostMoveTarget } from './year-end-host.js';
 import { eventConfig, seasons, dimensions, deck, steps, hostSteps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
 import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
 import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
@@ -42,18 +42,11 @@ function updateHostWriting(playback) {
   const line=app.querySelector('[data-ye-writing-progress]'),fraction=playback.elapsedMs/playback.durationMs;
   if(line){line.style.transform=`scaleX(${fraction})`;if(playback.running&&!hostMotionPreference.matches)hostWritingProgress=line.animate([{transform:`scaleX(${fraction})`},{transform:'scaleX(1)'}],{duration:playback.durationMs-playback.elapsedMs,easing:'linear',fill:'forwards'});}
   const status=app.querySelector('[data-ye-writing-status]');if(status)status.textContent=!playback.enabled?'手动选择':playback.paused?'轮播已暂停':playback.running?'自动轮播':'主持控制中';
-  const pause=app.querySelector('[data-ye-action="host-writing-pause"]');if(pause){pause.textContent=playback.paused?'继续轮播':'暂停轮播';pause.disabled=!playback.enabled;}
-  for(const input of app.querySelectorAll('[data-ye-writing-setting]')){const key=input.dataset.yeWritingSetting;if(input.type==='checkbox')input.checked=playback[key];else if(document.activeElement!==input)input.value=playback[key];}
 }
 function syncHostWriting(){
   if(mode!=='host'||!hostWritingPlayer)return;
   if(isHostWriting()){if(!hostWritingPlayer.snapshot().active){hostWritingPlayer.enter(draft.hostWritingTopic);}else updateHostWriting(hostWritingPlayer.snapshot());}
   else if(hostWritingPlayer.snapshot().active)hostWritingPlayer.leave();
-}
-function writingControls(){
-  if(!isHostWriting())return '';
-  const value=hostWritingPlayer.snapshot();
-  return `<section class="ye-host-writing-settings"><h3>自由书写轮播</h3><label><input type="checkbox" data-ye-writing-setting="enabled" ${value.enabled?'checked':''}> 自动播放</label><div class="ye-host-writing-buttons">${button('上一组','host-writing-previous')}${button(value.paused?'继续轮播':'暂停轮播','host-writing-pause',value.enabled?'':'disabled')}${button('下一组','host-writing-next')}</div><div class="ye-host-writing-times"><label>每组停留（秒）<input type="number" min="5" max="600" step="1" value="${value.durationSeconds}" data-ye-writing-setting="durationSeconds"></label></div><p class="ye-soft-note">点击画面或Topic会暂停轮播，点击“继续轮播”后恢复。滚轮立即切换Topic并重新计时；首尾继续滚动可离开本页。鼠标移动不会暂停。</p></section>`;
 }
 function updateHostTimer(value){
   if(!hostTimerId||!draft)return;
@@ -92,7 +85,7 @@ function syncHostKeywords(){if(mode!=='host')return;for(const [key,value] of Obj
 window.addEventListener('resize',syncHostKeywords);
 document.addEventListener('fullscreenchange',()=>{
   if(mode!=='host')return;
-  if(document.fullscreenElement){const notes=app.querySelector('dialog[data-host-notes]');if(notes?.open)notes.close();app.querySelector('main')?.focus({preventScroll:true});}
+  if(document.fullscreenElement){app.querySelector('main')?.focus({preventScroll:true});}
 });
 const readableError = e => e?.message || '操作未能完成，请保留页面后重试。';
 async function initialize() {
@@ -183,7 +176,6 @@ function toast(message, sticky = false) {
 }
 function dialog(html) {
   const el = app.querySelector('[data-ye-dialog]');
-  delete el.dataset.hostNotes;
   el.innerHTML = `<div class="ye-dialog-top">${button('关闭 ×','close-dialog','class="ye-text-button"')}</div>` + html;
   if (!el.open) el.showModal();
   if(isHostWriting())hostWritingPlayer.setBlocked('dialog',true);
@@ -351,7 +343,7 @@ async function showQr() {
   el.classList.add('ye-qr-dialog');
 }
 function settings() {
-  dialog(`${mode==='host'?`<h3>主持控制</h3>${button('查看当前环节备注','host-notes',document.fullscreenElement?'disabled':'')}<p class="ye-soft-note">备注仅在退出全屏后查看，不出现在投屏正文中。方向键切换环节，空格下一页，F 全屏，Q 参加者入口。</p>${writingControls()}<hr>`:''}${mode==='participant'&&draft.started?`${button('整理我的年度手帐','collection')}<hr>`:''}<h2>只留在你这里</h2><p>${esc(privacyText)}</p><hr><h3>本机保存</h3><p data-ye-retry-result>${failed ? '保存失败，请重试。' : '同一设备、浏览器与网站来源可以恢复记录。'}</p>${button('重试保存','retry')}${button('请求持久化存储','persist-storage')}<h3>离线体验</h3><p data-ye-offline>${esc(offlineMessage)}</p>${button('准备离线资源','offline')}<p class="ye-soft-note">仅缓存网站代码与图卡。个人记录和照片仍独立保存在 IndexedDB。浏览器清理站点数据时，两者都可能被删除。</p>${mode !== 'host' ? `<hr>${button('清除本次体验全部记录','clear-all','class="ye-danger"')}` : ''}`);
+  dialog(`${mode==='participant'&&draft.started?`${button('整理我的年度手帐','collection')}<hr>`:''}<h2>只留在你这里</h2><p>${esc(privacyText)}</p><hr><h3>本机保存</h3><p data-ye-retry-result>${failed ? '保存失败，请重试。' : '同一设备、浏览器与网站来源可以恢复记录。'}</p>${button('重试保存','retry')}${button('请求持久化存储','persist-storage')}<h3>离线体验</h3><p data-ye-offline>${esc(offlineMessage)}</p>${button('准备离线资源','offline')}<p class="ye-soft-note">仅缓存网站代码与图卡。个人记录和照片仍独立保存在 IndexedDB。浏览器清理站点数据时，两者都可能被删除。</p><hr>${button('清除本次体验全部记录','clear-all','class="ye-danger"')}`);
 }
 async function prepareOffline() {
   const el = app.querySelector('[data-ye-offline]');
@@ -375,16 +367,10 @@ async function action(name, el) {
   if(mode==='participant'&&busy&&['edit-photo','delete-photo','move-photo','save-photo'].includes(name)){toast('照片正在本机处理中，请稍等。');return;}
   if (loadingError) return;
   if (name === 'close-dialog') { app.querySelector('dialog').close(); if(isHostWriting())hostWritingPlayer.setBlocked('dialog',false); editingPhoto=null; return; }
-  if (name === 'settings') return settings();
+  if (name === 'settings' && mode !== 'host') return settings();
   if(name==='host-timer-toggle'&&mode==='host'&&hostTimerId){hostTimer.snapshot().running?hostTimer.pause():hostTimer.start();return;}
   if(name==='host-timer-reset'&&mode==='host'&&hostTimerId){hostTimer.reset();return;}
   if(name==='host-expression'&&mode==='host'){setHostExpression(true);return;}
-  if(name==='host-writing-pause'&&isHostWriting()){hostWritingPlayer.snapshot().paused?hostWritingPlayer.resume():hostWritingPlayer.pause();return;}
-  if((name==='host-writing-previous'||name==='host-writing-next')&&isHostWriting()){hostWritingPlayer.select(hostWritingPlayer.snapshot().topic+(name==='host-writing-next'?1:-1));return;}
-  if (name === 'host-notes' && mode === 'host') {
-    if(document.fullscreenElement){toast('请退出全屏后查看主持备注。');return;}
-    const notes=dialog(hostNotes(draft));notes.dataset.hostNotes='true';return;
-  }
   if (name === 'home' && mode === 'host') return navigate('welcome');
   if (name === 'home' && mode === 'participant') return navigate('welcome');
   if (name === 'home') { draft.started=false; state.view='step'; await persist(); render(); return; }
@@ -401,9 +387,9 @@ async function action(name, el) {
   if (name === 'fullscreen') { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { toast('当前浏览器不支持全屏，可使用浏览器全屏功能。'); } return; }
   if (name === 'qr') return showQr();
   if (name === 'copy-link') { try { await navigator.clipboard.writeText(new URL(experienceHref('participant'),location.href).href); toast('参加者链接已复制。'); } catch { toast('可长按或选中上方链接复制。'); } return; }
+  if (mode === 'host') return;
   if (name === 'offline') return mode==='participant'?undefined:prepareOffline();
   if (name === 'persist-storage') { const granted=await navigator.storage?.persist?.(); toast(granted ? '浏览器已允许持久化存储，仍建议及时导出。' : '浏览器尚未允许持久化存储，建议完成后及时导出。'); return; }
-  if (mode === 'host') return;
   if (name === 'retry') { await persist(); const result=app.querySelector('[data-ye-retry-result]'); if(result)result.textContent=failed?'保存失败，请重试。':'已保存在本机'; return; }
   if (name === 'clear-all') {
     if (busy || pending) { toast('正在保存或处理照片，请稍后再清除。'); return; }
@@ -488,8 +474,7 @@ async function action(name, el) {
 }
 app.addEventListener('click', e => {
   const actionEl=e.target.closest('[data-ye-action]');
-  const playbackToggle=e.target.closest('[data-ye-writing-setting="enabled"]')||e.target.closest('label')?.querySelector('[data-ye-writing-setting="enabled"]');
-  if(isHostWriting()&&!playbackToggle&&!['host-writing-pause','close-dialog'].includes(actionEl?.dataset.yeAction))hostWritingPlayer.pause();
+  if(isHostWriting()&&actionEl?.dataset.yeAction!=='close-dialog')hostWritingPlayer.pause();
   if(actionEl) { e.preventDefault(); void action(actionEl.dataset.yeAction,actionEl).catch(error=>toast(readableError(error),true)); return; }
   const topic=e.target.closest('[data-ye-writing-topic]');if(topic&&isHostWriting()){hostWritingPlayer.select(Number(topic.dataset.yeWritingTopic));return;}
   const step=e.target.closest('[data-ye-step]'); if(step) {const id=step.dataset.yeStep;if(mode==='host'&&id!==draft.currentStepId&&(isImaginationTransition(id)||isExplorationTransition(id))&&!hostTransitioning){const delta=Math.sign(hostSteps.findIndex(s=>s.id===id)-hostSteps.findIndex(s=>s.id===draft.currentStepId));void moveHostWithFade(delta,id).catch(error=>toast(readableError(error),true));}else navigate(id);return;}
@@ -516,7 +501,6 @@ app.addEventListener('input',e=>{
   if(el.matches('[data-ye-crop]') && editingPhoto) { editingPhoto.crop[el.dataset.yeCrop]=Number(el.value); void paintPhotoEditor().catch(e=>toast(readableError(e))); }
 });
 app.addEventListener('change',async e=>{
-  const setting=e.target.dataset.yeWritingSetting;if(setting&&isHostWriting()){hostWritingPlayer.configure({[setting]:setting==='enabled'?e.target.checked:Number(e.target.value)});e.target.value=hostWritingPlayer.snapshot()[setting];return;}
   const el=e.target;
   if(el.matches('[data-ye-transform]')) void persist();
   if(el.matches('[data-ye-import]')) await importFiles([...el.files],el.dataset.yeImport);
