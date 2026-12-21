@@ -11,11 +11,11 @@ import { explorationView, explorationReviewView } from '../site/year-end-explora
 test('exploration has five contiguous groups, eight stages and a reading interval for every caption',()=>{
   assert.equal(groups.length,5);assert.equal(stages.length,8);
   assert.deepEqual(groups.map(group=>group.stages),[[0],[1,2],[3,4],[5],[6,7]]);
-  assert.ok(Math.abs(duration-60000)<=1500);
+  assert.equal(duration,54160);
   for(const group of groups){
     let start=group.start+group.entering;
     group.stages.forEach((stage,i)=>{
-      const minimum=5200;
+      const minimum=4575;
       assert.equal(explorationAt(start).stage,stage);
       assert.equal(explorationAt(start+minimum-1).stage,stage);
       assert.ok(group.actions[i]>=minimum);

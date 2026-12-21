@@ -26,7 +26,7 @@ const definitions = [
 ];
 // Give each caption time to settle, then pace the animation by the length of the text.
 function readingTime(stage) {
-  return Math.max(5200, 1580 + Array.from(stage.description).length * 190);
+  return Math.max(4575, 955 + Array.from(stage.description).length * 190);
 }
 let cursor = 0;
 export const explorationGroups = definitions.map((group, index) => {
