@@ -107,7 +107,10 @@ function workshopBody(step,sub){
     case 'story-focus': return lead+'<p>对于这个故事，此刻的你……</p>'+blocks('ws-intents');
     case 'story-reveal': {
       if(sub==='imagine-share'||sub==='story:echo'){
-        const closing=sub==='story:echo'?`<aside class="ws-close"><p>${esc(step.closing)}</p><strong>「它让我想到了……」</strong><p class="ws-hint">${esc(step.boundary)}</p></aside>`:'';
+        const closing=sub==='story:echo'?`<div class="ws-close">
+          <section><p>${esc(step.closing)}</p><strong>「它让我想到了……」</strong></section>
+          <section><p>${esc(step.revisit)}</p></section>
+        </div>`:'';
         return `<h2>分享你的新发现</h2>${blocks('ws-prompts')}<section><h2>听见他人的联想</h2><p>${esc(step.listening)}</p></section>${closing}`;
       }
       return `<div class="ws-reveal"><div>${step.actions.map(p=>`<p>${esc(p)}</p>`).join('')}</div>${hostCards(3)}</div>`+blocks('ws-prompts');
@@ -128,7 +131,7 @@ export function hostPage(draft) {
   const sharing=draft.currentSubStepId==='imagine-share'||draft.currentSubStepId==='story:echo';
   const workshopHint={
     'imagine-share':'',
-    'story:echo':step.revisit,
+    'story:echo':step.boundary,
     'wheel-share':'自由分享，每人约4分钟',
   }[draft.currentSubStepId]??step.hint;
   if(workshop)return `<article class="ye-screen-page ws-page" data-ye-host-page="${step.id}"><header class="ye-screen-heading"><h1>${esc(step.title)}</h1>${step.stage?`<p class="ye-screen-stage">${esc(step.stage)}</p>`:''}</header><div class="ye-screen-body ws-body${sharing?' ws-sharing':''}">${workshop}${step.echo?`<p class="ws-echo" aria-hidden="${draft.currentSubStepId!=='memory:echo'}">${esc(step.echo)}</p>`:''}</div>${workshopHint?`<p class="ws-hint">${text(workshopHint)}</p>`:''}</article>`;

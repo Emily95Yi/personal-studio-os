@@ -87,7 +87,7 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
       revisit:'一开始，你也许有点卡住、想改变、想理解，或只是好奇。现在回看这个故事，你想对自己说什么？',
       listening:'留意那些让你产生共鸣、好奇，或者打开了另一种思考方式的图像与表达。',
       closing:'从他人的图卡中选择一张触动你的卡，用一句话表达：',
-      boundary:'让图卡留在对方手边，只表达自己的联想，无需为他人解读、建议或评价。',
+      boundary:'表达自己的联想，无需为他人解读、建议或评价。',
     }),
     page('break','03',{kind:'closing',title:'',menuLabel:'中场休息',prompt:'让刚刚浮现的故事与感受停留一会儿。\n休息片刻，我们再一起回到这一年的生活之中。'}),
     page('wheel-define','04',{kind:'wheel-define',stage:'写下自己的维度',actions:[
