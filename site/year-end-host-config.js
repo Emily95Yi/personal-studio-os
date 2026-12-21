@@ -6,7 +6,7 @@ export const hostGroups = [
   { id:'04', title:'生命之轮：看见更多的自己', subtitle:'' },
   { id:'05', title:'内在回声：与自己慢慢对话', subtitle:'自由书写 · 自我觉察' },
   { id:'06', title:'心之所向：写给未来的自己', subtitle:'新年期待 · 意愿确认' },
-  { id:'07', title:'将一份祝福留给他人', subtitle:'' },
+  { id:'07', title:'一期一会：为此刻的相遇留下祝福', subtitle:'' },
 ];
 export const hostWheelDefaults=['工作与学习','关系与连接','身体与健康','兴趣与探索','财富与物质生活','情绪与内在'];
 export const hostWheelKeywords=['家庭','亲密关系','友情','个人成长','独立与自主','创造与表达','个人项目','休息与独处','生活节奏','生活空间','归属与安全感','自由与选择','社群','旅行','变化与转折','未来方向……'];
