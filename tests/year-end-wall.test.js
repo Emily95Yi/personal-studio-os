@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wallApi,cleanWalls } from '../worker/year-end-wall.js';
-import { interleave,wallLayout } from '../site/year-end-wall.js';
+import { interleave,wallLayout,roomLink } from '../site/year-end-wall.js';
 import { hostPage,hostShell,restoreHostState } from '../site/year-end-host.js';
 
 test('a room link only allows sending, and clearing closes that room alone',async()=>{
@@ -59,5 +59,14 @@ test('wall fits landscape and portrait images at their natural proportions',()=>
       assert.ok(Math.abs(w/h-ratios[i])<1e-8);
       assert.ok(x>=-1e-6&&y>=-1e-6&&x+w<1200.001&&y+h<680.001);
     });
+  }
+});
+
+test('preview QR links use the deployed participant URL without a local room',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const config=await readFile(new URL('../wrangler.production.toml',import.meta.url),'utf8');
+  const origin=config.match(/^STUDIO_ORIGIN = "([^"]+)"/m)[1];
+  for(const preview of ['http://127.0.0.1:4181','http://localhost:4181']){
+    assert.equal(await roomLink(preview),origin+'/#/workshop/year-end-2026/participant');
   }
 });

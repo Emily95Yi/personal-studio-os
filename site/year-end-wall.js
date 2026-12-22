@@ -1,3 +1,4 @@
+import { experienceHref, workshopOrigin } from './year-end-config.js';
 import { photoDisplayBlob } from './year-end-photos.js';
 
 const api='/api/year-end-wall';
@@ -29,8 +30,12 @@ async function ensureRoom(){
   }
   return session;
 }
-export async function roomLink(base){
-  return base+'?room='+(await ensureRoom()).room;
+export async function roomLink(origin){
+  const base=new URL(experienceHref('participant'),workshopOrigin).href;
+  // Preview rooms are isolated and cannot receive photos on the deployed site.
+  if(origin!==workshopOrigin)return base;
+  const session=await ensureRoom().catch(()=>null);
+  return session ? base+'?room='+session.room : base;
 }
 export async function sendPhotos(app,photos,button,onSent){
   const room=new URLSearchParams(location.hash.split('?')[1]).get('room');

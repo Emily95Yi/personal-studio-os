@@ -5,7 +5,7 @@ import { createParticipantNavigation } from './year-end-participant-navigation.j
 import { createHostTimer } from './year-end-host-timer.js';
 import { createWritingPlayer, writingWheelTarget } from './year-end-host-player.js';
 import { restoreHostState, HOST_LAYOUT_VERSION, hostTimerMarkup, hostTimerStep, hostMoveTarget } from './year-end-host.js';
-import { eventConfig, seasons, dimensions, deck, steps, hostSteps, availableSteps, experienceRoute, experienceHref, drawCard } from './year-end-config.js';
+import { eventConfig, seasons, dimensions, deck, steps, hostSteps, availableSteps, experienceRoute, drawCard } from './year-end-config.js';
 import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storageMessage } from './year-end-store.js';
 import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
 import { shell, welcome, stepView, collectionView, journalView, journalData, cardImage, privacyText, button } from './year-end-view.js';
@@ -357,15 +357,14 @@ async function importFiles(files, slot) {
 async function qrSvg(url){
   await loadScript('./year-end-qrcode.js','qrcode');
   const code=globalThis.qrcode(0,'M');code.addData(url);code.make();
-  return code.createSvgTag({cellSize:5,margin:4,scalable:true});
+  return code.createSvgTag({cellSize:5,margin:20,scalable:true});
 }
 async function showQr() {
-  const base=new URL(experienceHref('participant'),location.href).href;
   const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr" role="status">正在准备二维码…</div>`);
   el.classList.add('ye-qr-dialog');
   const target=el.querySelector('.ye-qr');
   try{
-    const url=await roomLink(base).catch(()=>base);
+    const url=await roomLink(location.origin);
     const svg=await qrSvg(url);
     if(el.open&&target.isConnected)target.innerHTML=svg;
   }catch{
