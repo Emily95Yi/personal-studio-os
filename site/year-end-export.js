@@ -161,7 +161,7 @@ function editedRatio(photo){
   const ratio=photo.width*(100-left-right)/(photo.height*(100-top-bottom));
   return photo.rotation%180?1/ratio:ratio;
 }
-// Participant uses the same A3 + full-detail pipeline, with a flexible photo and Memo layout.
+// The participant preview is the entire single-page journal.
 async function participantMainJournalCanvas(data,photos){
   await document.fonts.ready;
   const {canvas,ctx}=pageCanvas(1190.55,841.89);
@@ -189,34 +189,26 @@ async function participantMainJournalCanvas(data,photos){
       ctx.fillText(line,x,y);y+=lineHeight;
     }
   }
-  rule(ctx,42,798,1106);font(ctx,9);ctx.fillStyle=MUTED;ctx.fillText('此时，此地。留一点时间给自己。',42,813);ctx.fillText('完整文字、维度名称、照片与旧记录见随后详细附页。',730,813);
+  rule(ctx,42,798,1106);font(ctx,9);ctx.fillStyle=MUTED;ctx.fillText('此时，此地。留一点时间给自己。',42,813);
   return canvas;
 }
 export async function mainJournalCanvas(data,photos) {
-  if(data.mode==='participant'&&data.participantMemoVersion>=2)return participantMainJournalCanvas(data,photos);
+  if(data.mode==='participant')return participantMainJournalCanvas(data,photos);
   await document.fonts.ready;
   const {canvas,ctx}=pageCanvas(1190.55,841.89), records=new Map(data.records.map(r=>[r.id,r]));
   font(ctx,10);ctx.fillStyle=MUTED;ctx.fillText('一期一会 inTokyo',40,30);ctx.fillText('2026 → 2027',1050,30);
   font(ctx,34,500);ctx.fillText('留一点时间给自己',40,61);font(ctx,12);ctx.fillStyle=MUTED;ctx.fillText('2026 年度梳理  /  感知 · 回望 · 想象与倾听 · 期待',42,112);rule(ctx,40,143,1110);
-  let top=169;
-  if(data.mode==='participant') {
-    for(const [i,id] of ['arrival','present'].entries()) {
-      const r=records.get(id),x=42+i*555; font(ctx,11,500);ctx.fillText(r.title,x,164);
-      lines(ctx,r.memo||'',x,185,460,{max:2,size:10,lineHeight:15});
-      if(r.photoIds.length) {const photo=photos.get(r.photoIds[0]);if(photo)fit(ctx,await photoCanvas(photo),x+465,162,65,54);}
-    }
-    rule(ctx,40,227,1110);top=253;
-  }
+  const top=169;
   const col1=42,col2=430,col3=819,width=329;
   heading(ctx,'01','回望',col1,top);heading(ctx,'02','想象与倾听',col2,top);heading(ctx,'03','期待',col3,top);
   font(ctx,11);ctx.fillStyle=MUTED;ctx.fillText('这一年的片段',col1,top+43);ctx.fillText('图像带来的回声',col2,top+43);ctx.fillText('望向新的一年',col3,top+43);
-  const seasonY=top+67,seasonH=data.mode==='participant'?109:137;
+  const seasonY=top+67,seasonH=137;
   for(const [i,s] of seasons.entries()) {
     const r=records.get('season-'+s.id),x=col1+(i%2)*180,y=seasonY+Math.floor(i/2)*(seasonH+8);
     ctx.fillStyle=s.color;ctx.fillRect(x,y,172,seasonH);font(ctx,20);ctx.fillStyle=s.ink;ctx.fillText(s.title,x+12,y+10);
     let textX=x+13,textW=145;
     if(r.cardId){const img=await cardCanvas(r.cardId);if(img)fit(ctx,img,x+12,y+40,44,60);textX=x+62;textW=96;}
-    lines(ctx,r.memo||'',textX,y+43,textW,{size:10,lineHeight:15,max:data.mode==='participant'?3:5});
+    lines(ctx,r.memo||'',textX,y+43,textW,{size:10,lineHeight:15,max:5});
     if(!r.cardId && !r.memo && r.photoIds.length){const p=photos.get(r.photoIds[0]);if(p)fit(ctx,await photoCanvas(p),x+10,y+37,152,seasonH-42);}
   }
   const wy=seasonY+seasonH*2+38;font(ctx,11);ctx.fillStyle=MUTED;ctx.fillText('生活中的不同侧面',col1,wy);
@@ -234,11 +226,11 @@ export async function mainJournalCanvas(data,photos) {
   cy=lines(ctx,sceneText,col2,cy,350,{max:3,size:10,lineHeight:16}).y+17;
   font(ctx,13,500);ctx.fillText('自由书写',col2,cy);cy+=28;
   lines(ctx,records.get('writing')?.memo||'',col2,cy,350,{size:11,lineHeight:19,max:Math.max(2,Math.floor((770-cy)/19))});
-  ctx.fillStyle='#f7f4eb';ctx.fillRect(col3,top+67,width,data.mode==='participant'?245:300);
-  lines(ctx,records.get('future')?.memo||'',col3+18,top+87,width-36,{size:12,lineHeight:22,max:data.mode==='participant'?9:12});
-  envelope(ctx,col3+59,top+(data.mode==='participant'?330:383),220,133);
+  ctx.fillStyle='#f7f4eb';ctx.fillRect(col3,top+67,width,300);
+  lines(ctx,records.get('future')?.memo||'',col3+18,top+87,width-36,{size:12,lineHeight:22,max:12});
+  envelope(ctx,col3+59,top+(383),220,133);
   const closing=records.get('closing');
-  if(closing?.memo){font(ctx,11,500);ctx.fillText(closing.title,col3,top+(data.mode==='participant'?477:537));lines(ctx,closing.memo,col3,top+(data.mode==='participant'?500:560),width,{max:2,size:10,lineHeight:16});}
+  if(closing?.memo){font(ctx,11,500);ctx.fillText(closing.title,col3,top+(537));lines(ctx,closing.memo,col3,top+(560),width,{max:2,size:10,lineHeight:16});}
   rule(ctx,40,798,1110);font(ctx,9);ctx.fillStyle=MUTED;ctx.fillText('此时，此地。留一点时间给自己。',42,813);
   ctx.fillText('完整文字、图卡与照片见随后「详细记录」附页。',778,813);
   if(!eventConfig.deckReady && data.records.some(r=>r.cardId)||(!eventConfig.deckReady&&data.composition.length)){font(ctx,10);ctx.fillStyle='#a56d43';ctx.fillText('开发预览 · 图卡素材待替换',945,113);}
@@ -256,6 +248,9 @@ export async function exportJournal(data,photos,{onPage,previewCanvas}={}) {
     await onPage?.(canvas,pdf.getPageCount());
   };
   await append(previewCanvas??await mainJournalCanvas(data,photos),pt(420),pt(297));
+  if (data.mode === 'participant') {
+    return new Blob([await pdf.save()], { type: 'application/pdf' });
+  }
   let page,ctx,y,pageNo=0,hasContent=false;
   const newPage=()=>{
     ({canvas:page,ctx}=pageCanvas(595.28,841.89));pageNo++;font(ctx,9);ctx.fillStyle=MUTED;ctx.fillText('2026 年度梳理 · 详细记录',38,25);ctx.fillText(String(pageNo),540,25);rule(ctx,38,46,520);y=67;hasContent=false;
@@ -264,17 +259,16 @@ export async function exportJournal(data,photos,{onPage,previewCanvas}={}) {
   const space=async height=>{if(y+height>790)await flush();};
   newPage();
   for(const r of data.records) {
-    const participant=data.mode==='participant';
-    const memo=participant?r.memo?.trim():r.memo;
-    if(!memo&&!r.photoIds.length&&!r.cardId&&(participant||!r.name))continue;
+    const memo=r.memo;
+    if(!memo&&!r.photoIds.length&&!r.cardId&&!r.name)continue;
     await space(54);font(ctx,17,500);const titleLines=wrapText(ctx,r.title,516);
-    for(const line of titleLines){await space(26);font(ctx,17,500);ctx.fillText(line,38,y);y+=26;hasContent=true;}if(!participant)y+=8;
+    for(const line of titleLines){await space(26);font(ctx,17,500);ctx.fillText(line,38,y);y+=26;hasContent=true;}y+=8;
     if(memo) {
       font(ctx,12);const wrapped=wrapText(ctx,memo,516);
       for(const line of wrapped) {
         await space(21);font(ctx,12);ctx.fillText(line,38,y);y+=21;hasContent=true;
       }
-      if(!participant)y+=15;
+      y+=15;
     }
     if(r.cardId) {
       const image=await cardCanvas(r.cardId);if(image){await space(215);fit(ctx,image,38,y,170,200);y+=220;hasContent=true;}
@@ -284,10 +278,10 @@ export async function exportJournal(data,photos,{onPage,previewCanvas}={}) {
       const image=await photoCanvas(photo),h=Math.min(605,516*image.height/image.width);
       await space(h+15);fit(ctx,image,38,y,516,h);y+=h+18;hasContent=true;
     }
-    if(!participant)y+=22;
+    y+=22;
   }
   if(data.composition.length) {
-    await space(440);font(ctx,17,500);ctx.fillText(data.mode==='participant'?'保留的旧版构图':'三张图卡的最终构图',38,y);y+=35;
+    await space(440);font(ctx,17,500);ctx.fillText('三张图卡的最终构图',38,y);y+=35;
     await drawComposition(ctx,data.composition,38,y,516,387);y+=410;hasContent=true;
   }
   if(hasContent)await append(page,pt(210),pt(297));

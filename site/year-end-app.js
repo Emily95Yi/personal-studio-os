@@ -503,7 +503,7 @@ async function action(name, el) {
     if(busy)return;
     if(mode==='participant'){
       busy=true;
-      const modal=dialog(`<div class="yp-a3"><h2>A3 手帐预览</h2><div data-preview>正在生成预览…</div>
+      const modal=dialog(`<div class="yp-a3"><div data-preview>正在生成预览…</div>
         <div class="yp-a3-actions">${button('关闭','close-dialog')}${button('保存 PDF','export','class="yp-primary" disabled')}</div></div>`);
       modal.querySelector('.ye-dialog-top').remove();
       const preview=modal.querySelector('[data-preview]');

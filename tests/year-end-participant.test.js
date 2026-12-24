@@ -163,3 +163,25 @@ test('ten photos fill a new journal, preview opens directly from the recap',()=>
  assert.match(collectionView(draft),/发送 8 张到大屏/);
  assert.equal(journalData(draft).records.flatMap(r=>r.photoIds).length,10);
 });
+
+test('saving a participant preview exports only one landscape A3 page with multiple photos', async t => {
+  const { exportJournal } = await import('../site/year-end-export.js');
+  const { readFile } = await import('node:fs/promises');
+  const jpeg = await readFile(new URL('../site/year-end-thumb-01.jpg', import.meta.url));
+  const previewCanvas = { toBlob: callback => callback(new Blob([jpeg])) };
+  globalThis.PDFLib = await import('pdf-lib');
+  globalThis.document = { fonts: { ready: Promise.resolve() } };
+  t.after(() => {
+    delete globalThis.PDFLib;
+    delete globalThis.document;
+  });
+  const draft = newDraft('participant');
+  record(draft, gallerySlot).photoIds = ['one', 'two', 'three'];
+  record(draft, 'year-review').memo = '回望这一年';
+  const pdf = await exportJournal(participantJournalData(draft), new Map(), { previewCanvas });
+  const saved = await PDFLib.PDFDocument.load(await pdf.arrayBuffer());
+  assert.equal(saved.getPageCount(), 1);
+  const { width, height } = saved.getPage(0).getSize();
+  assert.equal(Math.round(width * 25.4 / 72), 420);
+  assert.equal(Math.round(height * 25.4 / 72), 297);
+});
