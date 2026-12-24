@@ -16,7 +16,7 @@ export function makeHostSteps({steps,writingGroups,dimensions}) {
   const source=id=>steps.find(s=>s.id===id);
   return [
     page('welcome',null,{kind:'arrival',title:'留一点时间给自己',intro:'借助图卡、书写和分享，\n慢慢回望2026，\n为新的一年留一点空间。',actions:[
-      '在空白卡上写下自己的昵称。','拿一张喜欢的便签，写下一句此刻的心情和对活动的期待',
+      '在空白卡上写下自己的昵称','拿一张喜欢的便签，写下一句此刻的心情和对活动的期待',
       '活动开始前可以随意查看桌上的卡牌',
     ]}),
     page('sense','01',{kind:'warmup-sense',title:'在年末与自己相遇',subtitle:'',menuLabel:'在年末与自己相遇',prompt:'给自己一点时间，感受此刻',lines:[
