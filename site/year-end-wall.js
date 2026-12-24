@@ -86,53 +86,6 @@ export async function sendPhotos(app,photos,button,onSent){
   }finally{button.disabled=!app.querySelector('[data-wall-photo]:not(:checked)');}
 }
 
-// Insert new arrivals without shuffling the photographs already on screen.
-export function interleave(existing,arrivals,random=Math.random){
-  const order=existing.slice();
-  for(const [i,id] of arrivals.entries()){
-    const n=order.length;
-    const at=i===0&&n>1?1+Math.floor(random()*(n-1)):Math.floor(random()*(n+1));
-    order.splice(at,0,id);
-  }
-  return order;
-}
-
-// Partition the shuffled sequence into rows that fit the whole projector.
-export function wallLayout(ratios,width,height){
-  if(!ratios.length||!width||!height)return [];
-  const gap=Math.max(4,Math.min(width,height)*.018/Math.max(1,Math.sqrt(ratios.length/10)));
-  let best=[],score=-1;
-  const sum=ratios.reduce((a,b)=>a+b,0);
-  for(let count=1;count<=ratios.length;count++){
-    const rows=[];
-    let start=0,left=sum;
-    for(let k=count;k>0;k--){
-      let end=start+1,total=ratios[start];
-      while(end<=ratios.length-k&&total+ratios[end]/2<=left/k)total+=ratios[end++];
-      const h=(width-gap*(end-start-1))/total;
-      rows.push({start,end,total,h});
-      left-=total;start=end;
-    }
-    const full=rows.reduce((n,r)=>n+r.h,0);
-    const scale=Math.min(1,(height-gap*(count-1))/full);
-    if(scale<=0||rows.some(r=>r.h<=0))continue;
-    const quality=rows.reduce((n,r)=>n+(r.end-r.start)*Math.log(r.h*scale),0);
-    if(quality<=score&&best.length)continue;
-    score=quality;best=[];
-    let y=(height-full*scale-gap*(count-1))/2;
-    for(const row of rows){
-      const h=row.h*scale;
-      let x=(width-h*row.total-gap*(row.end-row.start-1))/2;
-      for(let j=row.start;j<row.end;j++){
-        const w=h*ratios[j];
-        best.push({x,y,w,h});x+=w+gap;
-      }
-      y+=h+gap;
-    }
-  }
-  return best;
-}
-
 async function wallImage(blob){
   const img=new Image();
   img.alt='参与者分享的照片';
@@ -149,28 +102,18 @@ export function watchWall(app){
   const wall=app.querySelector('.ye-wall'),grid=wall.querySelector('.ye-wall-grid');
   const status=wall.querySelector('[role=status]');
   const items=new Map();
-  let session,order=[],timer,stopped=false,ending=false;
-  const active=()=>!stopped&&wall.isConnected;
-  function layout(){
-    const boxes=wallLayout(order.map(id=>items.get(id).ratio),grid.clientWidth,grid.clientHeight);
-    boxes.forEach(({x,y,w,h},i)=>{
-      const {figure,angle,offset}=items.get(order[i]);
-      const tilt=order.length===1?0:angle;
-      const rad=Math.abs(tilt)*Math.PI/180;
-      const scale=1/(Math.cos(rad)+Math.sin(rad)*Math.max(w/h,h/w));
-      const shift=order.length===1?0:offset*h;
-      Object.assign(figure.style,{left:x+'px',top:y+shift+'px',width:w+'px',height:h+'px',
-        transform:`rotate(${tilt}deg) scale(${scale})`});
-    });
+  let session, timer, stopped = false, ending = false;
+  const active = () => !stopped && wall.isConnected;
+  function clear() {
+    wall.hidden = true;
+    grid.replaceChildren();
+    items.clear();
+    status.textContent = '';
   }
-  const observer=new ResizeObserver(layout);
-  observer.observe(grid);
-  function clear(){
-    wall.hidden=true;grid.replaceChildren();order=[];items.clear();status.textContent='';
-  }
-  function remove(id){
-    items.get(id)?.figure.remove();items.delete(id);order=order.filter(item=>item!==id);
-    if(!order.length)wall.hidden=true;
+  function remove(id) {
+    items.get(id)?.remove();
+    items.delete(id);
+    if (!items.size) wall.hidden = true;
   }
   function insert(id,img,call){
     const figure=document.createElement('figure');
@@ -179,22 +122,22 @@ export function watchWall(app){
     removeButton.type='button';removeButton.textContent='移除';
     removeButton.onclick=async()=>{
       if(!confirm('从现场照片墙移除这张照片？'))return;
-      try{await call('/'+id,'DELETE');remove(id);layout();}
+      try{await call('/'+id,'DELETE');remove(id);}
       catch{status.textContent='移除失败，请重试';}
     };
     img.onclick=()=>figure.classList.toggle('ye-enlarged');
     figure.append(img,removeButton);
-    const angle=(Math.random()<.5?-1:1)*(1.1+Math.random()*2.8);
-    items.set(id,{figure,angle,offset:(Math.random()-.5)*.045,ratio:img.naturalWidth/img.naturalHeight});
+    items.set(id, figure);
+    grid.append(figure);
   }
-  function display(newIds){
-    order=interleave(order,newIds);
-    for(let i=order.length-1;i>=0;i--){
-      const item=items.get(order[i]);
-      if(!item.figure.isConnected)grid.insertBefore(item.figure,items.get(order[i+1])?.figure??null);
-    }
-    wall.hidden=!order.length;
-    layout();
+  // The API lists photos in receipt order. A retried image may belong in an earlier slot.
+  function display(ids) {
+    ids.forEach((id, index) => {
+      const figure = items.get(id);
+      if (figure) figure.style.order = index;
+    });
+    wall.hidden = !items.size;
+    if (!grid.querySelector('.ye-enlarged')) grid.scrollTop = grid.scrollHeight;
   }
   async function update(){
     if(!active()||ending||document.hidden)return;
@@ -208,20 +151,19 @@ export function watchWall(app){
     const {ids}=await (await call()).json();
     if(!active()||ending)return;
     status.textContent='';
-    const removed=order.filter(id=>!ids.includes(id));
-    removed.forEach(remove);
-    if(removed.length)layout();
+    for (const id of items.keys()) if (!ids.includes(id)) remove(id);
     const fresh=ids.filter(id=>!items.has(id));
     for(let i=0;i<fresh.length;i+=4){
       const batch=fresh.slice(i,i+4);
       const result=await Promise.allSettled(batch.map(async id=>wallImage(await (await call('/'+id)).blob())));
       if(!active()||ending||session?.room!==room)return;
-      const loaded=[];
+      let added = false;
       result.forEach((r,j)=>{
         if(r.status!=='fulfilled')return;
-        insert(batch[j],r.value,call);loaded.push(batch[j]);
+        insert(batch[j],r.value,call);
+        added = true;
       });
-      if(loaded.length)display(loaded);
+      if (added) display(ids);
     }
   }
   async function poll(){
@@ -246,5 +188,5 @@ export function watchWall(app){
     finally{ending=false;}
   };
   void poll();
-  return ()=>{stopped=true;clearTimeout(timer);observer.disconnect();clear();};
+  return ()=>{stopped=true;clearTimeout(timer);clear();};
 }

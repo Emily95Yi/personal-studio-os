@@ -20,7 +20,7 @@ export function participantWelcome(){return `<section class="yp-welcome" data-yp
 export function participantShell(draft,content,state){
   const journal=state.view==='journal',section=participantPages.find(s=>s.key===draft.currentStepId),collection=!journal&&draft.started&&draft.currentStepId==="collection";
   const title=journal?'我的年度梳理手帐':collection?'回看我的记录':section?.title??'留一点时间给自己';
-  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('导出 PDF','export','class="yp-primary"')}`:collection?button(icon('trash')+'<span>清除记录</span>','clear-all','class="yp-clear"')+button('预览我的年度手帐','print-preview','class="yp-primary"'):button('↓','next','class="yp-arrow" aria-label="继续向下"');
+  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('预览我的年度手帐','print-preview','class="yp-primary"')}`:collection?button(icon('trash')+'<span>清除记录</span>','clear-all','class="yp-clear"')+button('预览我的年度手帐','print-preview','class="yp-primary"'):button('↓','next','class="yp-arrow" aria-label="继续向下"');
   const home = `<h1><a href="#/workshop/year-end-2026/participant" data-ye-action="home" aria-label="${esc(title)}，返回活动首页">${esc(title)}</a></h1>`;
   const header = draft.started ? `<header class="yp-header">
     <div class="yp-title yp-tone-${section?.id??'01'}">${home}</div>

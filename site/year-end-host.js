@@ -1,5 +1,5 @@
 import { escapeHtml as esc } from './html.js';
-import { hostSteps, dimensions } from './year-end-config.js';
+import { hostSteps, dimensions, eventConfig } from './year-end-config.js';
 import { hostGroups, hostWheelDefaults } from './year-end-host-config.js';
 import { normalizeWritingSettings } from './year-end-host-player.js';
 import { explorationView, explorationReviewView } from './year-end-exploration-view.js';
@@ -179,7 +179,12 @@ export function hostPage(draft) {
   if(step.kind==='future')body=`<div class="ye-screen-future-directions">${step.directions.map((d,i)=>`<section class="ye-tone-${i}"><h2>${esc(d.title)}</h2><p>${copy(d.question)}</p></section>`).join('')}</div>`;
   if(step.kind==='journal')body=`${actions(step.actions)}
     <section class="ye-wall" hidden aria-label="参与者分享的照片">
-      <div class="ye-wall-grid"></div>
+      <header class="ye-wall-heading">
+        <div class="ye-wall-brand"><img src="./yiqiyihui-web-logo-dark.svg" alt=""><span>一期一会<small>in Tokyo</small></span></div>
+        <h2>${esc(eventConfig.title)}</h2>
+        <span class="ye-wall-year">${esc(eventConfig.subtitle)}</span>
+      </header>
+      <div class="ye-wall-grid" tabindex="0" aria-label="按接收顺序排列的现场照片"></div>
       <div class="ye-wall-tools"><span role="status"></span><button type="button" data-end>结束并清空</button></div>
     </section>`;
   const writing=step.group==='05';

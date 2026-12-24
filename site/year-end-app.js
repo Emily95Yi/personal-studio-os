@@ -399,14 +399,11 @@ async function prepareOffline() {
     if(el) el.textContent=offlineMessage;
   } catch(e) { offlineMessage='资源尚未全部缓存：' + readableError(e); if(el) el.textContent=offlineMessage; }
 }
-const journalImages = new WeakMap();
-
 async function showParticipantJournal() {
   const modal = dialog(`<div class="yp-a3">
     <div data-preview>正在生成预览…</div>
     <div class="yp-a3-actions">
       ${button('关闭','close-dialog')}
-      ${button('保存 PDF','export','disabled')}
       <a class="yp-save-image" hidden>保存图片</a>
     </div>
     <p class="yp-save-hint" role="status" hidden></p>
@@ -432,8 +429,6 @@ async function showParticipantJournal() {
   }, { once: true });
   image.src = url;
   preview.replaceChildren(image);
-  journalImages.set(image, file);
-  modal.querySelector('[data-ye-action="export"]').disabled = false;
   link.href = url;
   link.download = file.name;
   link.hidden = false;
@@ -573,23 +568,16 @@ async function action(name, el) {
     const canvas=await mainJournalCanvas(journalData(draft),photos);
     dialog(`<h2>A3 横向主手帐</h2><p>420 × 297 mm · 完整文字与照片在详细记录附页中保留。</p><img class="ye-print-preview" src="${canvas.toDataURL('image/png')}" alt="A3 主手帐打印排版预览">`); return;
   }
-  if (name === 'export') {
+  if (name === 'export' && mode !== 'participant') {
     if (busy) { toast('请等待照片处理完成。'); return; }
     el.disabled=true; el.textContent='正在本机生成…'; await queue;
     try {
-      const previewJpeg = journalImages.get(el.closest('.yp-a3')?.querySelector('img'));
-      const blob=await exportJournal(journalData(draft),photos,{previewJpeg});
+      const blob = await exportJournal(journalData(draft), photos);
       if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl); lastPdfUrl=URL.createObjectURL(blob);
-      const filename='2026_留一点时间给自己_'+(mode==='participant'?'线下手帐':'线上手帐')+'.pdf';
-      if(mode==='participant'){
-        const link=document.createElement('a');
-        link.href=lastPdfUrl;link.download=filename;
-        document.body.append(link);link.click();link.remove();
-        return;
-      }
+      const filename = '2026_留一点时间给自己_线上手帐.pdf';
       dialog(`<h2>手帐已经整理好了</h2><p>请保存文件，并确认它已出现在设备中。本机体验记录仍会保留。</p><div class="ye-inline-actions"><a class="ye-primary" href="${lastPdfUrl}" download="${filename}">保存 PDF ↗</a>${button('分享 / 保存到文件','share-pdf')}</div><p>如果浏览器限制直接下载，可以使用分享菜单保存。</p>`);
       globalThis.__yearEndPdf=blob; // In-memory only; released on clear or page exit.
-    } finally { el.disabled=false; el.textContent=mode==='participant'?'保存 PDF':'导出我的 PDF ↗'; }
+    } finally { el.disabled=false; el.textContent='导出我的 PDF ↗'; }
     return;
   }
   if (name === 'share-pdf') {

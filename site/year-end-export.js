@@ -246,18 +246,18 @@ export function journalJpeg(canvas) {
   });
 }
 
-export async function exportJournal(data,photos,{onPage,previewCanvas,previewJpeg}={}) {
+export async function exportJournal(data,photos,{onPage,previewCanvas}={}) {
   await loadScript('./year-end-pdf-lib.js','PDFLib');await document.fonts.ready;
   const pdf=await globalThis.PDFLib.PDFDocument.create();pdf.setTitle('2026 留一点时间给自己');pdf.setAuthor('一期一会 inTokyo');
-  const append=async(canvas,width,height,jpeg)=>{
+  const append=async(canvas,width,height)=>{
     // Rasterize locally with browser fonts so CJK and mixed scripts never require a cloud font service.
-    const encoded = jpeg ?? await journalJpeg(canvas);
+    const encoded = await journalJpeg(canvas);
     const bytes=await encoded.arrayBuffer();
     const image=await pdf.embedJpg(bytes),page=pdf.addPage([width,height]);page.drawImage(image,{x:0,y:0,width,height});
     await onPage?.(canvas,pdf.getPageCount());
   };
-  const cover = previewJpeg ? null : previewCanvas ?? await mainJournalCanvas(data, photos);
-  await append(cover, pt(420), pt(297), previewJpeg);
+  const cover = previewCanvas ?? await mainJournalCanvas(data, photos);
+  await append(cover, pt(420), pt(297));
   if (data.mode === 'participant') {
     return new Blob([await pdf.save()], { type: 'application/pdf' });
   }

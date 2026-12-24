@@ -17,7 +17,7 @@ export async function wallApi(request,bucket,owner){
   if(!uuid.test(room)||rest.length||(id&&!uuid.test(id)))return denied();
   const prefix=root+room+'/',session=await (await bucket.get(prefix+'session'))?.json();
   if(!session||session.expires<=Date.now())return denied();
-  const list=async()=> (await bucket.list({prefix:prefix+'photo-',limit:1000})).objects;
+  const list=async()=> (await bucket.list({prefix:prefix+'photo-',limit:1000,include:['customMetadata']})).objects;
   if(!id&&request.method==='POST'){
     const size=Number(request.headers.get('Content-Length'));
     if(request.headers.get('Content-Type')!=='image/jpeg'||!size||size>4000000)return reply({error:'size'},413);
@@ -25,7 +25,7 @@ export async function wallApi(request,bucket,owner){
     const bytes=new Uint8Array(await request.arrayBuffer());
     if(bytes.length!==size||bytes[0]!==255||bytes[1]!==216||bytes[2]!==255)return reply({error:'image'},400);
     const key=prefix+'photo-'+crypto.randomUUID();
-    await bucket.put(key,bytes);
+    await bucket.put(key, bytes, { customMetadata: { receivedAt: String(Date.now()) } });
     if(!await bucket.get(prefix+'session')){await bucket.delete(key);return denied();}
     return reply({sent:true});
   }
@@ -40,7 +40,12 @@ export async function wallApi(request,bucket,owner){
     return reply({removed:true});
   }
   if(request.method!=='GET')return denied();
-  if(!id)return reply({ids:(await list()).sort((a,b)=>a.uploaded-b.uploaded).map(o=>o.key.slice(prefix.length+6))});
+  if (!id) {
+    const receivedAt = photo => Number(photo.customMetadata?.receivedAt) || photo.uploaded.getTime();
+    const photos = await list();
+    photos.sort((a, b) => receivedAt(a) - receivedAt(b) || a.key.localeCompare(b.key));
+    return reply({ ids: photos.map(photo => photo.key.slice(prefix.length + 6)) });
+  }
   const photo=await bucket.get(prefix+'photo-'+id);
   return photo?new Response(photo.body,{headers:{'Content-Type':'image/jpeg','X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}}):denied();
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wallApi,cleanWalls } from '../worker/year-end-wall.js';
-import { interleave,wallLayout,roomLink } from '../site/year-end-wall.js';
+import { roomLink } from '../site/year-end-wall.js';
 import { hostPage,hostShell,restoreHostState } from '../site/year-end-host.js';
 
 test('a room link only allows sending, and clearing closes that room alone',async()=>{
@@ -41,25 +41,24 @@ test('handbook slide keeps the QR trigger in the header without an inline code o
   const html=hostShell(draft,hostPage(draft));
   assert.match(html,/<header[^>]*>.*data-ye-action="qr".*<\/header>/);
   assert.match(html.replace(/<[^>]*>/g,''),/上传想留下的照片，生成本次年末梳理手帐/);
+  assert.match(html, /ye-wall-heading[\s\S]*一期一会[\s\S]*留一点时间给自己[\s\S]*2026 年度梳理/);
   assert.doesNotMatch(html,/data-ye-action="wall"|data-journal-qr|class="ye-qr"/);
 });
-test('new wall arrivals interleave without reordering previous images',()=>{
-  const before=[1,2,3,4],added=[5,6,7,8,9];
-  const merged=interleave(before,added,()=>.45);
-  assert.deepEqual(merged.filter(id=>id<5),before);
-  assert.deepEqual([...merged].sort(),[...before,...added]);
-  assert.ok(merged.slice(1,4).some(id=>id>4));
-});
-test('wall fits landscape and portrait images at their natural proportions',()=>{
-  for(const n of [1,2,5,10,40,120]){
-    const ratios=Array.from({length:n},(_,i)=>[.65,1.5,2,1,.5][i%5]);
-    const boxes=wallLayout(ratios,1200,680);
-    assert.equal(boxes.length,n);
-    boxes.forEach(({x,y,w,h},i)=>{
-      assert.ok(Math.abs(w/h-ratios[i])<1e-8);
-      assert.ok(x>=-1e-6&&y>=-1e-6&&x+w<1200.001&&y+h<680.001);
-    });
-  }
+test('wall lists older and new photos in receipt order even when storage lists keys out of order', async () => {
+  const room = crypto.randomUUID(), secret = crypto.randomUUID();
+  const ids = Array.from({length:3}, () => crypto.randomUUID());
+  const objects = ids.map((id, i) => ({
+    key: 'year-end-wall/' + room + '/photo-' + id,
+    uploaded: new Date(1000),
+    customMetadata: i ? { receivedAt: String(1000 + i) } : undefined,
+  }));
+  const bucket = {
+    get: () => Response.json({ secret, owner:'host', expires:Date.now() + 60000 }),
+    list: () => ({ objects: objects.reverse() }),
+  };
+  const request = new Request('https://example.com/api/year-end-wall/' + room, { headers: { 'X-Wall-Host':secret } });
+  const response = await wallApi(request, bucket, 'host');
+  assert.deepEqual((await response.json()).ids, ids);
 });
 
 test('QR uses the public site, retaining the room and its original storage origin', async t => {
