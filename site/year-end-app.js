@@ -1,4 +1,4 @@
-import { roomLink, sendPhotos, watchWall } from './year-end-wall.js';
+import { roomLink, scanEntry, sendPhotos, watchWall } from './year-end-wall.js';
 import { gallerySlot as photoAlbum, participantPhotoLimit, participantPages, participantMoveTarget } from './year-end-participant-config.js';
 import { galleryIds, removeParticipantPhoto } from './year-end-participant-model.js';
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
@@ -94,6 +94,20 @@ document.addEventListener('fullscreenchange',()=>{
   if(document.fullscreenElement){app.querySelector('main')?.focus({preventScroll:true});}
 });
 const readableError = e => e?.message || '操作未能完成，请保留页面后重试。';
+function openScanEntry() {
+  if (mode !== 'participant' || !draft || busy || loadingError) return false;
+  const [route, query] = location.hash.split('?');
+  const params = new URLSearchParams(query);
+  const entry = params.get('entry');
+  if (entry !== 'welcome' && entry !== 'collection') return false;
+  // Consume the shortcut once so refreshing later resumes the current step.
+  params.delete('entry');
+  history.replaceState(history.state, '', route + (params.size ? '?' + params : ''));
+  navigate(entry);
+  if (entry === 'collection') app.querySelector('.yp-album')?.scrollIntoView({block:'start'});
+  return true;
+}
+
 async function initialize() {
   loadingError = null;
   try {
@@ -113,7 +127,7 @@ async function initialize() {
     if (sub[0] === 'season' && seasons.some(s=>s.id === sub[1])) state.season = sub[1];
     if (sub[0] === 'wheel' && dimensions.some(d=>d.id === sub[1])) { state.dimension = sub[1]; state.wheelStage = Number(sub[2]) || 0; }
     if (sub[0] === 'scene') state.scene = Math.min(2, Math.max(0, Number(sub[1]) || 0));
-    render();
+    if (!openScanEntry()) render();
   } catch (e) {
     loadingError = e;
     app.innerHTML = `<main class="ye-load-error"><h1>暂时无法读取本机记录</h1><p>${esc(readableError(e))}</p><p>已保存的记录不会被覆盖。请确认浏览器允许本地存储。</p>${button('重新读取','reload')}</main>`;
@@ -368,11 +382,13 @@ async function qrSvg(url){
   return code.createSvgTag({cellSize:5,margin:20,scalable:true});
 }
 async function showQr() {
-  const el = dialog(`<h2>给自己留一份记录</h2><p>扫描二维码，在自己的手机上打开。</p><div class="ye-qr" role="status">正在准备二维码…</div>`);
+  const step = hostSteps.find(item => item.id === draft.currentStepId);
+  const upload = scanEntry(step) === 'collection';
+  const el = dialog(`<h2>${upload ? '整理我的年度手帐' : '给自己留一份记录'}</h2><p>${upload ? '请用之前的浏览器扫码，直接添加现场照片。' : '扫描二维码，在自己的手机上打开。'}</p><div class="ye-qr" role="status">正在准备二维码…</div>`);
   el.classList.add('ye-qr-dialog');
   const target=el.querySelector('.ye-qr');
   try{
-    const url=await roomLink(location.origin);
+    const url=await roomLink(location.origin, step);
     const svg=await qrSvg(url);
     if(el.open&&target.isConnected)target.innerHTML=svg;
   }catch{
@@ -719,6 +735,8 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('beforeunload',e=>{if(pending||failed||busy){e.preventDefault();e.returnValue='';}});
 window.addEventListener('hashchange',()=>{
-  const next=experienceRoute(location.hash); if(next && next.mode!==mode)location.reload();
+  const next = experienceRoute(location.hash);
+  if (next && next.mode !== mode) location.reload();
+  else if (next && mode === 'participant') openScanEntry();
 });
 await initialize();

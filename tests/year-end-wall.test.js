@@ -79,6 +79,11 @@ test('QR uses the public site, retaining the room and its original storage origi
   assert.equal(await roomLink(workshopOrigin), fallback + '?room=' + room);
   ready = true;
   assert.equal(await roomLink(workshopOrigin), fallback + '?room=' + room);
+  const { hostSteps } = await import('../site/year-end-config.js');
+  for (const step of hostSteps.filter(step => step.group === '02')) {
+    assert.equal(await roomLink(workshopOrigin, step), fallback + '?room=' + room + '&entry=welcome');
+  }
+  assert.equal(await roomLink(workshopOrigin, hostSteps.at(-1)), fallback + '?room=' + room + '&entry=collection');
   assert.equal(await roomLink('http://localhost:4181'), 'https://event.yi-qiyihui.tokyo' + path);
 });
 

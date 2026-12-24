@@ -50,7 +50,13 @@ function participantOrigin() {
   });
 }
 
-export async function roomLink(origin) {
+export function scanEntry(step) {
+  if (step?.id === 'journal') return 'collection';
+  if (step?.group === '02') return 'welcome';
+  return null;
+}
+
+export async function roomLink(origin, step) {
   const session = origin === workshopOrigin ? await ensureRoom().catch(() => null) : null;
   // Keep each room on one origin because journals are saved in IndexedDB.
   const target = session?.participantOrigin || await participantOrigin();
@@ -58,7 +64,11 @@ export async function roomLink(origin) {
     sessionStorage.setItem(key, JSON.stringify({ ...session, participantOrigin: target }));
   }
   const base = new URL(experienceHref('participant'), target).href;
-  return session ? base + '?room=' + session.room : base;
+  const params = new URLSearchParams();
+  if (session) params.set('room', session.room);
+  const entry = scanEntry(step);
+  if (entry) params.set('entry', entry);
+  return params.size ? base + '?' + params : base;
 }
 export async function sendPhotos(app,photos,button,onSent){
   const room=new URLSearchParams(location.hash.split('?')[1]).get('room');

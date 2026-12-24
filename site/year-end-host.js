@@ -200,7 +200,7 @@ export function hostPage(draft) {
         <span class="ye-wall-year">${esc(eventConfig.subtitle)}</span>
       </header>
       <div class="ye-wall-grid" tabindex="0" aria-label="按接收顺序排列的现场照片"></div>
-      <div class="ye-wall-tools"><span role="status"></span><button type="button" data-end>结束并清空</button></div>
+      <div class="ye-wall-tools"><span role="status"></span><button type="button" data-ye-action="qr">上传照片二维码</button><button type="button" data-end>结束并清空</button></div>
     </section>`;
   const writing=step.group==='05';
   const hint=step.hint?`<p class="ye-screen-hint">${copy(step.hint)}</p>`:'';
