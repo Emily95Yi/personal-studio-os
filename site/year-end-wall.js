@@ -118,6 +118,15 @@ export function watchWall(app){
   function insert(id,img,call){
     const figure=document.createElement('figure');
     figure.dataset.id=id;
+    // Use the photo ID so its tilt and offset survive polling and reloading.
+    const variation = start => parseInt(id.slice(start, start + 2), 16) / 255 * 2 - 1;
+    const tilt = variation(0);
+    const longSide = Math.max(img.naturalWidth, img.naturalHeight);
+    const offset = (value, side) => value * (2 + 22 * (1 - side / longSide)) + '%';
+    img.style.setProperty('--photo-tilt', (Math.sign(tilt) * 1.2 + tilt * 2.3) + 'deg');
+    img.style.setProperty('--photo-x', offset(variation(2), img.naturalWidth));
+    img.style.setProperty('--photo-y', offset(variation(4), img.naturalHeight));
+    img.classList.toggle('ye-portrait', img.naturalHeight > img.naturalWidth);
     const removeButton=document.createElement('button');
     removeButton.type='button';removeButton.textContent='移除';
     removeButton.onclick=async()=>{
