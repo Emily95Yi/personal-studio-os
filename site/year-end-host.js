@@ -124,6 +124,21 @@ function workshopBody(step,sub){
 export function hostPage(draft) {
   const step=current(draft);
   if(step.kind==='arrival')return welcomePage(step);
+  if (step.kind === 'projective-cards') return `
+    <article class="ye-screen-page ye-card-guide" data-ye-host-page="${step.id}">
+      <section>
+        <h1>${esc(step.title)}<span lang="en">Projective Cards</span></h1>
+        <ul>${step.decks.map(deck => `<li>${esc(deck)}</li>`).join('')}</ul>
+        ${step.introduction.map(line => `<p>${esc(line)}</p>`).join('')}
+        <h2>${esc(step.rulesTitle)}</h2>
+        <dl>${step.rules.map(([name, rule]) => `<dt>${esc(name)}</dt><dd>${esc(rule)}</dd>`).join('')}</dl>
+      </section>
+      <aside>
+        <img src="./year-end-projective-cards.png" alt="五张水彩与黑白图卡错落铺开">
+        <strong>${esc(step.invitation)}</strong>
+        <p>${esc(step.note)}</p>
+      </aside>
+    </article>`;
   if(step.kind==='exploration')return `<article class="ye-screen-page ye-screen-page-exploration" data-ye-host-page="${step.id}">${explorationView()}</article>`;
   const workshop=workshopBody(step,draft.currentSubStepId);
   const workshopHint=step.kind==='story-reveal'?'':step.hint;

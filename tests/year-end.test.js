@@ -38,9 +38,9 @@ test('public sensing is introduction only; workshop pages never expose digital c
 });
 test('Host V3 has three warm-up stages and preserves the later sections',()=>{
   const d={...newDraft('host'),...restoreHostState()};
-  assert.equal(hostSteps.length,18);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
+  assert.equal(hostSteps.length,19);assert.equal(hostSteps[0].id,'welcome');assert.equal(hostSteps.at(-1).id,'journal');
   assert.deepEqual([...new Set(hostSteps.map(s=>s.group).filter(Boolean))],['01','02','03','04','05','06','07']);
-  assert.equal(hostSteps.filter(s=>s.group==='01').length,4);assert.equal(hostSteps.filter(s=>s.group==='03').length,3);assert.equal(hostSteps.filter(s=>s.group==='04').length,2);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
+  assert.equal(hostSteps.filter(s=>s.group==='01').length,5);assert.equal(hostSteps.filter(s=>s.group==='03').length,3);assert.equal(hostSteps.filter(s=>s.group==='04').length,2);assert.equal(hostSteps.filter(s=>s.group==='05').length,1);
   for(const step of hostSteps){d.currentStepId=step.id;const html=shell(d,'host',stepView(d,'host',{}),{});
     assert.doesNotMatch(html,/<ol|<textarea|type="file"|data-ye-action="(export|draw|reveal|host-controls)"|ye-screen-control-toggle|主持人投屏|主持人备用追问|ye-bottom-nav|可以继续正在进行的书写，不必跟随屏幕切换|重构场景|图像重组/);assert.doesNotMatch(html,/ye-screen-margin-art/);
     assert.match(html,/七个体验环节/);
@@ -181,7 +181,7 @@ test('Annual recall pairs five memory prompts with their clues before timed shar
     for(const word of words.split(' '))assert.ok(plain(view(recall[1].id)).includes(word));
   }
   assert.equal(recall[2].timerSeconds,180);
-  const sequence=['exploration',...recall.map(s=>s.id)];
+  const sequence=['exploration','projective-cards',...recall.map(s=>s.id)];
   const sharing={currentStepId:'memory-share'},echo={...sharing,currentSubStepId:'memory:echo'};
   assert.equal(hostMoveTarget(sharing,1).sub,'memory:echo');
   assert.equal(hostMoveTarget(echo,-1).sub,'0');

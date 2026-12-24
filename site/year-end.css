@@ -826,3 +826,23 @@
 }
 [data-wheel-stage="wheel:placement:1"] .ye-wheel-zone-label { visibility:hidden; }
 [data-wheel-stage="wheel:placement:0"] .ye-wheel-zone-label:nth-of-type(5) { visibility:hidden; }
+
+.ye-screen .ye-card-guide {
+  display:grid; grid-template-columns: 61% 36%; gap:3%; align-items:center;
+  font-size:min(1.39vw,2.48vh); line-height:1.52; color:#394e49;
+}
+.ye-card-guide h1 { display:flex; align-items:center; font-size:1.88em; font-weight:550; letter-spacing:.045em; line-height:1.25; }
+.ye-card-guide h1 span { border-left:1px solid #9bac9f; padding-left:.8em; margin-left:.8em; font:italic .68em/1 Georgia,serif; color:#627c70; letter-spacing:0; }
+.ye-card-guide ul { display:flex; gap:2em; padding:0; margin:.55em 0 .8em; list-style:none; color:#577664; font-weight:500; }
+.ye-card-guide li::before { content:""; display:inline-block; width:.45em; height:.45em; border-radius:50%; background:#8ba990; margin:0 .5em .12em 0; }
+.ye-card-guide li+li::before { background:#cc9274; }
+.ye-card-guide section p:nth-of-type(3),.ye-card-guide section p:nth-of-type(6) { margin-top:.42em; }
+.ye-card-guide section p:nth-of-type(5) { font-weight:550; color:#315c4b; }
+.ye-card-guide h2 { border-top:1px solid #cbd6cc; margin: .75em 0 .42em; padding-top:.65em; font-size:1.32em; font-weight:550; }
+.ye-card-guide dl { display:grid; grid-template-columns:auto 1fr; gap:.24em 1.05em; margin:0; }
+.ye-card-guide dt { color:#49735d; font-weight:600; letter-spacing:.1em; }
+.ye-card-guide dd { margin:0; }
+.ye-card-guide aside { text-align:center; }
+.ye-card-guide aside img { display:block; width:min(100%,57vh); margin:0 auto 1em; }
+.ye-card-guide aside strong { font:600 1.22em/1.6 "Songti SC","Hiragino Mincho ProN",serif; color:#385a4e; }
+.ye-card-guide aside p { font-size:.92em; }

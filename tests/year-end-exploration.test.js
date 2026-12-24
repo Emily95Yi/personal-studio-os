@@ -68,7 +68,10 @@ test('animation and design review are independent pages in the intended presenta
   for(const id of ['welcome','sense','draw','seasons','wheel-define','writing','closing','journal'])assert.ok(!hostPage({...restoreHostState(),currentStepId:id}).includes('data-echo-path'));
   const ids=hostSteps.map(step=>step.id);
   assert.equal(ids[ids.indexOf('meet')+1],'exploration');
-  assert.equal(ids[ids.indexOf('exploration')+1],'seasons');
+  assert.deepEqual(ids.slice(ids.indexOf('exploration'),ids.indexOf('seasons')+1),['exploration','projective-cards','seasons']);
+  const guide=hostPage({currentStepId:'projective-cards'});
+  assert.equal((guide.match(/<dt>/g)??[]).length,5);
+  assert.match(guide,/year-end-projective-cards.png/);
   assert.equal(ids.at(-2),'closing');assert.equal(ids.at(-1),'journal');
   const view=explorationView();
   assert.equal((view.match(/data-echo-figure=/g)||[]).length,5);
