@@ -339,3 +339,12 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 .yp-compact .yp-echo details[open]::details-content { display:flex; flex-direction:column; min-height:0; flex:1; }
 .yp-compact .yp-echo details[open] ul { max-height:calc(var(--yp-viewport-height)*.37); overflow:auto; }
 #app[data-space="experience"].yp-compact .yp-page .yp-echo textarea { height:calc(var(--yp-viewport-height)*.38); margin:0; }
+.yp-a3 .ye-print-preview { -webkit-touch-callout:default; }
+.yp-a3 .yp-a3-actions { flex-wrap:wrap; }
+#app[data-space="experience"] .yp-a3-actions button { padding-inline:8px; font-size:14px; }
+#app[data-space="experience"] .yp-a3-actions button:first-child { margin-right:auto; border:0; background:transparent; }
+#app[data-space="experience"] .yp-a3-actions .yp-save-image:not([hidden]) {
+  display:inline-flex; justify-content:center; align-items:center; min-height:44px;
+  padding:8px 14px; border-radius:7px; background:#38614f; color:white; font-weight:500;
+}
+#app[data-space="experience"] .yp-a3 .yp-save-hint { margin:10px 0 0; font-size:13px; line-height:1.5; color:#53675f; }

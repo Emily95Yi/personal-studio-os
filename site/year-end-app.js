@@ -10,7 +10,7 @@ import { newDraft, loadDraft, saveDraft, loadPhotos, clearDraft, record, storage
 import { importPhoto, photoCanvas, photoDisplayBlob } from './year-end-photos.js';
 import { shell, welcome, stepView, collectionView, journalView, journalData, cardImage, privacyText, button } from './year-end-view.js';
 import { escapeHtml as esc } from './html.js';
-import { exportJournal, mainJournalCanvas, loadScript } from './year-end-export.js';
+import { exportJournal, journalJpeg, mainJournalCanvas, loadScript } from './year-end-export.js';
 import { mountExploration } from './year-end-exploration.js';
 
 const app = document.querySelector('#app');
@@ -399,6 +399,63 @@ async function prepareOffline() {
     if(el) el.textContent=offlineMessage;
   } catch(e) { offlineMessage='资源尚未全部缓存：' + readableError(e); if(el) el.textContent=offlineMessage; }
 }
+const journalImages = new WeakMap();
+
+async function showParticipantJournal() {
+  const modal = dialog(`<div class="yp-a3">
+    <div data-preview>正在生成预览…</div>
+    <div class="yp-a3-actions">
+      ${button('关闭','close-dialog')}
+      ${button('保存 PDF','export','disabled')}
+      <a class="yp-save-image" hidden>保存图片</a>
+    </div>
+    <p class="yp-save-hint" role="status" hidden></p>
+  </div>`);
+  modal.querySelector('.ye-dialog-top').remove();
+  const preview = modal.querySelector('[data-preview]');
+  const link = modal.querySelector('.yp-save-image');
+  const hint = modal.querySelector('.yp-save-hint');
+  const canvas = await mainJournalCanvas(journalData(draft), photos);
+  const jpeg = await journalJpeg(canvas);
+  canvas.width = canvas.height = 0;
+  if (!modal.open || !preview.isConnected) return;
+
+  const file = new File([jpeg], '2026_留一点时间给自己_线下手帐.jpg', { type: jpeg.type });
+  const image = new Image();
+  image.alt = '我的年度手帐';
+  image.className = 'ye-print-preview';
+  const url = URL.createObjectURL(file);
+  modal.addEventListener('close', () => {
+    URL.revokeObjectURL(url);
+    preview.replaceChildren();
+    link.remove();
+  }, { once: true });
+  image.src = url;
+  preview.replaceChildren(image);
+  journalImages.set(image, file);
+  modal.querySelector('[data-ye-action="export"]').disabled = false;
+  link.href = url;
+  link.download = file.name;
+  link.hidden = false;
+
+  // iOS needs a ready File when the user taps, before transient activation expires.
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios) return;
+  hint.hidden = false;
+  hint.textContent = '也可以长按图片，选择“存储到照片”。';
+  if (!navigator.share || !navigator.canShare?.({ files: [file] })) return;
+  hint.textContent = '点“保存图片”后选“存储图像”，也可以直接长按图片。';
+  link.addEventListener('click', async event => {
+    event.preventDefault();
+    try {
+      await navigator.share({ files: [file] });
+    } catch (error) {
+      if (error.name !== 'AbortError') hint.textContent = '请长按上方图片，选择“存储到照片”。';
+    }
+  });
+}
+
 async function action(name, el) {
   if (name === 'reload') return initialize();
   if(mode==='participant'&&busy&&['edit-photo','delete-photo','save-photo'].includes(name)){toast('照片正在本机处理中，请稍等。');return;}
@@ -503,17 +560,14 @@ async function action(name, el) {
     if(busy)return;
     if(mode==='participant'){
       busy=true;
-      const modal=dialog(`<div class="yp-a3"><div data-preview>正在生成预览…</div>
-        <div class="yp-a3-actions">${button('关闭','close-dialog')}${button('保存 PDF','export','class="yp-primary" disabled')}</div></div>`);
-      modal.querySelector('.ye-dialog-top').remove();
-      const preview=modal.querySelector('[data-preview]');
-      try{
-        const canvas=await mainJournalCanvas(journalData(draft),photos);
-        canvas.className='ye-print-preview';canvas.setAttribute('aria-label','A3 横向主手帐');
-        preview.replaceChildren(canvas);
-        modal.querySelector('[data-ye-action="export"]').disabled=false;
-      }catch(error){preview.textContent=readableError(error);}
-      finally{busy=false;}
+      try {
+        await showParticipantJournal();
+      } catch (error) {
+        const preview = app.querySelector('[data-preview]');
+        if (preview) preview.textContent = readableError(error);
+      } finally {
+        busy = false;
+      }
       return;
     }
     const canvas=await mainJournalCanvas(journalData(draft),photos);
@@ -523,8 +577,8 @@ async function action(name, el) {
     if (busy) { toast('请等待照片处理完成。'); return; }
     el.disabled=true; el.textContent='正在本机生成…'; await queue;
     try {
-      const previewCanvas=el.closest('.yp-a3')?.querySelector('canvas');
-      const blob=await exportJournal(journalData(draft),photos,{previewCanvas});
+      const previewJpeg = journalImages.get(el.closest('.yp-a3')?.querySelector('img'));
+      const blob=await exportJournal(journalData(draft),photos,{previewJpeg});
       if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl); lastPdfUrl=URL.createObjectURL(blob);
       const filename='2026_留一点时间给自己_'+(mode==='participant'?'线下手帐':'线上手帐')+'.pdf';
       if(mode==='participant'){
