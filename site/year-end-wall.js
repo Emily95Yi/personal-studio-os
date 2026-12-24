@@ -30,12 +30,35 @@ async function ensureRoom(){
   }
   return session;
 }
-export async function roomLink(origin){
-  const base=new URL(experienceHref('participant'),workshopOrigin).href;
-  // Preview rooms are isolated and cannot receive photos on the deployed site.
-  if(origin!==workshopOrigin)return base;
-  const session=await ensureRoom().catch(()=>null);
-  return session ? base+'?room='+session.room : base;
+const eventOrigin = 'https://event.yi-qiyihui.tokyo';
+const fallbackOrigin = 'https://yi-qiyihui-event.cho-eki0915.workers.dev';
+
+function participantOrigin() {
+  return new Promise(resolve => {
+    const logo = new Image();
+    const timer = setTimeout(() => resolve(fallbackOrigin), 3000);
+    logo.onload = () => {
+      clearTimeout(timer);
+      resolve(eventOrigin);
+    };
+    logo.onerror = () => {
+      clearTimeout(timer);
+      resolve(fallbackOrigin);
+    };
+    logo.referrerPolicy = 'no-referrer';
+    logo.src = eventOrigin + '/yiqiyihui-web-logo-dark.svg';
+  });
+}
+
+export async function roomLink(origin) {
+  const session = origin === workshopOrigin ? await ensureRoom().catch(() => null) : null;
+  // Keep each room on one origin because journals are saved in IndexedDB.
+  const target = session?.participantOrigin || await participantOrigin();
+  if (session && !session.participantOrigin && current()?.room === session.room) {
+    sessionStorage.setItem(key, JSON.stringify({ ...session, participantOrigin: target }));
+  }
+  const base = new URL(experienceHref('participant'), target).href;
+  return session ? base + '?room=' + session.room : base;
 }
 export async function sendPhotos(app,photos,button,onSent){
   const room=new URLSearchParams(location.hash.split('?')[1]).get('room');

@@ -62,11 +62,37 @@ test('wall fits landscape and portrait images at their natural proportions',()=>
   }
 });
 
-test('preview QR links use the deployed participant URL without a local room',async()=>{
-  const {readFile}=await import('node:fs/promises');
-  const config=await readFile(new URL('../wrangler.production.toml',import.meta.url),'utf8');
-  const origin=config.match(/^STUDIO_ORIGIN = "([^"]+)"/m)[1];
-  for(const preview of ['http://127.0.0.1:4181','http://localhost:4181']){
-    assert.equal(await roomLink(preview),origin+'/#/workshop/year-end-2026/participant');
+test('QR uses the public site, retaining the room and its original storage origin', async t => {
+  const { workshopOrigin } = await import('../site/year-end-config.js');
+  let saved = JSON.stringify({ room: crypto.randomUUID(), expires: Date.now() + 60000 });
+  const { room } = JSON.parse(saved);
+  globalThis.sessionStorage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+  let ready = false;
+  globalThis.Image = class {
+    set src(url) { ready ? this.onload() : this.onerror(); }
+  };
+  t.after(() => {
+    delete globalThis.Image;
+    delete globalThis.sessionStorage;
+  });
+  const path = '/#/workshop/year-end-2026/participant';
+  const fallback = 'https://yi-qiyihui-event.cho-eki0915.workers.dev' + path;
+  assert.equal(await roomLink(workshopOrigin), fallback + '?room=' + room);
+  ready = true;
+  assert.equal(await roomLink(workshopOrigin), fallback + '?room=' + room);
+  assert.equal(await roomLink('http://localhost:4181'), 'https://event.yi-qiyihui.tokyo' + path);
+});
+
+test('public participant Worker only accepts photo uploads to an existing room', async () => {
+  const { default: worker } = await import('../participant/worker.js');
+  const origin = 'https://event.yi-qiyihui.tokyo';
+  const path = '/api/year-end-wall/' + crypto.randomUUID();
+  const call = (route, method, headers = {}) => worker.fetch(new Request(origin + route, {
+    method, headers: { Origin: origin, 'X-Studio-Request': '1', ...headers }
+  }), { WALL_BUCKET: { get: async () => null } });
+  for (const method of ['GET', 'DELETE', 'POST']) {
+    assert.equal((await call(path, method)).status, 403);
   }
+  assert.equal((await call('/api/year-end-wall', 'POST', { 'X-Wall-Host': crypto.randomUUID() })).status, 403);
+  assert.equal((await call('/api/studio', 'GET')).status, 403);
 });
