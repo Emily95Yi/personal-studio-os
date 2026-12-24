@@ -130,7 +130,6 @@ function render() {
   const participantScroll=mode==='participant'?window.scrollY:null;
   document.title = mode === 'host' ? eventConfig.title : eventConfig.title + ' · 我的年度梳理';
   app.dataset.space = 'experience'; app.dataset.page = 'year-end';
-  if(mode==='participant')app.classList.remove('yp-editing');
   const content = mode === 'host' ? stepView(draft, mode, state) : !draft.started ? welcome(mode) : state.view === 'journal' ? journalView(draft) : state.view === 'collection' && mode === 'participant' ? collectionView(draft) : stepView(draft, mode, state);
   const expanded=[...app.querySelectorAll('.yp-note[open]')].map(el=>el.dataset.ypSection);
   app.innerHTML = shell(draft, mode, content, state);
@@ -148,23 +147,32 @@ function render() {
   if(mode==='participant'){app.querySelectorAll('textarea[data-ye-memo]').forEach(growParticipantMemo);window.scrollTo(0,participantScroll);syncParticipantViewport();}
 }
 function growParticipantMemo(input){if(input.closest('.yp-page')){input.style.height='';return;}input.style.height='auto';input.style.height=(input.scrollHeight+2)+'px';}
-function syncParticipantViewport(){
-  if(mode!=='participant')return;
-  app.style.setProperty('--yp-viewport-height',(window.visualViewport?.height??innerHeight)+'px');
-  const focused=document.activeElement;
-  if(app.contains(focused)&&focused.matches('textarea,input[data-ye-participant-dimension]'))requestAnimationFrame(()=>focused.scrollIntoView({block:'nearest'}));
+function syncParticipantViewport() {
+  if (mode !== 'participant') return;
+  const viewport = window.visualViewport;
+  const height = viewport?.height ?? innerHeight;
+  const editing = !!app.querySelector('.yp-page textarea:focus');
+  const compact = editing && (innerHeight - height > 90 || height < 530);
+  app.classList.toggle('yp-compact', compact);
+  app.style.setProperty('--yp-viewport-height', height + 'px');
+  app.style.setProperty('--yp-viewport-top', (viewport?.offsetTop ?? 0) + 'px');
 }
-window.visualViewport?.addEventListener('resize',syncParticipantViewport);
+if (mode === 'participant') {
+  window.visualViewport?.addEventListener('resize', syncParticipantViewport);
+  window.visualViewport?.addEventListener('scroll', syncParticipantViewport);
+  window.addEventListener('resize', syncParticipantViewport);
+}
 app.addEventListener('toggle',event=>{
   if(event.target.matches('.yp-note[open]'))event.target.querySelectorAll('textarea').forEach(growParticipantMemo);
 },true);
-app.addEventListener('focusin',event=>{if(mode==='participant'&&event.target.matches('textarea,input[data-ye-participant-dimension]')){app.classList.add('yp-editing');syncParticipantViewport();updateSaveStatus();}});
-app.addEventListener('focusout',()=>{if(mode==='participant')setTimeout(()=>{if(!app.contains(document.activeElement)||!document.activeElement.matches('textarea,input[data-ye-participant-dimension]'))app.classList.remove('yp-editing');updateSaveStatus();},0);});
+if (mode === 'participant') {
+  app.addEventListener('focusin', syncParticipantViewport);
+  app.addEventListener('focusout', () => requestAnimationFrame(syncParticipantViewport));
+}
 function updateSaveStatus() {
-  const editing=mode==='participant'&&app.contains(document.activeElement)&&document.activeElement.matches('textarea,input[data-ye-participant-dimension]');
   for(const el of app.querySelectorAll('[data-ye-save]')){
     el.dataset.state=failed?'error':pending?'saving':'saved';
-    if(mode==='participant'){el.dataset.display=failed?'error':editing?'editing':pending?'saving':'saved';el.querySelector('[data-yp-status-text]').textContent=failed?'保存失败':editing?'输入中':pending?'保存中':'已保存';}
+    if (mode === 'participant') el.querySelector('[data-yp-status-text]').textContent = failed ? '保存失败' : '';
     else el.textContent=pending?'保存中…':failed?'保存失败，请重试':'已保存在本机';
   }
   if(mode==='participant'){const retry=app.querySelector('.yp-retry');if(retry)retry.hidden=!failed;}
@@ -542,6 +550,13 @@ app.addEventListener('click', e => {
   const summary=e.target.closest('[data-ye-host-menu] > summary');
   if(summary&&e.detail&&summary.parentElement.open&&summary.parentElement.hasAttribute('data-hover-open')){
     e.preventDefault();summary.parentElement.removeAttribute('data-hover-open');return;
+  }
+  const word = e.target.closest('[data-yp-word]');
+  if (mode === 'participant' && word) {
+    word.setAttribute('aria-pressed', String(word.getAttribute('aria-pressed') !== 'true'));
+    draft.reviewWords = [...app.querySelectorAll('[data-yp-word][aria-pressed="true"]')].map(el => el.textContent);
+    void persist();
+    return;
   }
   const actionEl=e.target.closest('[data-ye-action]');
   if(isHostWriting()&&actionEl?.dataset.yeAction!=='close-dialog')hostWritingPlayer.pause();

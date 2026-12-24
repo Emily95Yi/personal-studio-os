@@ -21,12 +21,22 @@ test('swipe through writing, paper prompts and a shared recap',()=>{
    assert.ok(shell(draft,'participant',html,{view:'step'}).includes(hostGroups.find(g=>g.id===key).title));
    assert.match(html,/yp-guidance/);assert.doesNotMatch(html,/data-ye-import|blessing/);
    assert.doesNotMatch(shell(draft,'participant',html,{view:'step'}),/整理照片/);
-   if(key==='02')assert.equal((html.match(/class="yp-words"/g)||[]).length,5);
+   if (key === '02') {
+     assert.equal((html.match(/class="yp-words"/g)||[]).length,5);
+     assert.equal((html.match(/data-yp-word /g)||[]).length,25);
+     assert.doesNotMatch(html,/回想2026年，|一位很久没见的|有没有什么是你第一次尝试的/);
+     draft.reviewWords = ['选择'];
+     const restored = stepView(migrateDraft(draft, 'participant'), 'participant', {});
+     assert.match(restored,/aria-pressed="true">选择</);
+     assert.doesNotMatch(restored,/aria-pressed="true">勇气</);
+   }
    if(key==='04')assert.doesNotMatch(html,/逐一看看|颜色的深浅/);
    if(key==='05')assert.equal((html.match(/<details name="echo-direction">/g)||[]).length,5);
    const page=shell(draft,'participant',html,{view:'step'});
    assert.doesNotMatch(page,/上一页|下一页|>Memo |心之所向/);
    assert.match(page,/class="yp-arrow"/);
+   assert.doesNotMatch(page,/yiqiyihui-web-logo|已保存/);
+   assert.match(page,/data-ye-action="home"/);
    if(key==='03')assert.match(html,/你的感受是什么/);
  }
  assert.equal(participantMoveTarget(draft,1).key,'collection');

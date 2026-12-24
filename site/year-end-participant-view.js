@@ -4,9 +4,11 @@ import { echoTopics, participantName, galleryIds, participantJournalData } from 
 import { hostSteps } from './year-end-config.js';
 const button=(label,action,extra='')=>`<button type="button" data-ye-action="${action}" ${extra}>${label}</button>`;
 const text=value=>esc(value??'').replaceAll('\n','<br>');
-const paths={camera:'M4 6h3l2-3h6l2 3h3v14H4Z M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',check:'m5 12 4 4L19 6',pencil:'m15 3 6 6-12 12H3v-6ZM12 6l6 6',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'};
+const paths={camera:'M4 6h3l2-3h6l2 3h3v14H4Z M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'};
 const icon=(name,extra='')=>`<svg class="yp-icon" ${extra} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"></path></svg>`;
-function saveStatus(){return `<span class="yp-status" role="status" data-ye-save>${icon('check','data-yp-status-icon="saved"')}${icon('pencil','data-yp-status-icon="editing"')}<span data-yp-status-text>已保存</span></span>`;}
+function saveStatus(){
+  return '<span class="yp-status" role="status" data-ye-save><span data-yp-status-text></span></span>';
+}
 const dimensionExample='<p class="yp-dimension-example" id="yp-dimension-example">可留空或自由命名，例如：身体、关系、工作、兴趣。</p>';
 function memo(draft,field){
   const dimension=field.dimensionIndex!==undefined,content=draft.records[field.slot]?.memo??'';
@@ -19,8 +21,12 @@ export function participantShell(draft,content,state){
   const journal=state.view==='journal',section=participantPages.find(s=>s.key===draft.currentStepId),collection=!journal&&draft.started&&draft.currentStepId==="collection";
   const title=journal?'我的年度梳理手帐':collection?'回看我的记录':section?.title??'留一点时间给自己';
   const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('导出 PDF','export','class="yp-primary"')}`:collection?button(icon('trash')+'<span>清除记录</span>','clear-all','class="yp-clear"')+button('预览我的年度手帐','print-preview','class="yp-primary"'):button('↓','next','class="yp-arrow" aria-label="继续向下"');
-  const logo=`<a href="#/workshop/year-end-2026/participant" data-ye-action="home" aria-label="返回活动首页"><img src="./yiqiyihui-web-logo-dark.svg" width="83" height="43" alt="一期一会 in Tokyo"></a>`;
-  return `<div class="yp-shell ye-shell ye-participant${collection?' yp-is-collection':journal?' yp-is-journal':draft.started?' yp-page':' yp-is-welcome'}" data-ye-root><header class="yp-header"><div class="yp-brand"><div class="yp-brand-left">${logo}${collection?`<h1 class="yp-brand-title">${title}</h1>`:''}</div>${journal?button(icon('trash')+'<span>清除所有数据</span>','clear-all','class="yp-clear"'):draft.started?saveStatus():''}</div>${draft.started&&!collection?`<div class="yp-title yp-tone-${section?.id??'01'}"><h1>${esc(title)}</h1></div>`:''}</header><main id="main" class="yp-main" tabindex="-1">${content}</main><footer class="yp-footer">${nav?`<nav class="yp-bottom-nav" aria-label="手帐操作">${nav}</nav>`:''}<div class="yp-save-line">${button('重试保存','retry','class="yp-retry yp-quiet" hidden')}</div></footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog yp-dialog" data-ye-dialog></dialog></div>`;
+  const home = `<h1><a href="#/workshop/year-end-2026/participant" data-ye-action="home" aria-label="${esc(title)}，返回活动首页">${esc(title)}</a></h1>`;
+  const header = draft.started ? `<header class="yp-header">
+    <div class="yp-title yp-tone-${section?.id??'01'}">${home}</div>
+    ${journal?button(icon('trash')+'<span>清除所有数据</span>','clear-all','class="yp-clear"'):saveStatus()}
+  </header>` : '';
+  return `<div class="yp-shell ye-shell ye-participant${collection?' yp-is-collection':journal?' yp-is-journal':draft.started?' yp-page':' yp-is-welcome'}" data-ye-root>${header}<main id="main" class="yp-main" tabindex="-1">${content}</main><footer class="yp-footer">${nav?`<nav class="yp-bottom-nav" aria-label="手帐操作">${nav}</nav>`:''}<div class="yp-save-line">${button('重试保存','retry','class="yp-retry yp-quiet" hidden')}</div></footer><p class="ye-toast" role="status" hidden data-ye-toast></p><dialog class="ye-dialog yp-dialog" data-ye-dialog></dialog></div>`;
 }
 function photos(draft){
   const section={photoSlot:gallerySlot,shortTitle:"现场"};
@@ -55,10 +61,18 @@ export function participantStepView(draft){
       </details>`).join('')}
     </div></section>`;
   }
-  const clues=review.clues.map(([question,words])=>`<div class="yp-clue">${text(question)}
-    <div class="yp-words">${words.split(' ').map(word=>`<span>${esc(word)}</span>`).join('')}</div></div>`).join('');
+  const mobileQuestions = {
+    0: '如果向朋友讲述这一年，你最想从哪里说起？',
+    2: '今年，你做了哪些从未试过或从前不会做的事？',
+  };
+  const clues = review.clues.map(([question, words], index) => {
+    const choices = words.split(' ').map(word =>
+      `<button type="button" data-yp-word aria-pressed="${draft.reviewWords?.includes(word) ?? false}">${esc(word)}</button>`
+    ).join('');
+    return `<div class="yp-clue"><span>${text(mobileQuestions[index] ?? question)}</span><div class="yp-words">${choices}</div></div>`;
+  }).join('');
   const blocks={
-    '02':[review,'year-review',review.stage,clues],
+    '02':[review,'year-review','有哪些属于你的故事，此刻浮现在脑海中？',clues],
     '03':[story,'story-memo',story.stage,story.groups.map(([title,...qs])=>`<strong>${text(title)}</strong>${prompts(qs)}`).join('')+text(story.revisit)],
     '04':[wheel,'wheel-overall',wheel.stage,prompts(wheel.optional)],
   };
@@ -66,7 +80,7 @@ export function participantStepView(draft){
   const writingSeconds=item===wheel?null:item.timerSeconds;
   return `<section class="yp-paper" data-yp-step="${item.group}">
     <div class="yp-guidance" tabindex="0"><p>${text(lead)}</p>${extra}</div>
-    ${writingSeconds?`<small class="yp-duration">自由书写 ${writingSeconds/60} 分钟</small>`:''}
+    ${writingSeconds?`<small class="yp-duration">${item===review?'点亮关键词 · ':''}自由书写 ${writingSeconds/60} 分钟</small>`:''}
     <textarea id="yp-entry" data-ye-memo="${slot}" aria-label="${esc(item.title)} Memo" placeholder="写下想留下的话…">${esc(draft.records[slot]?.memo??'')}</textarea>
   </section>`;
 }
