@@ -252,6 +252,11 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 .yp-echo details[open] summary { font-size:17px; }
 .yp-echo details ul { font-size:14px; line-height:1.5; margin-block:2px 8px; }
 .yp-echo details li { margin-bottom:4px; }
+.yp-echo details:last-child ul { container-type:inline-size; }
+.yp-echo details:last-child li:last-child {
+  font-size:min(1em, 3.75cqi);
+  letter-spacing:-.06em;
+}
 #app[data-space="experience"] .yp-page .yp-echo textarea { height:clamp(94px,17svh,195px); margin-bottom:8px; }
 @media(max-height:760px) {
   .yp-echo:has(details[open]) summary { padding:4px 0; font-size:14px; }
