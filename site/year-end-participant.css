@@ -310,7 +310,6 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 #app[data-space="experience"] .yp-words button[aria-pressed="true"] {
   background:#38614f; color:white; font-weight:600; box-shadow:inset 0 0 0 1px #294f3e;
 }
-#app[data-space="experience"] .yp-page [data-yp-step="02"] textarea { flex-basis:76px; }
 @media(max-width:380px), (max-height:710px) {
   .yp-clue { margin-bottom:5px; font-size:14px; }
   .yp-words { margin-top:2px; gap:5px; }
@@ -320,7 +319,6 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
 }
 @media(max-width:350px) {
   .yp-clue { margin-bottom:3px; }
-  #app[data-space="experience"] .yp-page [data-yp-step="02"] textarea { flex-basis:60px; }
   #app[data-space="experience"] .yp-words button { padding-inline:5px; }
 }
 /* Follow the visible area above the keyboard, including Safari's automatic pan. */
@@ -353,3 +351,23 @@ html:has(.yp-shell),body:has(.yp-shell) { overscroll-behavior-y:contain; }
   padding:8px 14px; border-radius:7px; background:#38614f; color:white; font-weight:500;
 }
 #app[data-space="experience"] .yp-a3 .yp-save-hint { margin:10px 0 0; font-size:13px; line-height:1.5; color:#53675f; }
+
+.yp-keyword-editor { display:flex; align-items:center; gap:8px; flex:none; }
+#app[data-space="experience"] .yp-keyword-editor input { min-width:0; flex:1; font:inherit; font-size:16px; border:0; border-bottom:1px solid #a0b4a6; padding:7px 3px; background:transparent; color:#344b43; border-radius:0; }
+.yp-keyword-editor input:focus { outline:0; box-shadow:0 1px #38614f; }
+#app[data-space="experience"] .yp-keyword-editor button { border:0; min-height:36px; width:36px; padding:0; background:#e5eddf; color:#38614f; border-radius:50%; font-size:23px; }
+.yp-custom-words { display:flex; gap:5px; flex-wrap:wrap; max-height:76px; overflow:auto; flex:none; overscroll-behavior:contain; }
+.yp-custom-words:empty { display:none; }
+#app[data-space="experience"] .yp-custom-words button { display:flex; align-items:center; gap:6px; min-height:30px; max-width:100%; overflow-wrap:anywhere; font-size:14px; padding:4px 9px; border:none; border-radius:6px; background:#38614f; color:white; }
+.yp-custom-words span { opacity:.8; }
+#app[data-space="experience"] .yp-page [data-yp-step="02"] textarea { flex:1 0 56px; min-height:56px; max-height:108px; padding:8px 10px; }
+#app.yp-compact .yp-custom-words { max-height:40px; }
+#app[data-phone-demo] .ye-print-preview { display:block; width:100%; height:auto; pointer-events:none; }
+#app[data-phone-demo] .yp-is-collection .yp-bottom-nav { justify-content:center; }
+
+@media(min-height:750px) {
+  #app:not(.yp-compact) [data-yp-step="02"] { gap:clamp(8px,1.35svh,14px); }
+  #app:not(.yp-compact) .yp-clue { margin-bottom:clamp(12px,2svh,21px); line-height:1.55; }
+  #app:not(.yp-compact) .yp-words { margin-top:7px; }
+  #app:not(.yp-compact) .yp-words button { min-height:34px; }
+}

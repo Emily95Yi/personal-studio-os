@@ -71,9 +71,18 @@ export function removeParticipantPhoto(draft,slot,id){
 export function galleryIds(draft){
   return cleanIds([...cleanIds(draft.records[gallerySlot]?.photoIds),...participantSections.flatMap(s=>participantPhotos(draft,s))]);
 }
+export function reviewKeywords(draft){
+  return [...new Set([...(draft.reviewWords??[]),...(draft.customReviewWords??[]),draft.reviewInput??'']
+    .map(word=>word.trim()).filter(Boolean))];
+}
 export function participantJournalData(draft){
   const sections=participantSections.map(section=>{
     const records=section.fields.map(field=>({id:field.slot,title:field.dimensionIndex!==undefined?(participantName(draft,field.dimensionIndex)||'探索区域 '+(field.dimensionIndex+1)):field.title,name:field.dimensionIndex!==undefined?participantName(draft,field.dimensionIndex):undefined,dimensionIndex:field.dimensionIndex,memo:draft.records[field.slot]?.memo??'',photoIds:[],cardId:draft.selectedCards?.[field.slot]??draft.drawnCards?.[field.slot]??null}));
+    const review=records.find(r=>r.id==='year-review');
+    if(review){
+      const words=reviewKeywords(draft);
+      if(words.length)review.memo=[words.join(' · '),review.memo].filter(Boolean).join('\n');
+    }
     const legacy=participantLegacyRecords(draft,section.id);
     const photos={id:section.photoSlot,title:section.shortTitle+' · 照片',memo:'',photoIds:participantPhotos(draft,section),cardId:null};
     return {id:section.id,title:section.title,shortTitle:section.shortTitle,records,legacy,photos};

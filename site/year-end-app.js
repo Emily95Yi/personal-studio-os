@@ -1,3 +1,4 @@
+import { customReviewTags, participantWelcome } from './year-end-participant-view.js';
 import { roomLink, scanEntry, sendPhotos, watchWall } from './year-end-wall.js';
 import { gallerySlot as photoAlbum, participantPhotoLimit, participantPages, participantMoveTarget } from './year-end-participant-config.js';
 import { galleryIds, removeParticipantPhoto } from './year-end-participant-model.js';
@@ -15,7 +16,8 @@ import { mountExploration } from './year-end-exploration.js';
 
 const app = document.querySelector('#app');
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = './year-end.css'; document.head.append(css);
-let mode = experienceRoute(location.hash).mode, draft, photos = new Map(), displayUrls = new Map();
+const demo=window.parent!==window && app.hasAttribute('data-phone-demo');
+let mode = demo?'participant':experienceRoute(location.hash).mode, draft, photos = new Map(), displayUrls = new Map();
 if(mode==='host'){const explorationCSS=document.createElement('link');explorationCSS.rel='stylesheet';explorationCSS.href='./year-end-exploration.css';document.head.append(explorationCSS);}
 const explorationPlayback={elapsed:0,paused:false,review:null,reviewElapsed:0};
 let unmountExploration=()=>{};
@@ -95,7 +97,7 @@ document.addEventListener('fullscreenchange',()=>{
 });
 const readableError = e => e?.message || '操作未能完成，请保留页面后重试。';
 function openScanEntry() {
-  if (mode !== 'participant' || !draft || busy || loadingError) return false;
+  if (demo || mode !== 'participant' || !draft || busy || loadingError) return false;
   const [route, query] = location.hash.split('?');
   const params = new URLSearchParams(query);
   const entry = params.get('entry');
@@ -119,6 +121,9 @@ async function initialize() {
       hostWritingPlayer?.destroy();
       hostWritingPlayer=createWritingPlayer({settings:draft.hostWritingSettings,onUpdate:updateHostWriting});
       hostTimer?.destroy();hostTimerId=null;hostTimer=createHostTimer({onUpdate:updateHostTimer});
+    } else if(demo){
+      draft={...newDraft('participant'),demo:true};
+      if(app.dataset.phoneDemo==='collection'){draft.started=true;draft.currentStepId='collection';}
     } else {
       draft = await loadDraft(mode); try { await saveDraft(draft); } catch { failed=true; } photos = new Map((await loadPhotos(mode)).map(p=>[p.photoId,p]));
       for (const photo of photos.values()) await updatePhotoUrl(photo);
@@ -144,7 +149,7 @@ function render() {
   const participantScroll=mode==='participant'?window.scrollY:null;
   document.title = mode === 'host' ? eventConfig.title : eventConfig.title + ' · 我的年度梳理';
   app.dataset.space = 'experience'; app.dataset.page = 'year-end';
-  const content = mode === 'host' ? stepView(draft, mode, state) : !draft.started ? welcome(mode) : state.view === 'journal' ? journalView(draft) : state.view === 'collection' && mode === 'participant' ? collectionView(draft) : stepView(draft, mode, state);
+  const content = mode === 'host' ? stepView(draft, mode, state) : !draft.started ? (demo?participantWelcome(true):welcome(mode)) : state.view === 'journal' ? journalView(draft) : state.view === 'collection' && mode === 'participant' ? collectionView(draft) : stepView(draft, mode, state);
   const expanded=[...app.querySelectorAll('.yp-note[open]')].map(el=>el.dataset.ypSection);
   app.innerHTML = shell(draft, mode, content, state);
   for(const note of app.querySelectorAll('.yp-note'))note.open=expanded.includes(note.dataset.ypSection);
@@ -165,7 +170,7 @@ function syncParticipantViewport() {
   if (mode !== 'participant') return;
   const viewport = window.visualViewport;
   const height = viewport?.height ?? innerHeight;
-  const editing = !!app.querySelector('.yp-page textarea:focus');
+  const editing = !!app.querySelector('.yp-page :is(textarea,input):focus');
   const compact = editing && (innerHeight - height > 90 || height < 530);
   app.classList.toggle('yp-compact', compact);
   app.style.setProperty('--yp-viewport-height', height + 'px');
@@ -192,6 +197,7 @@ function updateSaveStatus() {
   if(mode==='participant'){const retry=app.querySelector('.yp-retry');if(retry)retry.hidden=!failed;}
 }
 function persist() {
+  if(demo){dirtyPhotos.clear();deletedPhotos.clear();return Promise.resolve();}
   if (mode === 'host') {
     try { localStorage.setItem('yiqiyihui-host-position', JSON.stringify({ started: draft.started, currentStepId: draft.currentStepId, currentSubStepId: draft.currentSubStepId, hostLayoutVersion: HOST_LAYOUT_VERSION, hostDimensionNames: draft.hostDimensionNames, hostWritingTopic:draft.hostWritingTopic, hostWritingSettings:draft.hostWritingSettings, hostExpressionRevealed:draft.hostExpressionRevealed,hostKeywordPositions:draft.hostKeywordPositions,hostTimers:draft.hostTimers })); } catch {}
     return Promise.resolve();
@@ -350,7 +356,7 @@ async function openPhoto(id, edit = false) {
   const photo = photos.get(id); if (!photo) return;
   if (!edit) { dialog(`<img class="ye-full-photo" src="${displayUrls.get(id)}" alt="本机记录照片">${button('裁剪、旋转或替换','edit-photo',`data-photo="${id}"`)}`); return; }
   editingPhoto = structuredClone(photo);
-  const el = dialog(`<h2>整理这张照片</h2><canvas class="ye-photo-editor" data-ye-photo-editor></canvas><div class="ye-crop-controls">${[['left','左侧'],['right','右侧'],['top','上侧'],['bottom','下侧']].map(([key,label])=>`<label>${label}裁去<input type="range" min="0" max="45" step="1" value="${photo.crop[key]}" data-ye-crop="${key}"></label>`).join('')}</div><div class="ye-inline-actions">${button('旋转 90°','rotate-photo')}${button('还原原图','reset-photo')}<label class="ye-photo-add">替换照片<input type="file" accept="image/*,.heic,.heif" data-ye-replace="${id}"></label>${mode==='participant'?`<label class="ye-photo-add">重新拍照<input type="file" accept="image/*" capture="environment" data-ye-replace="${id}"></label>`:''}${button('保存照片','save-photo','class="ye-primary"')}</div>`);
+  const el = dialog(`<h2>整理这张照片</h2><canvas class="ye-photo-editor" data-ye-photo-editor></canvas><div class="ye-crop-controls">${[['left','左侧'],['right','右侧'],['top','上侧'],['bottom','下侧']].map(([key,label])=>`<label>${label}裁去<input type="range" min="0" max="45" step="1" value="${photo.crop[key]}" data-ye-crop="${key}"></label>`).join('')}</div><div class="ye-inline-actions">${button('旋转 90°','rotate-photo')}${button('还原原图','reset-photo')}<label class="ye-photo-add">替换照片<input type="file" accept="image/*,.heic,.heif" data-ye-replace="${id}"></label>${mode==='participant'?`<label class="ye-photo-add">重新拍照<input type="file" accept="image/*" capture="environment" data-ye-replace="${id}"></label>`:''}${button(demo?'应用调整':'保存照片','save-photo','class="ye-primary"')}</div>`);
   await paintPhotoEditor(el);
 }
 let paintId = 0;
@@ -384,7 +390,13 @@ async function qrSvg(url){
 async function showQr() {
   const step = hostSteps.find(item => item.id === draft.currentStepId);
   const upload = scanEntry(step) === 'collection';
-  const el = dialog(`<h2>${upload ? '整理我的年度手帐' : '给自己留一份记录'}</h2><p>${upload ? '请用之前的浏览器扫码，直接添加现场照片。' : '扫描二维码，在自己的手机上打开。'}</p><div class="ye-qr" role="status">正在准备二维码…</div>`);
+  const el = dialog(`<div class="ye-qr-layout"><section><h2>${upload ? '整理我的年度手帐' : '给自己留一份记录'}</h2><p>${upload ? '请用之前的浏览器扫码，直接添加现场照片。' : '扫描二维码，在自己的手机上打开。'}</p><div class="ye-qr" role="status">正在准备二维码…</div></section>
+    <iframe title="参与者手机端演示" class="ye-phone-demo"></iframe></div>`);
+  const frame=el.querySelector('iframe');
+  frame.srcdoc=`<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+    <script type="module" src="./year-end-app.js"></script></head>
+    <body class="yp-demo-body"><div id="app" data-phone-demo="${upload?'collection':'welcome'}"></div></body></html>`;
+  el.addEventListener('close',()=>frame.remove(),{once:true});
   el.classList.add('ye-qr-dialog');
   const target=el.querySelector('.ye-qr');
   try{
@@ -420,7 +432,7 @@ async function showParticipantJournal() {
     <div data-preview>正在生成预览…</div>
     <div class="yp-a3-actions">
       ${button('关闭','close-dialog')}
-      <a class="yp-save-image" hidden>保存图片</a>
+      ${demo?'':'<a class="yp-save-image" hidden>保存图片</a>'}
     </div>
     <p class="yp-save-hint" role="status" hidden></p>
   </div>`);
@@ -429,6 +441,12 @@ async function showParticipantJournal() {
   const link = modal.querySelector('.yp-save-image');
   const hint = modal.querySelector('.yp-save-hint');
   const canvas = await mainJournalCanvas(journalData(draft), photos);
+  if(demo){
+    canvas.className='ye-print-preview';
+    canvas.setAttribute('aria-label','我的年度手帐预览');
+    if(modal.open&&preview.isConnected)preview.replaceChildren(canvas);
+    return;
+  }
   const jpeg = await journalJpeg(canvas);
   canvas.width = canvas.height = 0;
   if (!modal.open || !preview.isConnected) return;
@@ -468,6 +486,7 @@ async function showParticipantJournal() {
 }
 
 async function action(name, el) {
+  if(demo&&['wall-send','wall-select','clear-all','settings','export','share','persist-storage'].includes(name))return;
   if (name === 'reload') return initialize();
   if(mode==='participant'&&busy&&['edit-photo','delete-photo','save-photo'].includes(name)){toast('照片正在本机处理中，请稍等。');return;}
   if (loadingError) return;
@@ -603,7 +622,34 @@ async function action(name, el) {
     else { const a=document.createElement('a');a.href=lastPdfUrl;a.download=file.name;a.click(); } return;
   }
 }
+function refreshCustomWords(){
+  const tags=app.querySelector('.yp-custom-words');
+  tags.innerHTML=customReviewTags(draft);
+  tags.scrollTop=tags.scrollHeight;
+  void persist();
+}
+app.addEventListener('submit',e=>{
+  if(!e.target.matches('.yp-keyword-editor'))return;
+  e.preventDefault();
+  const input=e.target.querySelector('input'),word=input.value.trim();
+  if(!word)return;
+  const preset=[...app.querySelectorAll('[data-yp-word]')].find(b=>b.textContent===word);
+  if(preset){
+    if(preset.getAttribute('aria-pressed')!=='true')preset.click();
+  }else{
+    const custom=draft.customReviewWords??=[];
+    if(!custom.includes(word))custom.push(word);
+  }
+  draft.reviewInput=input.value='';
+  refreshCustomWords();
+  input.focus({preventScroll:true});
+});
 app.addEventListener('click', e => {
+  const remove=e.target.closest('[data-remove-word]');
+  if(remove){
+    draft.customReviewWords.splice(Number(remove.dataset.removeWord),1);
+    refreshCustomWords();return;
+  }
   // A mouse entering the summary already opened the menu. Keep it open on the first click.
   const summary=e.target.closest('[data-ye-host-menu] > summary');
   if(summary&&e.detail&&summary.parentElement.open&&summary.parentElement.hasAttribute('data-hover-open')){
@@ -647,6 +693,7 @@ app.addEventListener('input',e=>{
     if(label)label.textContent=el.value.length>9?String(i+1):el.value;
     void persist();return; }
   if(mode==='participant'&&el.matches('[data-ye-participant-dimension]')){draft.participantDimensionNames[Number(el.dataset.yeParticipantDimension)]=el.value;void persist();return;}
+  if(el.matches('[data-review-input]')){draft.reviewInput=el.value;void persist();return;}
   if(el.matches('[data-ye-memo]')){
     if(mode==='participant')growParticipantMemo(el);
     record(draft,el.dataset.yeMemo).memo=el.value;
@@ -733,7 +780,7 @@ window.addEventListener('keydown',e=>{
   if(['ArrowRight','ArrowLeft'].includes(e.key)) {e.preventDefault();move(e.key==='ArrowRight'?1:-1);}
   if(e.key.toLowerCase()==='f')void action('fullscreen'); if(e.key.toLowerCase()==='q')void showQr();
 });
-window.addEventListener('beforeunload',e=>{if(pending||failed||busy){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(demo)return;if(pending||failed||busy){e.preventDefault();e.returnValue='';}});
 window.addEventListener('hashchange',()=>{
   const next = experienceRoute(location.hash);
   if (next && next.mode !== mode) location.reload();

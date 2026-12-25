@@ -9,11 +9,11 @@ export function createParticipantNavigation({app,enabled,target,navigate,revisio
     if (!enabled() || app.classList.contains('yp-compact') || app.querySelector('dialog[open]')) return false;
     if (!app.querySelector('[data-yp-step],.yp-collection,.yp-welcome')) return false;
     const element = event.target;
-    if (element.closest?.('.yp-reference-photo, [data-yp-word]')) return true;
+    if (element.closest?.('.yp-reference-photo, [data-yp-word], .yp-custom-words')) return true;
     if (touchGesture) return !element.closest?.('button,a,label,select,input[type="file"],input[type="range"],[contenteditable="true"]');
     return !!element.closest?.('textarea') || !interactive(element);
   };
-  const metrics=target=>{const editor=target?.closest?.('textarea,.yp-reference,.yp-guidance');if(editor&&editor.scrollHeight>editor.clientHeight+2)return {top:editor.scrollTop,height:editor.scrollHeight,viewport:editor.clientHeight};const el=document.scrollingElement??document.documentElement;return {top:el.scrollTop,height:el.scrollHeight,viewport:innerHeight};};
+  const metrics=target=>{const editor=target?.closest?.('textarea,.yp-reference,.yp-guidance,.yp-custom-words');if(editor&&editor.scrollHeight>editor.clientHeight+2)return {top:editor.scrollTop,height:editor.scrollHeight,viewport:editor.clientHeight};const el=document.scrollingElement??document.documentElement;return {top:el.scrollTop,height:el.scrollHeight,viewport:innerHeight};};
   async function move(delta){
     const id=target(delta);if(!id||transitioning||!enabled())return;
     transitioning=true;const previousRevision=revision(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

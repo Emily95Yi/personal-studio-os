@@ -185,3 +185,27 @@ test('saving a participant preview exports only one landscape A3 page with multi
   assert.equal(Math.round(width * 25.4 / 72), 420);
   assert.equal(Math.round(height * 25.4 / 72), 297);
 });
+
+test('review keywords appear once in both recap and journal without changing the original memo',()=>{
+  const draft=newDraft('participant');
+  draft.started=true;
+  draft.reviewWords=['选择','微光'];
+  draft.customReviewWords=['初次独行','选择','<夏日>'];
+  draft.reviewInput='  还想再来  ';
+  const entry=()=>journalData(draft).records.find(r=>r.id==='year-review');
+  assert.equal(entry().memo,'选择 · 微光 · 初次独行 · <夏日> · 还想再来');
+  assert.match(collectionView(draft),/初次独行 · &lt;夏日&gt; · 还想再来/);
+  record(draft,'year-review').memo='那天的阳光';
+  assert.ok(entry().memo.endsWith('\n那天的阳光'));
+  assert.equal(draft.records['year-review'].memo,'那天的阳光');
+  assert.match(stepView(migrateDraft(draft,'participant'),'participant',{}),/移除初次独行/);
+});
+
+test('phone demonstration keeps upload and preview but omits wall and device controls',()=>{
+  const draft={...newDraft('participant'),demo:true,started:true,currentStepId:'collection'};
+  record(draft,gallerySlot).photoIds=['demo-image'];
+  const html=shell(draft,'participant',collectionView(draft),{view:'step'});
+  assert.match(html,/data-ye-import/);
+  assert.match(html,/print-preview/);
+  assert.doesNotMatch(html,/wall-send|wall-select|data-wall-photo|clear-all/);
+});

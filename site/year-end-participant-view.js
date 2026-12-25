@@ -16,11 +16,11 @@ function memo(draft,field){
   const hideLabel=['writing','future','year-review'].includes(field.slot);
   return `<div class="yp-field${dimension?' yp-dimension':''}${field.size?' yp-size-'+field.size:''}" data-ye-record="${esc(field.slot)}">${hideLabel?'':label}<textarea id="yp-memo-${esc(field.slot)}" data-ye-memo="${esc(field.slot)}" aria-label="${esc(field.title)} Memo" rows="${field.size==='writing'?9:field.size==='future'?6:dimension?1:2}" placeholder="Memo">${esc(content)}</textarea></div>`;
 }
-export function participantWelcome(){return `<section class="yp-welcome" data-yp-welcome><div class="yp-welcome-intro"><h1>留一点时间给自己</h1><p>借助图卡、书写和分享，慢慢回望2026，<br>为新的一年留一点空间。</p><p>活动时随手记下，<br>结束后生成属于你的年末梳理手帐。</p></div><div class="yp-welcome-notes"><p>关闭后再次进入，可以继续记录。<br>请使用同一设备和浏览器。</p></div>${button('<span>向下滑动开始</span><span aria-hidden="true">↓</span>','start','class="yp-start-cue"')}</section>`;}
+export function participantWelcome(demo=false){return `<section class="yp-welcome" data-yp-welcome><div class="yp-welcome-intro"><h1>留一点时间给自己</h1><p>借助图卡、书写和分享，慢慢回望2026，<br>为新的一年留一点空间。</p><p>活动时随手记下，<br>结束后生成属于你的年末梳理手帐。</p></div><div class="yp-welcome-notes"><p>${demo?'演示内容仅在本次预览中可见。':'关闭后再次进入，可以继续记录。<br>请使用同一设备和浏览器。'}</p></div>${button('<span>向下滑动开始</span><span aria-hidden="true">↓</span>','start','class="yp-start-cue"')}</section>`;}
 export function participantShell(draft,content,state){
   const journal=state.view==='journal',section=participantPages.find(s=>s.key===draft.currentStepId),collection=!journal&&draft.started&&draft.currentStepId==="collection";
   const title=journal?'我的年度梳理手帐':collection?'回看我的记录':section?.title??'留一点时间给自己';
-  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('预览我的年度手帐','print-preview','class="yp-primary"')}`:collection?button(icon('trash')+'<span>清除记录</span>','clear-all','class="yp-clear"')+button('预览我的年度手帐','print-preview','class="yp-primary"'):button('↓','next','class="yp-arrow" aria-label="继续向下"');
+  const nav=!draft.started?'':journal?`${button('← 返回修改','collection')}${button('预览我的年度手帐','print-preview','class="yp-primary"')}`:collection?(draft.demo?'':button(icon('trash')+'<span>清除记录</span>','clear-all','class="yp-clear"'))+button('预览我的年度手帐','print-preview','class="yp-primary"'):button('↓','next','class="yp-arrow" aria-label="继续向下"');
   const home = `<h1><a href="#/workshop/year-end-2026/participant" data-ye-action="home" aria-label="${esc(title)}，返回活动首页">${esc(title)}</a></h1>`;
   const header = draft.started ? `<header class="yp-header">
     <div class="yp-title yp-tone-${section?.id??'01'}">${home}</div>
@@ -35,18 +35,30 @@ function photos(draft){
   const count=ids.filter(id=>!sent.has(id)&&!excluded.has(id)).length;
   const tiles=ids.map((id,i)=>{
     const controls=`<div class="yp-photo-controls">${button('编辑','edit-photo',`data-photo="${esc(id)}"`)}${button('删除','delete-photo',`data-photo="${esc(id)}" data-slot="${section.photoSlot}"`)}</div>`;
-    const status=sent.has(id)?'<span class="yp-sent">已发送</span>':`<label class="yp-share"><input type="checkbox" data-wall-photo="${esc(id)}" ${excluded.has(id)?'checked':''}>不投屏</label>`;
+    const status=draft.demo?'':sent.has(id)?'<span class="yp-sent">已发送</span>':`<label class="yp-share"><input type="checkbox" data-wall-photo="${esc(id)}" ${excluded.has(id)?'checked':''}>不投屏</label>`;
     return `<div class="yp-photo-tile"><button type="button" data-ye-photo="${esc(id)}" aria-label="预览照片 ${i+1}"><img data-ye-photo-image="${esc(id)}" alt="现场照片 ${i+1}"></button>${status}${controls}</div>`;
   }).join('');
   return `<div class="yp-album">
     ${ids.length<participantPhotoLimit?`<div class="yp-photo-add-row"><label>${icon('camera')} 拍照或从相册选择<input type="file" accept="image/*,.heic,.heif" multiple data-ye-import="${gallerySlot}"></label></div>`:''}
-    <p>最多添加 ${participantPhotoLimit} 张照片，都会收进手帐。照片默认允许投屏。勾选不想展示的照片，它们仍会收进手帐。文字不会发送。</p>
-    ${ids.length?`<div class="yp-wall-tools">${button('选择不投屏的照片','wall-select','aria-pressed="false"')}
+    <p>最多添加 ${participantPhotoLimit} 张照片，都会收进手帐。${draft.demo?'演示照片不会保存或发送。':'照片默认允许投屏。勾选不想展示的照片，它们仍会收进手帐。文字不会发送。'}</p>
+    ${ids.length&&!draft.demo?`<div class="yp-wall-tools">${button('选择不投屏的照片','wall-select','aria-pressed="false"')}
     <button type="button" data-ye-action="wall-send" ${count?'':'disabled'}>发送 ${count} 张到大屏</button></div><p role="status" data-wall-status></p>`:''}
     <div class="yp-photo-grid">${tiles}</div>
     </div>`;
 }
 const prompts=items=>`<ul>${items.map(item=>`<li>${text(item)}</li>`).join('')}</ul>`;
+export function customReviewTags(draft){
+  return (draft.customReviewWords??[]).map((word,i)=>
+    `<button type="button" data-remove-word="${i}" aria-label="移除${esc(word)}">${esc(word)}<span aria-hidden="true">×</span></button>`
+  ).join('');
+}
+function keywordEditor(draft){
+  return `<div class="yp-custom-words" aria-live="polite">${customReviewTags(draft)}</div>
+    <form class="yp-keyword-editor" autocomplete="off">
+      <input data-review-input aria-label="我的关键词或短语" placeholder="写下自己的关键词或短语" enterkeyhint="done" value="${esc(draft.reviewInput??'')}">
+      <button type="submit" aria-label="添加关键词">＋</button>
+    </form>`;
+}
 export function participantStepView(draft){
   if(draft.currentStepId==='collection')return participantCollectionView(draft);
   const step=id=>hostSteps.find(item=>item.id===id);
@@ -80,6 +92,7 @@ export function participantStepView(draft){
   const writingSeconds=item===wheel?null:item.timerSeconds;
   return `<section class="yp-paper" data-yp-step="${item.group}">
     <div class="yp-guidance" tabindex="0"><p>${text(lead)}</p>${extra}</div>
+    ${item===review?keywordEditor(draft):''}
     ${writingSeconds?`<small class="yp-duration">${item===review?'点亮关键词 · ':''}自由书写 ${writingSeconds/60} 分钟</small>`:''}
     <textarea id="yp-entry" data-ye-memo="${slot}" aria-label="${esc(item.title)} Memo" placeholder="写下想留下的话…">${esc(draft.records[slot]?.memo??'')}</textarea>
   </section>`;

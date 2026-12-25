@@ -846,3 +846,17 @@
 .ye-card-guide aside img { display:block; width:min(100%,57vh); margin:0 auto 1em; }
 .ye-card-guide aside strong { font:600 1.22em/1.6 "Songti SC","Hiragino Mincho ProN",serif; color:#385a4e; }
 .ye-card-guide aside p { font-size:.92em; }
+
+/* The phone runs the participant interface in a disposable browsing context. */
+.yp-demo-body { margin:0; background:#fbfaf6; overscroll-behavior:contain; }
+.ye-screen .ye-qr-dialog { width:min(94vw,960px); max-height:96svh; padding:12px 24px 22px; }
+.ye-qr-layout { display:grid; grid-template-columns:1fr min(42vw,390px); align-items:center; gap:3vw; }
+.ye-qr-layout .ye-qr { width:min(100%,36vw,42svh,360px); margin:20px auto 0; }
+.ye-qr-layout h2 { color:#344b43; font-weight:500; }
+.ye-qr-layout p { color:#60736b; font-size:16px; }
+.ye-phone-demo { width:100%; height:min(800px,calc(96svh - 92px)); border:5px solid #354943; border-radius:26px; background:#fbfaf6; box-shadow:0 6px 20px #334b401a; }
+@media(max-width:660px) {
+ .ye-qr-layout { grid-template-columns:1fr; justify-items:center; gap:22px; }
+ .ye-qr-layout .ye-qr { width:min(62vw,280px); }
+ .ye-phone-demo { max-width:390px; }
+}
