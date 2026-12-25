@@ -2,12 +2,12 @@ import { arrangePhotos } from '../site/year-end-export.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newDraft, migrateDraft, record } from '../site/year-end-store.js';
-import { participantSections, participantSteps, gallerySlot, participantMoveTarget } from '../site/year-end-participant-config.js';
+import { participantSections, participantSteps, gallerySlot, participantPreviewEntry, participantMoveTarget } from '../site/year-end-participant-config.js';
 import { participantJournalData, participantLegacyRecords, removeParticipantPhoto } from '../site/year-end-participant-model.js';
 import { stepView, shell, collectionView, journalData, journalView, welcome } from '../site/year-end-view.js';
 import { participantGestureAtEdge } from '../site/year-end-participant-navigation.js';
 import { hostGroups } from '../site/year-end-host-config.js';
-import { dimensions, availableSteps } from '../site/year-end-config.js';
+import { dimensions, hostSteps, availableSteps } from '../site/year-end-config.js';
 const rec=(memo='',photoIds=[])=>({memo,photoIds});
 const legacy=records=>({key:'legacy',mode:'participant',schemaVersion:1,currentStepId:'07',started:true,records,selectedCards:{},drawnCards:{},composition:[],extra:{keep:'原样'}});
 
@@ -208,4 +208,14 @@ test('phone demonstration keeps upload and preview but omits wall and device con
   assert.match(html,/data-ye-import/);
   assert.match(html,/print-preview/);
   assert.doesNotMatch(html,/wall-send|wall-select|data-wall-photo|clear-all/);
+});
+
+test('QR demo starts on the matching phone page, with no writing page during the break',()=>{
+  const expected={
+    seasons:'02','seasons-questions':'02','memory-share':'02',
+    'imagine-first':'03','imagine-new':'03',
+    'wheel-define':'04','wheel-observe':'04',writing:'05',journal:'collection'
+  };
+  for(const step of hostSteps)assert.equal(participantPreviewEntry(step),expected[step.id]??'welcome',step.id);
+  assert.equal(participantPreviewEntry(undefined),'welcome');
 });

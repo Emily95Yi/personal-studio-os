@@ -20,6 +20,11 @@ export const gallerySlot='participant-gallery';
 export const participantPages=['welcome','02','03','04','05','collection'].map(key=>({
   key,section:key,sub:'0',title:hostGroups.find(g=>g.id===key)?.title,
 }));
+export function participantPreviewEntry(step){
+  if(step?.id==='journal')return 'collection';
+  if(step?.id==='break')return 'welcome';
+  return participantPages.find(page=>page.key===step?.group)?.key??'welcome';
+}
 export function participantMoveTarget(draft,delta){
   const index=participantPages.findIndex(p=>p.key===(draft.started?draft.currentStepId:'welcome'));
   return participantPages[Math.max(0,index)+delta]??null;

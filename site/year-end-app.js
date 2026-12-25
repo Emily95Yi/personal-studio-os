@@ -1,6 +1,6 @@
 import { customReviewTags, participantWelcome } from './year-end-participant-view.js';
 import { roomLink, scanEntry, sendPhotos, watchWall } from './year-end-wall.js';
-import { gallerySlot as photoAlbum, participantPhotoLimit, participantPages, participantMoveTarget } from './year-end-participant-config.js';
+import { gallerySlot as photoAlbum, participantPhotoLimit, participantPages, participantPreviewEntry, participantMoveTarget } from './year-end-participant-config.js';
 import { galleryIds, removeParticipantPhoto } from './year-end-participant-model.js';
 import { createParticipantNavigation } from './year-end-participant-navigation.js';
 import { createHostTimer } from './year-end-host-timer.js';
@@ -123,7 +123,8 @@ async function initialize() {
       hostTimer?.destroy();hostTimerId=null;hostTimer=createHostTimer({onUpdate:updateHostTimer});
     } else if(demo){
       draft={...newDraft('participant'),demo:true};
-      if(app.dataset.phoneDemo==='collection'){draft.started=true;draft.currentStepId='collection';}
+      const entry=app.dataset.phoneDemo;
+      if(entry!=='welcome'){draft.started=true;draft.currentStepId=entry;}
     } else {
       draft = await loadDraft(mode); try { await saveDraft(draft); } catch { failed=true; } photos = new Map((await loadPhotos(mode)).map(p=>[p.photoId,p]));
       for (const photo of photos.values()) await updatePhotoUrl(photo);
@@ -395,7 +396,7 @@ async function showQr() {
   const frame=el.querySelector('iframe');
   frame.srcdoc=`<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
     <script type="module" src="./year-end-app.js"></script></head>
-    <body class="yp-demo-body"><div id="app" data-phone-demo="${upload?'collection':'welcome'}"></div></body></html>`;
+    <body class="yp-demo-body"><div id="app" data-phone-demo="${participantPreviewEntry(step)}"></div></body></html>`;
   el.addEventListener('close',()=>frame.remove(),{once:true});
   el.classList.add('ye-qr-dialog');
   const target=el.querySelector('.ye-qr');
